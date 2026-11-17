@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./App.css";
 import Sidebar from "./Sidebar";
+import Dashboard from "./pages/Dashboard";
 import TransactionPage from "./components/TransactionPage";
 import AccountsPage from "./components/AccountsPage";
 
@@ -9,13 +10,16 @@ function App() {
 
   return (
     <>
-      <div style={{ display: "flex" }}>
-        <Sidebar activePage={activePage} onNavigate={setActivePage} />
-
+      <div
+        style={{
+          display: "flex",
+        }}
+      >
         <main>
+          <Dashboard />
           <h1>{activePage}</h1>
-          <AccountsPage/>
-          <TransactionPage/>
+          <AccountsPage />
+          <TransactionPage />
         </main>
       </div>
     </>
