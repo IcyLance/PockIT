@@ -12,7 +12,6 @@ function App() {
       <div
         style={{
           display: "flex",
-          width: "1000px",
         }}
       >
         <Sidebar activePage={activePage} onNavigate={setActivePage} />
