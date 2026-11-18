@@ -182,3 +182,17 @@
     border-right-color: var(--border);
   }
 }
+main {
+  flex: 1;
+  min-width: 0;
+  padding: 32px;
+  box-sizing: border-box;
+  background: #f7f8fa;
+  color: #1f2937;
+}
+
+main > h1 {
+  margin: 0 0 24px;
+  font-size: 32px;
+  color: #1f2937;
+}
