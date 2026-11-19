@@ -1,28 +1,19 @@
-import { useState } from "react";
 import "./App.css";
-import Sidebar from "./Sidebar";
-import Dashboard from "./Dashboard";
-import TransactionPage from "./components/TransactionPage";
-import AccountsPage from "./components/AccountsPage";
+import Layout from "./Layout";
+import TransactionPage from "./pages/TransactionPage";
+import AccountsPage from "./pages/AccountsPage";
+import { Routes, Route } from "react-router";
+import DashboardPage from "./pages/DashboardPage";
 
 function App() {
-  const [activePage, setActivePage] = useState("Dashboard");
-
   return (
-    <>
-      <div
-        style={{
-          display: "flex",
-        }}
-      >
-        <main>
-          <Dashboard />
-          <h1>{activePage}</h1>
-          <AccountsPage />
-          <TransactionPage />
-        </main>
-      </div>
-    </>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/transactions" element={<TransactionPage />} />
+        <Route path="/accounts" element={<AccountsPage />} />
+      </Route>
+    </Routes>
   );
 }
 

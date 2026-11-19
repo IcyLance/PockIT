@@ -1,4 +1,5 @@
-import "./Sidebar.css"
+import "./Sidebar.css";
+import { NavLink } from "react-router";
 import {
   LayoutDashboard,
   Wallet,
@@ -7,23 +8,18 @@ import {
   HelpCircle,
 } from "lucide-react";
 
-interface SidebarProps {
-  activePage: string;
-  onNavigate: (page: string) => void;
-}
+const navItems = [
+  { name: "Dashboard", path: "/", icon: LayoutDashboard },
+  { name: "Accounts", path: "/accounts", icon: Wallet },
+  { name: "Transactions", path: "/transactions", icon: ArrowLeftRight },
+];
 
-const Sidebar = ({ activePage, onNavigate }: SidebarProps) => {
-  const navItems = [
-    { name: "Dashboard", icon: LayoutDashboard },
-    { name: "Accounts", icon: Wallet },
-    { name: "Transactions", icon: ArrowLeftRight },
-  ];
+const bottomItems = [
+  { name: "Settings", path: "/settings", icon: Settings },
+  { name: "Help", path: "/help", icon: HelpCircle },
+];
 
-  const bottomItems = [
-    { name: "Settings", icon: Settings },
-    { name: "Help", icon: HelpCircle },
-  ];
-
+const Sidebar = () => {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
@@ -37,16 +33,15 @@ const Sidebar = ({ activePage, onNavigate }: SidebarProps) => {
           const Icon = item.icon;
 
           return (
-            <button
+            <NavLink
               key={item.name}
-              className={`nav-item ${
-                activePage === item.name ? "active" : ""
-              }`}
-              onClick={() => onNavigate(item.name)}
+              to={item.path}
+              end={item.path === "/"}
+              className="nav-item"
             >
               <Icon size={20} />
               <span>{item.name}</span>
-            </button>
+            </NavLink>
           );
         })}
       </nav>
@@ -56,16 +51,10 @@ const Sidebar = ({ activePage, onNavigate }: SidebarProps) => {
           const Icon = item.icon;
 
           return (
-            <button
-              key={item.name}
-              className={`nav-item ${
-                activePage === item.name ? "active" : ""
-              }`}
-              onClick={() => {onNavigate(item.name); console.log(item)}}
-            >
+            <NavLink key={item.name} to={item.path} className="nav-item">
               <Icon size={20} />
               <span>{item.name}</span>
-            </button>
+            </NavLink>
           );
         })}
       </div>

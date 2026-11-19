@@ -11,7 +11,7 @@ export interface Transaction {
     duplicate: boolean
 }
 
-interface Category {
+export interface Category {
     categoryID: string,
     budgetID: string,
     folderID: string,
@@ -19,7 +19,7 @@ interface Category {
     color: string,
 }
 
-interface CategoryTarget {
+export interface CategoryTarget {
     categoryID: string,
     amount: number,
     period: Date,
