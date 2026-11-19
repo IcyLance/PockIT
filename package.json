@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite build && wrangler dev"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
@@ -30,6 +30,7 @@
     "globals": "^17.13.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
-    "vite": "^8.3.6"
+    "vite": "^8.3.6",
+    "wrangler": "4.165.0"
   }
 }
