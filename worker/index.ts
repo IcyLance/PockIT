@@ -1,33 +1,52 @@
-import { createClient } from "@supabase/supabase-js";
+import { Hono } from "hono";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
-interface Env {
-  ASSETS: Fetcher;
-  SUPABASE_URL: string;
-  SUPABASE_ANON_KEY: string;
-}
+type Variables = { supabase: SupabaseClient };
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
+const app = new Hono<{ Bindings: Env; Variables: Variables }>();
 
-    if (url.pathname === "/api/categories" && request.method === "GET") {
-      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
-      const { data, error } = await supabase
-        .from("categories")
-        .select("*");
+// Middleware: create the Supabase client once per request
+app.use("/api/*", async (c, next) => {
+  c.set("supabase", createClient(c.env.SUPABASE_URL, c.env.SUPABASE_ANON_KEY));
+  await next();
+});
 
-      if (error) {
-        console.error("Supabase error:", error.message);
-        return Response.json({ error: "Failed to load categories" }, { status: 500 });
-      }
-      console.log(env.SUPABASE_URL, env.SUPABASE_ANON_KEY); // DEBUG
-      return Response.json(data);
-    }
+// GET /api/categories
+app.get("/api/categories", async (c) => {
+  const { data, error } = await c.get("supabase")
+    .from("categories")
+    .select("*")
+    .order("name", { ascending: true });
 
-    if (url.pathname.startsWith("/api/")) {
-      return Response.json({ error: "Not found" }, { status: 404 });
-    }
+  if (error) {
+    console.error("Supabase error:", error.message);
+    return c.json({ error: "Failed to load categories" }, 500);
+  }
+  return c.json(data);
+});
 
-    return env.ASSETS.fetch(request);
-  },
-};
+// POST /api/categories
+app.post("/api/categories", async (c) => {
+  const body = await c.req.json<{ name: string }>();
+  if (!body.name) return c.json({ error: "name is required" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("categories")
+    .insert({ name: body.name })
+    .select()
+    .single();
+
+  if (error) return c.json({ error: "Failed to create category" }, 500);
+  return c.json(data, 201);
+});
+
+// Unknown /api routes return JSON 404
+app.notFound((c) => c.json({ error: "Not found" }, 404));
+
+// Catch unexpected errors
+app.onError((err, c) => {
+  console.error(err);
+  return c.json({ error: "Internal server error" }, 500);
+});
+
+export default app;
