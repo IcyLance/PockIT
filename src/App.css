@@ -17,6 +17,15 @@
   }
 }
 
+table {
+  width: 100%;
+}
+
+table, th, td{
+  border: 1px solid lightgrey;
+  border-collapse: collapse;
+}
+
 .hero {
   position: relative;
 
