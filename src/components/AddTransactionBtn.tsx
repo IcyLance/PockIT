@@ -25,6 +25,10 @@ function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: Ref
         alert("please select a category")
         return
     }
+    if(!memoInput.current){
+        return;
+    }
+
     if(Number(amountInput.current.value) < 0){
         typeInput.current = "-"
     }
@@ -38,7 +42,7 @@ function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: Ref
         locked: false,
         duplicate: false,
         categoryID: categoryInput.current,
-        memo: ""}, addTransaction)
+        memo: memoInput.current.value}, addTransaction)
 
 }
 function successSubmit( t: Transaction, addTransaction: { (tx: Transaction): void; (arg0: Transaction): void; } ) {  // submit to database / add transaction to page
