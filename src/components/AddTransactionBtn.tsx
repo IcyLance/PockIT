@@ -73,7 +73,9 @@ const AddTransacrionBtn = () => {
     return(
         <>
         <tr>
-            <input type="checkbox" checked></input>
+            <td>
+                <input type="checkbox" defaultChecked></input>
+            </td>
             <td>
                 <input type="date" ref={dateInput} ></input>
             </td>
@@ -94,7 +96,8 @@ const AddTransacrionBtn = () => {
                 <Select options={accountOptions} placeholder={"Select account..."} onChange={(s) => { s ? accInput.current = s.value : accInput.current = ""}}></Select>
             </td>
             
-        <td><button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, addTransaction)}}>Submit</button>
+            <td>
+                <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, addTransaction)}}>Submit</button>
             </td>
         </tr>
 
