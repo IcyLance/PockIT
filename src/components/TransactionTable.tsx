@@ -3,6 +3,7 @@ import type { Transaction } from "../ts/interfaces"
 import TransactionRow from "./TransactionRow"
 import SelectionPopup from "./SelectionPopup"
 import AddTransacrionBtn from "./AddTransactionBtn"
+import { useBudgetStore } from "../ts/store"
 
 interface TransactionTableProps {
     transactions: Transaction[]
@@ -10,6 +11,7 @@ interface TransactionTableProps {
 
 const TransactionTable = ({ transactions }: TransactionTableProps) => {
     const [selectedIds, setSelectedIds] = useState<Set<Transaction["transactionID"]>>(new Set())
+    const removeTransactions = useBudgetStore((s) => s.removeTransactions)
 
     const toggle = (id: Transaction["transactionID"]) => {
         setSelectedIds(prev => {
@@ -18,6 +20,11 @@ const TransactionTable = ({ transactions }: TransactionTableProps) => {
             else next.add(id)
             return next
         })
+    }
+    
+    const deleteSelectedTransactions = () => {
+        removeTransactions(Array.from(selectedIds))
+        clearSelection() // otherwise the popup stays up with a stale count
     }
 
     const clearSelection = () => setSelectedIds(new Set())
@@ -49,7 +56,7 @@ const TransactionTable = ({ transactions }: TransactionTableProps) => {
                 </tbody>
             </table>
 
-            <SelectionPopup count={selectedIds.size} onClose={clearSelection} />
+            <SelectionPopup count={selectedIds.size} onClose={clearSelection} onDelete={deleteSelectedTransactions}/>
         </>
     )
 }

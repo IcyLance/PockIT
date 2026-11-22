@@ -1,9 +1,10 @@
 interface SelectionPopupProps {
     count: number
     onClose: () => void
+    onDelete:() => void
 }
 
-const SelectionPopup = ({ count, onClose }: SelectionPopupProps) => {
+const SelectionPopup = ({ count, onClose, onDelete }: SelectionPopupProps) => {
     if (count === 0) return null
 
     return (
@@ -33,7 +34,7 @@ const SelectionPopup = ({ count, onClose }: SelectionPopupProps) => {
                 x
             </button>
             <span>{count} selected</span>
-            <button>Delete {count} transactions</button>
+            <button onClick={onDelete}>Delete {count} transactions</button>
         </div>
     )
 }

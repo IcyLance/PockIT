@@ -18,27 +18,7 @@ const TransactionPage = () => {
         <>
         
         <TransactionTable key={id} transactions={accountTransactions}/>
-        {/* <table>
-            <thead>
-                <tr>
-                    <th style={{backgroundColor: "rgb(191, 181, 175)"}}>select</th>
-                    <th style={{backgroundColor: "rgb(191, 181, 175)"}}>date</th>
-                    <th style={{backgroundColor: "rgb(191, 181, 175)"}}>payee</th>
-                    <th style={{backgroundColor: "rgb(191, 181, 175)"}}>category</th>
-                    <th style={{backgroundColor: "rgb(191, 181, 175)"}}>memo</th>
-                    <th style={{backgroundColor: "rgb(191, 181, 175)"}}>inflow</th>
-                    <th style={{backgroundColor: "rgb(191, 181, 175)"}}>outflow</th>
-                </tr>
-            </thead>
-            <tbody>
-                <AddTransacrionBtn/>
-                {accountTransactions.toReversed().map((t) => (
-                    <TransactionRow key={t.transactionID} transaction={t}/>
-                ))}
-            </tbody>
-
-            
-        </table> */}
+        
         </>
     )
     
