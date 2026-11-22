@@ -1,18 +1,6 @@
 import { create } from "zustand";
 import type { Transaction, Account, Category, CategoryTarget } from "./interfaces";
 
-
-type BudgetState = {
-  accounts: Account[];
-  transactions: Transaction[];
-  categories: Category[];
-  categoryTarget: CategoryTarget[];
-
-  addAccount: (a: Account) => void;
-  addTransaction: (tx: Transaction) => void;
-  addCategory: (cat: Category) => void;
-  addCategoryTarget: (target: CategoryTarget) => void;
-}
 const testCategories: Category[] = [
     {
       categoryID: "1",
@@ -40,21 +28,72 @@ const testCategories: Category[] = [
     },
   ];
 
+  type BudgetState = {
+  accounts: Account[];
+  transactions: Transaction[];
+  categories: Category[];
+  categoryTarget: CategoryTarget[];
+
+  addAccount: (a: Account) => void;
+  removeAccount: (id: Account["accountID"]) => void;
+
+  addTransaction: (tx: Transaction) => void;
+  removeTransaction: (id: Transaction["transactionID"]) => void;
+  removeTransactions: (ids: Transaction["transactionID"][]) => void;
+
+  addCategory: (cat: Category) => void;
+  removeCategory: (id: Category["categoryID"]) => void;
+
+  addCategoryTarget: (target: CategoryTarget) => void;
+  removeCategoryTarget: (categoryID: CategoryTarget["categoryID"]) => void;
+};
+
+// testCategories and testCategoryTargets unchanged
+
 export const useBudgetStore = create<BudgetState>((set) => ({
   accounts: [],
   transactions: [],
   categories: testCategories,
   categoryTarget: testCategoryTargets,
 
-  addAccount: (a: Account) =>
+  addAccount: (a) =>
     set((s) => ({ accounts: [...s.accounts, a] })),
 
-  addTransaction: (tx: Transaction) =>
+  removeAccount: (id) =>
+    set((s) => ({ accounts: s.accounts.filter((a) => a.accountID !== id) })),
+
+  addTransaction: (tx) =>
     set((s) => ({ transactions: [...s.transactions, tx] })),
 
-  addCategory: (cat: Category) =>
+  removeTransaction: (id) =>
+    set((s) => ({
+      transactions: s.transactions.filter((t) => t.transactionID !== id),
+    })),
+
+  // for the popup: delete everything selected in one update
+  removeTransactions: (ids) =>
+    set((s) => {
+      const idSet = new Set(ids);
+      return {
+        transactions: s.transactions.filter((t) => !idSet.has(t.transactionID)),
+      };
+    }),
+
+  addCategory: (cat) =>
     set((s) => ({ categories: [...s.categories, cat] })),
 
-  addCategoryTarget: (target: CategoryTarget) =>
+  // also removes the category's targets so none are left orphaned
+  removeCategory: (id) =>
+    set((s) => ({
+      categories: s.categories.filter((c) => c.categoryID !== id),
+      categoryTarget: s.categoryTarget.filter((t) => t.categoryID !== id),
+    })),
+
+  addCategoryTarget: (target) =>
     set((s) => ({ categoryTarget: [...s.categoryTarget, target] })),
+
+  removeCategoryTarget: (categoryID) =>
+    set((s) => ({
+      categoryTarget: s.categoryTarget.filter((t) => t.categoryID !== categoryID),
+    })),
 }));
