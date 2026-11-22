@@ -2,13 +2,20 @@ import type { Transaction } from "../ts/interfaces"
 
 interface TransactionProps {
     transaction: Transaction
+    selected: boolean
+    onToggle: (id: Transaction["transactionID"]) => void
 }
 
-
-const TransactionRow = ({transaction}: TransactionProps) => {
-    return(
-        <tr key={transaction.transactionID}>
-            <td><input type="checkbox"/></td>
+const TransactionRow = ({ transaction, selected, onToggle }: TransactionProps) => {
+    return (
+        <tr>
+            <td>
+                <input
+                    type="checkbox"
+                    checked={selected}
+                    onChange={() => onToggle(transaction.transactionID)}
+                />
+            </td>
             <td>{transaction.date.toDateString()}</td>
             <td>{transaction.payee}</td>
             <td>{transaction.categoryID}</td>

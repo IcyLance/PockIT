@@ -26,6 +26,10 @@ table, th, td{
   border-collapse: collapse;
 }
 
+th {
+  background-color: rgb(191, 181, 175);
+}
+
 .hero {
   position: relative;
 

@@ -4,6 +4,7 @@ import AddTransacrionBtn from "../components/AddTransactionBtn";
 import { useParams } from "react-router";
 import type { Transaction } from "../ts/interfaces";
 import { useState } from "react";
+import TransactionTable from "../components/TransactionTable";
 
 
 
@@ -16,8 +17,8 @@ const TransactionPage = () => {
     return(
         <>
         
-
-        <table>
+        <TransactionTable key={id} transactions={accountTransactions}/>
+        {/* <table>
             <thead>
                 <tr>
                     <th style={{backgroundColor: "rgb(191, 181, 175)"}}>select</th>
@@ -37,7 +38,7 @@ const TransactionPage = () => {
             </tbody>
 
             
-        </table>
+        </table> */}
         </>
     )
     
