@@ -15,6 +15,7 @@ function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/transactions" element={<TransactionPage />} />
+        <Route path="/transactions/:id" element={<TransactionPage />} />
         <Route path="/accounts" element={<AccountsPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>

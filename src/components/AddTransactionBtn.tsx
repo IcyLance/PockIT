@@ -34,7 +34,7 @@ function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: Ref
     }
     successSubmit({
         transactionID: Math.random().toString(),
-        accountID: "1",
+        accountID: accInput.current,
         payee: payeeInput.current.value,
         amount: Number(amountInput.current.value),
         transactionType: typeInput.current,
@@ -73,6 +73,7 @@ const AddTransacrionBtn = () => {
     return(
         <>
         <tr>
+            <input type="checkbox" checked></input>
             <td>
                 <input type="date" ref={dateInput} ></input>
             </td>
@@ -93,8 +94,8 @@ const AddTransacrionBtn = () => {
                 <Select options={accountOptions} placeholder={"Select account..."} onChange={(s) => { s ? accInput.current = s.value : accInput.current = ""}}></Select>
             </td>
             
-        <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, addTransaction)}}>Submit</button>
-
+        <td><button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, addTransaction)}}>Submit</button>
+            </td>
         </tr>
 
         </>

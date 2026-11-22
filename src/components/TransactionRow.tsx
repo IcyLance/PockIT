@@ -8,6 +8,7 @@ interface TransactionProps {
 const TransactionRow = ({transaction}: TransactionProps) => {
     return(
         <tr key={transaction.transactionID}>
+            <td><input type="checkbox"/></td>
             <td>{transaction.date.toDateString()}</td>
             <td>{transaction.payee}</td>
             <td>{transaction.categoryID}</td>

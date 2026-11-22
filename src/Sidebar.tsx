@@ -7,6 +7,7 @@ import {
   Settings,
   HelpCircle,
 } from "lucide-react";
+import { useBudgetStore } from "./ts/store";
 
 const navItems = [
   { name: "Dashboard", path: "/", icon: LayoutDashboard },
@@ -20,6 +21,8 @@ const bottomItems = [
 ];
 
 const Sidebar = () => {
+    const accounts = useBudgetStore((s) => s.accounts);
+
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
@@ -44,6 +47,20 @@ const Sidebar = () => {
             </NavLink>
           );
         })}
+
+        {accounts.map( (a) => {
+          return(
+              <NavLink
+              key={a.name}
+              to={`/transactions/${a.accountID}`}
+              className="nav-item"
+            >
+              {/* <Icon size={20} /> */}
+              <span>{a.name}</span>
+            </NavLink>
+          )
+        })}
+
       </nav>
 
       <div className="sidebar-bottom">
