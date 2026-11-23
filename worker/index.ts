@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import type { Category, CategoryTarget } from "../src/ts/interfaces";
 
 type Variables = { supabase: SupabaseClient };
 
@@ -16,7 +17,8 @@ app.get("/api/categories", async (c) => {
   const { data, error } = await c.get("supabase")
     .from("categories")
     .select("*")
-    .order("name", { ascending: true });
+    .order("name", { ascending: true })
+    .overrideTypes<Category[]>();
 
   if (error) {
     console.error("Supabase error:", error.message);
@@ -34,9 +36,43 @@ app.post("/api/categories", async (c) => {
     .from("categories")
     .insert({ name: body.name })
     .select()
-    .single();
+    .single()
+    .overrideTypes<Category>();
 
   if (error) return c.json({ error: "Failed to create category" }, 500);
+  return c.json(data, 201);
+});
+
+
+// GET /api/category-targets
+app.get("/api/category-targets", async (c) => {
+  const { data, error } = await c.get("supabase")
+    .from("category-targets")
+    .select("*")
+    .order("categoryID", { ascending: true })
+    .overrideTypes<CategoryTarget[]>();
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    return c.json({ error: "Failed to load category targets" }, 500);
+  }
+  return c.json(data);
+});
+
+// POST /api/category-targets
+app.post("/api/categories", async (c) => {
+  const body = await c.req.json<{ categoryID: String, target: string }>();
+  if (!body.target) return c.json({ error: "target field is required" }, 400);
+  if (!body.categoryID) return c.json({ error: "categoryID is required" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("category-targets")
+    .insert({ categoryID: body.categoryID, target: Number(body.target) })
+    .select()
+    .single()
+    .overrideTypes<CategoryTarget>();
+
+  if (error) return c.json({ error: "Failed to create category targets" }, 500);
   return c.json(data, 201);
 });
 

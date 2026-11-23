@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Transaction, Account, Category, CategoryTarget } from "./interfaces";
+import type { Transaction, Account, Category, CategoryTarget, Folder } from "./interfaces";
 
 
 type BudgetState = {
@@ -7,17 +7,19 @@ type BudgetState = {
   transactions: Transaction[];
   categories: Category[];
   categoryTarget: CategoryTarget[];
+  folders: Folder[];
 
   addAccount: (a: Account) => void;
   addTransaction: (tx: Transaction) => void;
   addCategory: (cat: Category) => void;
   addCategoryTarget: (target: CategoryTarget) => void;
+  addFolder: (folder: Folder) => void;
 }
 const testCategories: Category[] = [
     {
       categoryID: "1",
       budgetID: "budget-1",
-      folderID: "folder-essentials",
+      folderID: "1",
       name: "Groceries",
       color: "#4CAF50",
     },
@@ -25,7 +27,7 @@ const testCategories: Category[] = [
     {
       categoryID: "7",
       budgetID: "budget-1",
-      folderID: "folder-lifestyle",
+      folderID: "2",
       name: "Hobbies",
       color: "#795548",
     },
@@ -40,11 +42,25 @@ const testCategories: Category[] = [
     },
   ];
 
+  const testFolders: Folder[] = [
+    {
+      folderID: "1",
+      budgetID: "budget-1",
+      name: "Needs"
+    },
+    {
+      folderID: "2",
+      budgetID: "budget-1",
+      name: "Wants"
+    },
+  ];
+
 export const useBudgetStore = create<BudgetState>((set) => ({
   accounts: [],
   transactions: [],
   categories: testCategories,
   categoryTarget: testCategoryTargets,
+  folders: testFolders,
 
   addAccount: (a: Account) =>
     set((s) => ({ accounts: [...s.accounts, a] })),
@@ -57,4 +73,7 @@ export const useBudgetStore = create<BudgetState>((set) => ({
 
   addCategoryTarget: (target: CategoryTarget) =>
     set((s) => ({ categoryTarget: [...s.categoryTarget, target] })),
+
+  addFolder: (folder: Folder) =>
+    set((s) => ({ folders: [...s.folders, folder] })),
 }));
