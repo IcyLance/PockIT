@@ -34,7 +34,7 @@ export interface Account {
     balance: number
 }
 
-interface Folder {
+export interface Folder {
     folderID: string,
     budgetID: string,
     name: string

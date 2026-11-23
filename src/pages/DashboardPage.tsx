@@ -3,7 +3,7 @@ import CreateButton from "../components/CreateButton";
 import BudgetSummary from "../components/BudgetSummary";
 import BudgetTable from "../components/BudgetTable";
 import Modal from "../components/Modal";
-import type { Category, CategoryTarget } from "../ts/interfaces";
+import type { Category, CategoryTarget, Folder } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import "../Dashboard.css";
 
@@ -12,15 +12,16 @@ function Dashboard() {
   const [isCategoryFormOpen, setIsCategoryFormOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [newCategoryTarget, setNewCategoryTarget] = useState("");
+  const [newFolder, setNewFolder] = useState("");
   const categories = useBudgetStore((s) => s.categories);
   const categoryTargets = useBudgetStore((s) => s.categoryTarget);
+  const folders = useBudgetStore((s) => s.folders);
   const storeCategory = useBudgetStore((s) => s.addCategory);
   const storeCategoryTarget = useBudgetStore((s) => s.addCategoryTarget);
-
-  const [newCategoryID, setNewCategoryID] = useState("3"); // TODO find way to get unique categoryID. This works for now
+  const storeFolder = useBudgetStore((s) => s.addFolder);
 
   // Saves category in store.ts and in backend/DB
-  function onCreateNewCategory(e: React.SyntheticEvent<HTMLFormElement>) {
+  async function onCreateNewCategory(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
 
     // Checks
@@ -40,31 +41,41 @@ function Dashboard() {
       return;
     }
 
-    // Create category and store
-    const category: Category = {
-      categoryID: newCategoryID,
-      budgetID: "budget-1",
-      folderID: "0",
-      name: newCategoryName,
-      color: "green",
-    };
-    storeCategory(category);
-    // TODO Save stuff in backend
+    // POST backend request to write new category to DB
+    const res = await fetch("/api/categories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: newCategoryName }),
+    });
+
+    if (!res.ok) throw new Error("Failed to create category");
+
+    const createdCategory: Category = await res.json();
+    storeCategory(createdCategory);
 
     if (Number(newCategoryTarget)) {
-      const target: CategoryTarget = {
-        categoryID: newCategoryID, // links it to the category
-        amount: Number(newCategoryTarget),
-        period: new Date(),
-        repeat: true,
-      };
+      // POST API call to write category target to DB
+      const res = await fetch("/api/category-targets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          categoryID: createdCategory.categoryID,
+          target: Number(setNewCategoryTarget),
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to create category");
+
+      const target: CategoryTarget = await res.json();
       storeCategoryTarget(target);
     }
 
     setNewCategoryName("");
     setNewCategoryTarget("");
-    setNewCategoryID((Number(newCategoryID) + 1).toString());
     setIsCategoryFormOpen(false);
+  }
+  // todo: make func to create new folder
+  async function onCreateNewFolder(e: React.SyntheticEvent<HTMLFormElement>) {
+    return;
   }
 
   return (
@@ -124,7 +135,11 @@ function Dashboard() {
           </form>
         </Modal>
         <BudgetSummary assigned={100} spent={50} />
-        <BudgetTable categories={categories} targets={categoryTargets} />
+        <BudgetTable
+          categories={categories}
+          targets={categoryTargets}
+          folders={folders}
+        />
       </main>
     </section>
   );
