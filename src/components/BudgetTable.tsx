@@ -1,6 +1,8 @@
+import { RowActionsMenu } from "./RowActionsMenu";
 import { formatMoney } from "../lib/format";
 import { useMemo, useState } from "react";
 import type { Category, CategoryTarget, Folder } from "../ts/interfaces";
+import { useBudgetStore } from "../ts/store";
 
 type BudgetTableProps = {
   categories: Category[];
@@ -13,8 +15,13 @@ type CategoryRowData = Category & {
   spent: number;
 };
 
+//TODO functions
+function onDeleteCategory() {}
+function onEditCategory() {}
+
 // CategoryRow Component used by the table
 function CategoryRow({ row }: { row: CategoryRowData }) {
+  const deleteCategory = useBudgetStore((s) => s.deleteCategory);
   const percentage = row.target
     ? Math.round((row.spent / row.target) * 100)
     : 0;
@@ -37,6 +44,13 @@ function CategoryRow({ row }: { row: CategoryRowData }) {
         ) : (
           "-"
         )}
+      </td>
+      <td className="text-right">
+        <RowActionsMenu
+          label={`Actions for ${row.name}`}
+          onEdit={() => {}}
+          onDelete={() => deleteCategory(row.categoryID)}
+        />
       </td>
     </tr>
   );

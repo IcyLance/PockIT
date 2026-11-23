@@ -12,9 +12,10 @@ function Dashboard() {
   const [isCategoryFormOpen, setIsCategoryFormOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [newCategoryTarget, setNewCategoryTarget] = useState("");
-  const [newFolder, setNewFolder] = useState("");
+  const [newFolderName, setNewFolderName] = useState("");
+  const [isFolderFormOpen, setIsFolderFormOpen] = useState(false);
   const categories = useBudgetStore((s) => s.categories);
-  const categoryTargets = useBudgetStore((s) => s.categoryTarget);
+  const categoryTargets = useBudgetStore((s) => s.categoryTargets);
   const folders = useBudgetStore((s) => s.folders);
   const storeCategory = useBudgetStore((s) => s.addCategory);
   const storeCategoryTarget = useBudgetStore((s) => s.addCategoryTarget);
@@ -75,6 +76,8 @@ function Dashboard() {
   }
   // todo: make func to create new folder
   async function onCreateNewFolder(e: React.SyntheticEvent<HTMLFormElement>) {
+    setNewFolderName("");
+    setIsFolderFormOpen(false);
     return;
   }
 
@@ -90,7 +93,51 @@ function Dashboard() {
           setIsCategoryFormOpen(true);
         }}
       />
+      <CreateButton
+        text="Folder"
+        onClick={() => {
+          setIsFolderFormOpen(true);
+        }}
+      />
       <main>
+        <Modal
+          isOpen={isFolderFormOpen}
+          onClose={() => setIsFolderFormOpen(false)}
+        >
+          <form
+            onSubmit={() => {
+              onCreateNewFolder;
+            }}
+          >
+            <h2>Create Folder</h2>
+            <br />
+            <input
+              name="folderName"
+              placeholder="Folder name"
+              onChange={(e) => setNewFolderName(e.target.value)}
+              autoFocus
+            />
+            <br />
+            <div
+              style={{
+                display: "flex",
+                gap: "8px",
+                justifyContent: "space-between",
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setNewFolderName("");
+                  setIsFolderFormOpen(false);
+                }}
+              >
+                Cancel
+              </button>
+              <button type="submit">Create</button>
+            </div>
+          </form>
+        </Modal>
         <Modal
           isOpen={isCategoryFormOpen}
           onClose={() => {
@@ -125,6 +172,7 @@ function Dashboard() {
               <button
                 type="button"
                 onClick={() => {
+                  setNewCategoryName("");
                   setIsCategoryFormOpen(false);
                 }}
               >

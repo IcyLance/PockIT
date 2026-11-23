@@ -6,7 +6,7 @@ type BudgetState = {
   accounts: Account[];
   transactions: Transaction[];
   categories: Category[];
-  categoryTarget: CategoryTarget[];
+  categoryTargets: CategoryTarget[];
   folders: Folder[];
 
   addAccount: (a: Account) => void;
@@ -14,6 +14,12 @@ type BudgetState = {
   addCategory: (cat: Category) => void;
   addCategoryTarget: (target: CategoryTarget) => void;
   addFolder: (folder: Folder) => void;
+  deleteCategory: (id: string) => void;
+  deleteCategoryTarget: (id: string) => void;
+  deleteFolder: (id: string) => void;
+  updateCategory: (cat: Category) => void;
+  updateCategoryTarget: (target: CategoryTarget) => void;
+  updateFolder: (folder: Folder) => void;
 }
 const testCategories: Category[] = [
     {
@@ -59,7 +65,7 @@ export const useBudgetStore = create<BudgetState>((set) => ({
   accounts: [],
   transactions: [],
   categories: testCategories,
-  categoryTarget: testCategoryTargets,
+  categoryTargets: testCategoryTargets,
   folders: testFolders,
 
   addAccount: (a: Account) =>
@@ -72,8 +78,32 @@ export const useBudgetStore = create<BudgetState>((set) => ({
     set((s) => ({ categories: [...s.categories, cat] })),
 
   addCategoryTarget: (target: CategoryTarget) =>
-    set((s) => ({ categoryTarget: [...s.categoryTarget, target] })),
+    set((s) => ({ categoryTargets: [...s.categoryTargets, target] })),
 
   addFolder: (folder: Folder) =>
     set((s) => ({ folders: [...s.folders, folder] })),
+
+  deleteCategory: (id: string) =>
+    set((s) => ({ categories: s.categories.filter((cat) => cat.categoryID !== id) })),
+
+  deleteCategoryTarget: (id: string) =>
+    set((s) => ({ categoryTargets: s.categoryTargets.filter((target) => target.categoryID !== id) })),
+
+  deleteFolder: (id: string) =>
+    set((s) => ({ folders: s.folders.filter((f) => f.folderID !== id) })),
+
+  updateFolder: (newFolder: Folder) =>
+  set((s) => ({
+    folders: s.folders.map((f) => (f.folderID === newFolder.folderID ? newFolder : f)),
+  })),
+
+  updateCategory: (newCat: Category) =>
+  set((s) => ({
+    categories: s.categories.map((c) => (c.categoryID === newCat.categoryID ? newCat : c)),
+  })),
+
+  updateCategoryTarget: (newTarget: CategoryTarget) =>
+  set((s) => ({
+    categoryTargets: s.categoryTargets.map((t) => (t.categoryID === newTarget.categoryID ? newTarget : t)),
+  })),
 }));
