@@ -1,4 +1,6 @@
+import { useRef, useState } from "react"
 import type { Transaction } from "../ts/interfaces"
+import AddTransacrionBtn from "./AddTransactionBtn"
 
 interface TransactionProps {
     transaction: Transaction
@@ -7,9 +9,16 @@ interface TransactionProps {
 }
 
 const TransactionRow = ({ transaction, selected, onToggle }: TransactionProps) => {
+    const [editable, setEditable] = useState(false)
     return (
-        <tr>
-            <td>
+        editable ? <AddTransacrionBtn/> :
+        <tr onClick={ () => {
+            if(selected)
+                setEditable((d) => !d)
+            else
+                onToggle(transaction.transactionID)
+        }}>
+            <td onClick={(e) => e.stopPropagation()}>
                 <input
                     type="checkbox"
                     checked={selected}
