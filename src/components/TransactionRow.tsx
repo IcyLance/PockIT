@@ -28,7 +28,7 @@ const TransactionRow = ({ transaction, selected, onToggle }: TransactionProps) =
                     onChange={() => onToggle(transaction.transactionID)}
                 />
             </td>
-            <td>{transaction.date.toDateString()}</td>
+            <td>{transaction.date.toLocaleDateString()}</td>
             <td>{transaction.payee}</td>
             <td>{transaction.categoryID}</td>
             <td>{transaction.memo}</td>
