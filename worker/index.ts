@@ -1,10 +1,88 @@
-export default {
-  async fetch(request: Request): Promise<Response> {
-    return new Response("Pockit Worker is running!", {
-      status: 200,
-      headers: {
-        "Content-Type": "text/plain",
-      },
-    });
-  },
-};
+import { Hono } from "hono";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import type { Category, CategoryTarget } from "../src/ts/interfaces";
+
+type Variables = { supabase: SupabaseClient };
+
+const app = new Hono<{ Bindings: Env; Variables: Variables }>();
+
+// Middleware: create the Supabase client once per request
+app.use("/api/*", async (c, next) => {
+  c.set("supabase", createClient(c.env.SUPABASE_URL, c.env.SUPABASE_ANON_KEY));
+  await next();
+});
+
+// GET /api/categories
+app.get("/api/categories", async (c) => {
+  const { data, error } = await c.get("supabase")
+    .from("categories")
+    .select("*")
+    .order("name", { ascending: true })
+    .overrideTypes<Category[]>();
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    return c.json({ error: "Failed to load categories" }, 500);
+  }
+  return c.json(data);
+});
+
+// POST /api/categories
+app.post("/api/categories", async (c) => {
+  const body = await c.req.json<{ name: string }>();
+  if (!body.name) return c.json({ error: "name is required" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("categories")
+    .insert({ name: body.name })
+    .select()
+    .single()
+    .overrideTypes<Category>();
+
+  if (error) return c.json({ error: "Failed to create category" }, 500);
+  return c.json(data, 201);
+});
+
+
+// GET /api/category-targets
+app.get("/api/category-targets", async (c) => {
+  const { data, error } = await c.get("supabase")
+    .from("category-targets")
+    .select("*")
+    .order("categoryID", { ascending: true })
+    .overrideTypes<CategoryTarget[]>();
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    return c.json({ error: "Failed to load category targets" }, 500);
+  }
+  return c.json(data);
+});
+
+// POST /api/category-targets
+app.post("/api/categories", async (c) => {
+  const body = await c.req.json<{ categoryID: String, target: string }>();
+  if (!body.target) return c.json({ error: "target field is required" }, 400);
+  if (!body.categoryID) return c.json({ error: "categoryID is required" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("category-targets")
+    .insert({ categoryID: body.categoryID, target: Number(body.target) })
+    .select()
+    .single()
+    .overrideTypes<CategoryTarget>();
+
+  if (error) return c.json({ error: "Failed to create category targets" }, 500);
+  return c.json(data, 201);
+});
+
+// Unknown /api routes return JSON 404
+app.notFound((c) => c.json({ error: "Not found" }, 404));
+
+// Catch unexpected errors
+app.onError((err, c) => {
+  console.error(err);
+  return c.json({ error: "Internal server error" }, 500);
+});
+
+export default app;
