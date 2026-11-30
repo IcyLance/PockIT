@@ -86,6 +86,8 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
     }
 
     if(t){
+        accInput.current = t.accountID
+        categoryInput.current = t.categoryID
         return(
             <>
             <tr>
