@@ -76,10 +76,10 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
     })
 
     const handleSave = (tx: Transaction) => {
-        if (t && onDone) {
+        if (t) {
             // keep the original ID so we update the row instead of duplicating it
             updateTransaction(t.transactionID, { ...tx, transactionID: t.transactionID })
-            onDone()
+            onDone?.()
         } else {
             addTransaction(tx)
         }
@@ -116,6 +116,7 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
                 
                 <td>
                     <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, handleSave)}}>Submit</button>
+                    <button onClick={() => onDone?.()}>Cancel</button>
                 </td>
             </tr>
             </>
