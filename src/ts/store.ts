@@ -40,6 +40,8 @@ const testCategories: Category[] = [
   addTransaction: (tx: Transaction) => void;
   removeTransaction: (id: Transaction["transactionID"]) => void;
   removeTransactions: (ids: Transaction["transactionID"][]) => void;
+  updateTransaction: (id: Transaction["transactionID"], changes: Partial<Transaction>) => void;
+
 
   addCategory: (cat: Category) => void;
   removeCategory: (id: Category["categoryID"]) => void;
@@ -78,6 +80,13 @@ export const useBudgetStore = create<BudgetState>((set) => ({
         transactions: s.transactions.filter((t) => !idSet.has(t.transactionID)),
       };
     }),
+
+    updateTransaction: (id, changes) =>
+  set((s) => ({
+    transactions: s.transactions.map((t) =>
+      t.transactionID === id ? { ...t, ...changes } : t
+    ),
+  })),
 
   addCategory: (cat) =>
     set((s) => ({ categories: [...s.categories, cat] })),

@@ -11,7 +11,10 @@ interface TransactionProps {
 const TransactionRow = ({ transaction, selected, onToggle }: TransactionProps) => {
     const [editable, setEditable] = useState(false)
     return (
-        editable ? <AddTransacrionBtn/> :
+        editable ? <AddTransacrionBtn t={transaction} onDone={() => {
+            setEditable(false)
+            onToggle(transaction.transactionID)
+        }}/> :
         <tr onClick={ () => {
             if(selected)
                 setEditable((d) => !d)

@@ -3,6 +3,10 @@ import Select from "react-select"
 import { useBudgetStore } from "../ts/store"
 import type { Transaction } from "../ts/interfaces"
 
+interface AddTransacrionBtnProps {
+    t?: Transaction
+    onDone?: () => void
+}
 
 function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: RefObject<HTMLInputElement | null>, typeInput: RefObject<string>, dateInput: RefObject<HTMLInputElement | null>, memoInput: RefObject<HTMLInputElement | null>, accInput: RefObject<string>, categoryInput: RefObject<string>, addTransaction: (tx: Transaction) => void): void {
     // validation
@@ -50,7 +54,7 @@ function successSubmit( t: Transaction, addTransaction: { (tx: Transaction): voi
     addTransaction(t);
 }
 
-const AddTransacrionBtn = () => {
+const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
     const payeeInput = useRef<HTMLInputElement>(null)
     const amountInput = useRef<HTMLInputElement>(null)
     const typeInput = useRef("+")
@@ -60,6 +64,7 @@ const AddTransacrionBtn = () => {
     const categoryInput = useRef<string>("")
 
     const addTransaction = useBudgetStore((s) => s.addTransaction);
+    const updateTransaction = useBudgetStore((s) => s.updateTransaction);
     const accounts = useBudgetStore((s) => s.accounts);
     const categories = useBudgetStore((s) => s.categories);
 
@@ -69,6 +74,51 @@ const AddTransacrionBtn = () => {
     const categoryOptions = categories.map((c) => {
         return {value: c.categoryID, label: c.name}
     })
+
+    const handleSave = (tx: Transaction) => {
+        if (t && onDone) {
+            // keep the original ID so we update the row instead of duplicating it
+            updateTransaction(t.transactionID, { ...tx, transactionID: t.transactionID })
+            onDone()
+        } else {
+            addTransaction(tx)
+        }
+    }
+
+    if(t){
+        return(
+            <>
+            <tr>
+                <td>
+                    <input type="checkbox" defaultChecked></input>
+                </td>
+                <td>
+                    <input type="date" ref={dateInput} defaultValue={t.date.toISOString().split('T')[0]} ></input>
+                </td>
+                <td>
+                    <input type="text" ref={payeeInput} placeholder="payee" defaultValue={t.payee}></input>
+                </td>
+                <td>
+                    <Select defaultValue={categoryOptions.find((o) => o.value === t.categoryID) ?? null} options={categoryOptions} placeholder={"Select category..."} onChange={(s) => { s ? categoryInput.current = s.value : categoryInput.current = ""}}></Select>
+                </td>
+                <td>
+                    <input type="text" ref={memoInput} defaultValue={t.memo} placeholder="memo"></input>
+                </td>
+                <td>
+                    <input type="number" ref={amountInput} defaultValue={t.amount} placeholder="amount"></input>
+                </td>
+                
+                <td>
+                    <Select defaultValue={accountOptions.find((o) => o.value === t.accountID) ?? null} options={accountOptions}  placeholder={"Select account..."} onChange={(s) => { s ? accInput.current = s.value : accInput.current = ""}}></Select>
+                </td>
+                
+                <td>
+                    <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, handleSave)}}>Submit</button>
+                </td>
+            </tr>
+            </>
+        )
+    }
 
     return(
         <>
