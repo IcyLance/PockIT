@@ -11,7 +11,7 @@ type BudgetState = {
 
   addAccount: (a: Account) => void;
   addTransaction: (tx: Transaction) => void;
-  addCategory: (cat: Category) => void;
+  addCategory: (cat: Omit<Category, "categoryID" | "budgetID">) => Promise<Category>;
   addCategoryTarget: (target: CategoryTarget) => void;
   addFolder: (folder: Folder) => void;
   deleteCategory: (id: string) => void;
@@ -61,6 +61,9 @@ const testCategories: Category[] = [
     },
   ];
 
+  // USED FOR TESTING. need to replace with way to get user's ID
+  const budgetID: string = "budget-1"
+
 export const useBudgetStore = create<BudgetState>((set) => ({
   accounts: [],
   transactions: [],
@@ -74,11 +77,32 @@ export const useBudgetStore = create<BudgetState>((set) => ({
   addTransaction: (tx: Transaction) =>
     set((s) => ({ transactions: [...s.transactions, tx] })),
 
-  addCategory: (cat: Category) =>
-    set((s) => ({ categories: [...s.categories, cat] })),
+  addCategory: async (input: Omit<Category, "categoryID" | "budgetID">) => {
+    
+    const res = await fetch(`/api/${budgetID}/categories`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await res.text());
 
-  addCategoryTarget: (target: CategoryTarget) =>
-    set((s) => ({ categoryTargets: [...s.categoryTargets, target] })),
+    const created: Category = await res.json();
+    set((s) => ({ categories: [...s.categories, created] }));
+    return created;
+  },
+
+  addCategoryTarget: async (input: CategoryTarget) => {
+    const res = await fetch("/api/categories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await res.text());
+
+    const created: CategoryTarget = await res.json();
+    set((s) => ({ categoryTargets: [...s.categoryTargets, created] }));
+    return created;
+  },
 
   addFolder: (folder: Folder) =>
     set((s) => ({ folders: [...s.folders, folder] })),

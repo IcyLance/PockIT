@@ -1,16 +1,23 @@
 import { Hono } from "hono";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import type { Category, CategoryTarget } from "../src/ts/interfaces";
+import type { Category, CategoryTarget, Folder } from "../src/ts/interfaces";
 
-type Variables = { supabase: SupabaseClient };
+type Bindings = { SUPABASE_URL: string; SUPABASE_SECRET_KEY: string };
+type Variables = { supabase: SupabaseClient; userId: string };
 
-const app = new Hono<{ Bindings: Env; Variables: Variables }>();
+const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
 // Middleware: create the Supabase client once per request
 app.use("/api/*", async (c, next) => {
-  c.set("supabase", createClient(c.env.SUPABASE_URL, c.env.SUPABASE_ANON_KEY));
+  if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SECRET_KEY) {
+    return c.json({ error: "Server misconfigured" }, 500);
+  }
+  c.set("supabase", createClient(c.env.SUPABASE_URL!, c.env.SUPABASE_SECRET_KEY!));
   await next();
 });
+
+
+// ------ CATEGORY API REQUESTS --------
 
 // GET /api/categories
 app.get("/api/categories", async (c) => {
@@ -28,7 +35,7 @@ app.get("/api/categories", async (c) => {
 });
 
 // POST /api/categories
-app.post("/api/categories", async (c) => {
+app.post("/api/:budgetID/categories", async (c) => {
   const body = await c.req.json<{ name: string }>();
   if (!body.name) return c.json({ error: "name is required" }, 400);
 
@@ -43,6 +50,25 @@ app.post("/api/categories", async (c) => {
   return c.json(data, 201);
 });
 
+// DELETE /api/categories
+// deletes category & associated category target
+// NOTE: make sure we enable ON DELETE CASCADE on the foreign key categoryID for this to work as expected
+app.delete("/api/categories", async (c) => {
+  const body = await c.req.json<{ categoryID: string }>();
+  if (!body.categoryID) return c.json({ error: "Bad Request: Unable to delete category" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("categories")
+    .delete()
+    .eq('categoryID', body.categoryID)
+
+  if (error) return c.json({ error: "Failed to delete category" }, 500);
+  return c.json(204);
+});
+
+
+
+// -------  CATEGORY TARGET API REQUESTS  -----------
 
 // GET /api/category-targets
 app.get("/api/category-targets", async (c) => {
@@ -60,7 +86,7 @@ app.get("/api/category-targets", async (c) => {
 });
 
 // POST /api/category-targets
-app.post("/api/categories", async (c) => {
+app.post("/api/categories-targets", async (c) => {
   const body = await c.req.json<{ categoryID: String, target: string }>();
   if (!body.target) return c.json({ error: "target field is required" }, 400);
   if (!body.categoryID) return c.json({ error: "categoryID is required" }, 400);
@@ -75,6 +101,71 @@ app.post("/api/categories", async (c) => {
   if (error) return c.json({ error: "Failed to create category targets" }, 500);
   return c.json(data, 201);
 });
+
+// DELETE /api/category-targets
+app.delete("/api/category-targets", async (c) => {
+  const body = await c.req.json<{ categoryID: string }>();
+  if (!body.categoryID) return c.json({ error: "Bad Request: Unable to delete category target" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("categoryTargets")
+    .delete()
+    .eq('categoryID', body.categoryID)
+
+  if (error) return c.json({ error: "Failed to delete category target" }, 500);
+  return c.json(204);
+});
+
+
+// --------  FOLDER API REQUESTS  ----------
+
+// GET /api/folders
+app.get("/api/folders", async (c) => {
+  const { data, error } = await c.get("supabase")
+    .from("folders")
+    .select("*")
+    .order("folderID", { ascending: true })
+    .overrideTypes<Folder[]>();
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    return c.json({ error: "Failed to load folders" }, 500);
+  }
+  return c.json(data);
+});
+
+// POST /api/folders
+app.post("/api/folders", async (c) => {
+  const body = await c.req.json<{ name: string }>();
+  if (!body.name) return c.json({ error: "name is required" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("folders")
+    .insert({ name: body.name })
+    .select()
+    .single()
+    .overrideTypes<Folder>();
+
+  if (error) return c.json({ error: "Failed to create folder" }, 500);
+  return c.json(data, 201);
+});
+
+// DELETE /api/folders
+app.delete("/api/folders", async (c) => {
+  const body = await c.req.json<{ fikderID: string }>();
+  if (!body.fikderID) return c.json({ error: "Bad Request: Unable to delete folder" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("folders")
+    .delete()
+    .eq('folderID', body.fikderID)
+
+  if (error) return c.json({ error: "Failed to delete folder" }, 500);
+  return c.json(204);
+});
+
+
+// -------  OTHER API REQUESTS  ---------
 
 // Unknown /api routes return JSON 404
 app.notFound((c) => c.json({ error: "Not found" }, 404));
