@@ -1,78 +1,72 @@
 import { create } from "zustand";
+import { supabase, loginTestUser, apiFetch } from "../lib/supabaseClient";
 import type { Transaction, Account, Category, CategoryTarget, Folder } from "./interfaces";
 
-const testCategories: Category[] = [
-    {
-      categoryID: "c6404f4f-f2bf-4552-a726-1c4d00fd7d9f",
-      budgetID: "budget-1",
-      folderID: "c5435f4f-f2bf-4552-a726-1c4d00fd7d9f",
-      name: "Groceries",
-      color: "#4CAF50",
-    },
-    // No target for this one, to test the empty state
-    {
-      categoryID: "c6504f4f-f2bf-4552-a726-1c4d00fd7d9f",
-      budgetID: "budget-1",
-      folderID: "c5405a4f-f2bf-4552-a726-1c4d00fd7d9f",
-      name: "Hobbies",
-      color: "#795548",
-    },
-  ];
 
-  const testCategoryTargets: CategoryTarget[] = [
-    {
-      categoryID: "1",
-      amount: 500,
-      period: new Date("2026-11-01"),
-      repeat: true,
-    },
-  ];
-
-  const testFolders: Folder[] = [
-    {
-      folderID: "1",
-      budgetID: "budget-1",
-      name: "Needs"
-    },
-    {
-      folderID: "2",
-      budgetID: "budget-1",
-      name: "Wants"
-    },
-  ];
-
-  type BudgetState = {
+type BudgetState = {
+  budgetID: string;
   accounts: Account[];
   transactions: Transaction[];
   categories: Category[];
-  categoryTarget: CategoryTarget[];
+  categoryTargets: CategoryTarget[];
   folders: Folder[];
 
+  loadUserData: () => Promise<void>;
   addAccount: (a: Account) => void;
-  removeAccount: (id: Account["accountID"]) => void;
-
   addTransaction: (tx: Transaction) => void;
-  removeTransaction: (id: Transaction["transactionID"]) => void;
-  removeTransactions: (ids: Transaction["transactionID"][]) => void;
-  updateTransaction: (id: Transaction["transactionID"], changes: Partial<Transaction>) => void;
-
-
-  addCategory: (cat: Category) => void;
-  removeCategory: (id: Category["categoryID"]) => void;
-
+  addCategory: (cat: Omit<Category, "categoryID" | "budgetID">) => Promise<Category>;
   addCategoryTarget: (target: CategoryTarget) => void;
-  removeCategoryTarget: (categoryID: CategoryTarget["categoryID"]) => void;
-
   addFolder: (folder: Folder) => void;
-};
+  deleteCategory: (id: string) => void;
+  deleteCategoryTarget: (id: string) => void;
+  deleteFolder: (id: string) => void;
+  updateCategory: (cat: Category) => void;
+  updateCategoryTarget: (target: CategoryTarget) => void;
+  updateFolder: (folder: Folder) => void;
+}
 
 
-export const useBudgetStore = create<BudgetState>((set) => ({
+
+export const useBudgetStore = create<BudgetState>((set, get) => ({
+  budgetID: "",
   accounts: [],
   transactions: [],
-  categories: testCategories,
-  categoryTarget: testCategoryTargets,
-  folders: testFolders,
+  categories: [],
+  categoryTargets: [],
+  folders: [],
+
+  // initial load when user logs in
+  loadUserData: async () => {
+  try {
+    // Login with test account - will need to change eventually
+    await loginTestUser();
+
+    // Get authenticated user
+    const { data: { user }, error: authError } =
+      await supabase.auth.getUser();
+
+    if (authError) throw authError;
+    if (!user) throw new Error("No authenticated user");
+
+    const res = await apiFetch("/api/load-user");
+
+    if (!res.ok) throw new Error(await res.text());
+
+    const data = await res.json();
+
+    set({
+      budgetID: data.budgetID,
+      accounts: data.accounts,
+      categories: data.categories,
+      folders: data.folders,
+      categoryTargets: data.categoryTargets,
+      transactions: data.transactions,
+    });
+
+  } catch (error) {
+    console.error("Failed to load user data:", error);
+  }
+},
 
   addAccount: (a) =>
     set((s) => ({ accounts: [...s.accounts, a] })),
@@ -83,6 +77,33 @@ export const useBudgetStore = create<BudgetState>((set) => ({
   addTransaction: (tx) =>
     set((s) => ({ transactions: [...s.transactions, tx] })),
 
+  addCategory: async (input: Omit<Category, "categoryID" | "budgetID">) => {
+    const budgetID = get().budgetID
+    
+    const res = await fetch(`/api/${budgetID}/categories`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await res.text());
+
+    const created: Category = await res.json();
+    set((s) => ({ categories: [...s.categories, created] }));
+    return created;
+  },
+
+  addCategoryTarget: async (input: CategoryTarget) => {
+    const res = await fetch("/api/categories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await res.text());
+
+    const created: CategoryTarget = await res.json();
+    set((s) => ({ categoryTargets: [...s.categoryTargets, created] }));
+    return created;
+  },
   removeTransaction: (id) =>
     set((s) => ({
       transactions: s.transactions.filter((t) => t.transactionID !== id),
@@ -104,18 +125,12 @@ export const useBudgetStore = create<BudgetState>((set) => ({
     ),
   })),
 
-  addCategory: (cat) =>
-    set((s) => ({ categories: [...s.categories, cat] })),
-
   // also removes the category's targets so none are left orphaned
   removeCategory: (id) =>
     set((s) => ({
       categories: s.categories.filter((c) => c.categoryID !== id),
       categoryTarget: s.categoryTarget.filter((t) => t.categoryID !== id),
     })),
-
-  addCategoryTarget: (target) =>
-    set((s) => ({ categoryTarget: [...s.categoryTarget, target] })),
 
   removeCategoryTarget: (categoryID) =>
     set((s) => ({
@@ -124,4 +139,28 @@ export const useBudgetStore = create<BudgetState>((set) => ({
 
   addFolder: (folder: Folder) =>
     set((s) => ({ folders: [...s.folders, folder] })),
+
+  deleteCategory: (id: string) =>
+    set((s) => ({ categories: s.categories.filter((cat) => cat.categoryID !== id) })),
+
+  deleteCategoryTarget: (id: string) =>
+    set((s) => ({ categoryTargets: s.categoryTargets.filter((target) => target.categoryID !== id) })),
+
+  deleteFolder: (id: string) =>
+    set((s) => ({ folders: s.folders.filter((f) => f.folderID !== id) })),
+
+  updateFolder: (newFolder: Folder) =>
+  set((s) => ({
+    folders: s.folders.map((f) => (f.folderID === newFolder.folderID ? newFolder : f)),
+  })),
+
+  updateCategory: (newCat: Category) =>
+  set((s) => ({
+    categories: s.categories.map((c) => (c.categoryID === newCat.categoryID ? newCat : c)),
+  })),
+
+  updateCategoryTarget: (newTarget: CategoryTarget) =>
+  set((s) => ({
+    categoryTargets: s.categoryTargets.map((t) => (t.categoryID === newTarget.categoryID ? newTarget : t)),
+  })),
 }));

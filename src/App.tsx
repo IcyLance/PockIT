@@ -4,6 +4,8 @@ import TransactionPage from "./pages/TransactionPage";
 import AccountsPage from "./pages/AccountsPage";
 import { Routes, Route } from "react-router";
 import DashboardPage from "./pages/DashboardPage";
+import { useEffect } from "react";
+import { useBudgetStore } from "./ts/store";
 import DatabaseTester from "./pages/DatabaseTester";
 
 function NotFound() {
@@ -11,6 +13,12 @@ function NotFound() {
 }
 
 function App() {
+  const loadUserData = useBudgetStore((state) => state.loadUserData);
+
+  useEffect(() => {
+    loadUserData();
+  }, [loadUserData]);
+
   return (
     <Routes>
       <Route element={<Layout />}>

@@ -1,6 +1,13 @@
-import { formatMoney } from "../lib/format";
 import { useMemo, useState } from "react";
+import { RowActionsMenu } from "./RowActionsMenu";
+import { formatMoney } from "../lib/format";
 import type { Category, CategoryTarget, Folder } from "../ts/interfaces";
+import { useBudgetStore } from "../ts/store";
+import Modal from "./Modal";
+
+const COLUMN_COUNT = 6;
+
+type CategoryRowData = Category & { target?: number; spent: number };
 
 type BudgetTableProps = {
   categories: Category[];
@@ -8,16 +15,48 @@ type BudgetTableProps = {
   folders: Folder[];
 };
 
-type CategoryRowData = Category & {
-  target?: number;
-  spent: number;
+// ---- pure helper: easy to test, keeps the component readable ----
+function buildBudgetRows(
+  categories: Category[],
+  targets: CategoryTarget[],
+  folders: Folder[],
+) {
+  const targetByCategory = new Map(
+    targets.map((t) => [t.categoryID, t.amount]),
+  );
+
+  const rows: CategoryRowData[] = categories.map((c) => ({
+    ...c,
+    target: targetByCategory.get(c.categoryID),
+    spent: 10, // TODO: real spent amount
+  }));
+
+  const folderIDs = new Set(folders.map((f) => f.folderID));
+
+  const grouped = folders.map((folder) => ({
+    folder,
+    rows: rows.filter((r) => r.folderID === folder.folderID),
+  }));
+
+  const uncategorized = rows.filter(
+    (r) => !r.folderID || !folderIDs.has(r.folderID),
+  );
+
+  return { grouped, uncategorized };
+}
+
+// ---- row: presentational, no store access ----
+type CategoryRowProps = {
+  row: CategoryRowData;
+  onEdit: (row: CategoryRowData) => void;
+  onDelete: (categoryID: string) => void;
 };
 
-// CategoryRow Component used by the table
-function CategoryRow({ row }: { row: CategoryRowData }) {
+function CategoryRow({ row, onEdit, onDelete }: CategoryRowProps) {
   const percentage = row.target
     ? Math.round((row.spent / row.target) * 100)
     : 0;
+
   return (
     <tr>
       <th scope="row">{row.name}</th>
@@ -38,45 +77,45 @@ function CategoryRow({ row }: { row: CategoryRowData }) {
           "-"
         )}
       </td>
+      <td className="text-right">
+        <RowActionsMenu
+          label={`Actions for ${row.name}`}
+          onEdit={() => onEdit(row)}
+          onDelete={() => onDelete(row.categoryID)}
+        />
+      </td>
     </tr>
   );
 }
 
+// ---- table ----
 function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
-  const COLUMN_COUNT = 5;
+  const deleteCategory = useBudgetStore((s) => s.deleteCategory);
 
-  const toggleFolder = (folderID: string) => {
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [editingCategory, setEditingCategory] =
+    useState<CategoryRowData | null>(null);
+
+  const { grouped, uncategorized } = useMemo(
+    () => buildBudgetRows(categories, targets, folders),
+    [categories, targets, folders],
+  );
+
+  const toggleFolder = (folderID: string) =>
     setCollapsed((prev) => {
       const next = new Set(prev);
-      if (next.has(folderID)) next.delete(folderID);
-      else next.add(folderID);
+      next.has(folderID) ? next.delete(folderID) : next.add(folderID);
       return next;
     });
-  };
 
-  // Create table rows grouping categories w/ folders. uncategorized=categories with no matching folderID
-  const { grouped, uncategorized } = useMemo(() => {
-    const categoryRows = categories.map((category) => {
-      const target = targets.find((t) => t.categoryID === category.categoryID);
-      const categorySpent = 10; // TODO: figure out best way to get category spent amount
-      return { ...category, target: target?.amount, spent: categorySpent };
-    });
-
-    const folderIDs = new Set(folders.map((f) => f.folderID));
-
-    const grouped = folders.map((folder) => ({
-      folder,
-      categoryRows: categoryRows.filter((r) => r.folderID === folder.folderID),
-    }));
-
-    // Categories with no folder, or a folderID that doesn't match any folder
-    const uncategorized = categoryRows.filter(
-      (r) => !r.folderID || !folderIDs.has(r.folderID),
-    );
-
-    return { grouped, uncategorized };
-  }, [categories, targets, folders]);
+  const renderRow = (row: CategoryRowData) => (
+    <CategoryRow
+      key={row.categoryID}
+      row={row}
+      onEdit={setEditingCategory}
+      onDelete={deleteCategory}
+    />
+  );
 
   return (
     <div className="budget-table-container">
@@ -89,30 +128,32 @@ function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
             <th scope="col">Spent</th>
             <th scope="col">Remaining</th>
             <th scope="col">Progress</th>
+            <th scope="col">
+              <span className="sr-only">Actions</span>
+            </th>
           </tr>
         </thead>
 
-        {grouped.map(({ folder, categoryRows }) => {
+        {grouped.map(({ folder, rows }) => {
           const isCollapsed = collapsed.has(folder.folderID);
-
           return (
             <tbody key={folder.folderID}>
-              <tr
-                className="budget-folder-row"
-                onClick={() => toggleFolder(folder.folderID)}
-              >
+              <tr className="budget-folder-row">
                 <td colSpan={COLUMN_COUNT}>
-                  <span aria-hidden="true">{isCollapsed ? "▸" : "▾"}</span>{" "}
-                  {folder.name}
+                  <button
+                    type="button"
+                    aria-expanded={!isCollapsed}
+                    onClick={() => toggleFolder(folder.folderID)}
+                  >
+                    <span aria-hidden="true">{isCollapsed ? "▸" : "▾"}</span>{" "}
+                    {folder.name}
+                  </button>
                 </td>
               </tr>
 
-              {!isCollapsed &&
-                categoryRows.map((row) => (
-                  <CategoryRow key={row.categoryID} row={row} />
-                ))}
+              {!isCollapsed && rows.map(renderRow)}
 
-              {!isCollapsed && categoryRows.length === 0 && (
+              {!isCollapsed && rows.length === 0 && (
                 <tr>
                   <td colSpan={COLUMN_COUNT} className="budget-folder-empty">
                     No categories in this folder
@@ -124,13 +165,17 @@ function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
         })}
 
         {uncategorized.length > 0 && (
-          <tbody>
-            {uncategorized.map((row) => (
-              <CategoryRow key={row.categoryID} row={row} />
-            ))}
-          </tbody>
+          <tbody>{uncategorized.map(renderRow)}</tbody>
         )}
       </table>
+
+      {editingCategory && (
+        <Modal isOpen={true} onClose={() => setEditingCategory(null)}>
+          <form>
+            <h2>Edit {editingCategory.name}</h2>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 }

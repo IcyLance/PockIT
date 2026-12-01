@@ -14,16 +14,16 @@ export interface Transaction {
 export interface Category {
     categoryID: string,
     budgetID: string,
-    folderID: string,
+    folderID?: string,
     name: string,
-    color: string,
+    color?: string,
 }
 
 export interface CategoryTarget {
     categoryID: string,
     amount: number,
-    period: Date,
-    repeat: boolean
+    period?: Date,
+    repeat?: boolean
 }
 
 export interface Account {
