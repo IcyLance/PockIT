@@ -1,9 +1,12 @@
 import "./App.css";
 import Layout from "./Layout";
+import { Routes, Route } from "react-router";
 import TransactionPage from "./pages/TransactionPage";
 import AccountsPage from "./pages/AccountsPage";
-import { Routes, Route } from "react-router";
 import DashboardPage from "./pages/DashboardPage";
+import ProfilePage from "./pages/ProfilePage";
+import HelpPage from "./pages/HelpPage";
+import SettingsPage from "./pages/SettingsPage";
 import DatabaseTester from "./pages/DatabaseTester";
 
 function NotFound() {
@@ -18,6 +21,9 @@ function App() {
         <Route path="/transactions" element={<TransactionPage />} />
         <Route path="/transactions/:id" element={<TransactionPage />} />
         <Route path="/accounts" element={<AccountsPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/help" element={<HelpPage />} />
         {import.meta.env.DEV && (
           <Route path="/database-test" element={<DatabaseTester />} />
         )}

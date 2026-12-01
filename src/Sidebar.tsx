@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Wallet,
   ArrowLeftRight,
+  UserRound,
   Settings,
   HelpCircle,
 } from "lucide-react";
@@ -16,6 +17,7 @@ const navItems = [
 ];
 
 const bottomItems = [
+  { name: "Profile", path: "/profile", icon: UserRound },
   { name: "Settings", path: "/settings", icon: Settings },
   { name: "Help", path: "/help", icon: HelpCircle },
 ];
