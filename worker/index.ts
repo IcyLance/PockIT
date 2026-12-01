@@ -3,7 +3,7 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import type { Category, CategoryTarget, Folder } from "../src/ts/interfaces";
 
 type Bindings = { SUPABASE_URL: string; SUPABASE_SECRET_KEY: string };
-type Variables = { supabase: SupabaseClient; userId: string };
+type Variables = { supabase: SupabaseClient, userId: string };
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
@@ -12,18 +12,106 @@ app.use("/api/*", async (c, next) => {
   if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SECRET_KEY) {
     return c.json({ error: "Server misconfigured" }, 500);
   }
-  c.set("supabase", createClient(c.env.SUPABASE_URL!, c.env.SUPABASE_SECRET_KEY!));
+
+  // Create Supabase client first
+  const supabase = createClient(
+    c.env.SUPABASE_URL,
+    c.env.SUPABASE_SECRET_KEY
+  );
+
+  // Get bearer token
+  const authHeader = c.req.header("Authorization");
+
+  if (!authHeader?.startsWith("Bearer ")) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const token = authHeader.slice(7);
+
+  // Verify token
+  const { data: { user }, error } =
+    await supabase.auth.getUser(token);
+
+  if (error || !user) {
+    return c.json({ error: "Invalid token" }, 401);
+  }
+
+  // Store user ID and Supabase client
+  c.set("userId", user.id);
+  c.set("supabase", supabase);
+
   await next();
+});
+
+
+// ------ Load User Data ----------
+app.get("/api/load-user", async (c) => {
+  const supabase = c.get("supabase");
+  const userId = c.get("userId");
+
+  console.log(`userID: ${userId}`);
+
+  // Get user's budget
+  const { data: budget, error: budgetError } = await supabase
+    .from("budgets")
+    .select("*")
+    .eq("owner_id", userId)
+    .maybeSingle();
+
+    console.log(`error: ${budgetError}`)
+
+  if (budgetError) return c.json({ error: "Failed to load budget" }, 500);;
+
+  // Load budget data simultaneously
+  const [
+    accounts,
+    categories,
+    folders,
+    targets,
+    transactions,
+  ] = await Promise.all([
+    supabase.from("accounts").select("*").eq("user_id", userId),
+    supabase.from("categories").select("*").eq("user_id", userId),
+    supabase.from("folders").select("*").eq("user_id", userId),
+    supabase.from("category-targets").select("*").eq("user_id", userId),
+    supabase.from("transactions")
+      .select("*")
+      .eq("user_id", userId)
+      .order("date", { ascending: false })
+      .limit(100),
+  ]);
+
+    // Check errors
+  if (
+    accounts.error ||
+    categories.error ||
+    folders.error ||
+    targets.error ||
+    transactions.error
+  ) {
+    return c.json({ error: "Failed to load budget data" }, 500);
+  }
+
+  return c.json({
+    budgetID: budget.id,
+    accounts: accounts.data,
+    categories: categories.data,
+    folders: folders.data,
+    categoryTargets: targets.data,
+    transactions: transactions.data,
+  });
 });
 
 
 // ------ CATEGORY API REQUESTS --------
 
 // GET /api/categories
-app.get("/api/categories", async (c) => {
+app.get("/api/:budgetID/categories", async (c) => {
+  const budgetID = c.req.param('budgetID')
   const { data, error } = await c.get("supabase")
     .from("categories")
     .select("*")
+    .eq("budget_id", budgetID)
     .order("name", { ascending: true })
     .overrideTypes<Category[]>();
 
@@ -36,12 +124,13 @@ app.get("/api/categories", async (c) => {
 
 // POST /api/categories
 app.post("/api/:budgetID/categories", async (c) => {
-  const body = await c.req.json<{ name: string }>();
+  const body = await c.req.json<{ name: string, folderID?: string | null;}>();
   if (!body.name) return c.json({ error: "name is required" }, 400);
+  const budgetID = c.req.param('budgetID')
 
   const { data, error } = await c.get("supabase")
     .from("categories")
-    .insert({ name: body.name })
+    .insert({ name: body.name, budget_id: budgetID, folder_id: body.folderID })
     .select()
     .single()
     .overrideTypes<Category>();
@@ -53,7 +142,7 @@ app.post("/api/:budgetID/categories", async (c) => {
 // DELETE /api/categories
 // deletes category & associated category target
 // NOTE: make sure we enable ON DELETE CASCADE on the foreign key categoryID for this to work as expected
-app.delete("/api/categories", async (c) => {
+app.delete("/api/:budgetID/categories", async (c) => {
   const body = await c.req.json<{ categoryID: string }>();
   if (!body.categoryID) return c.json({ error: "Bad Request: Unable to delete category" }, 400);
 

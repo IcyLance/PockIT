@@ -1,14 +1,17 @@
 import { create } from "zustand";
+import { supabase, loginTestUser, apiFetch } from "../lib/supabaseClient";
 import type { Transaction, Account, Category, CategoryTarget, Folder } from "./interfaces";
 
 
 type BudgetState = {
+  budgetID: string;
   accounts: Account[];
   transactions: Transaction[];
   categories: Category[];
   categoryTargets: CategoryTarget[];
   folders: Folder[];
 
+  loadUserData: () => Promise<void>;
   addAccount: (a: Account) => void;
   addTransaction: (tx: Transaction) => void;
   addCategory: (cat: Omit<Category, "categoryID" | "budgetID">) => Promise<Category>;
@@ -21,55 +24,49 @@ type BudgetState = {
   updateCategoryTarget: (target: CategoryTarget) => void;
   updateFolder: (folder: Folder) => void;
 }
-const testCategories: Category[] = [
-    {
-      categoryID: "1",
-      budgetID: "budget-1",
-      folderID: "1",
-      name: "Groceries",
-      color: "#4CAF50",
-    },
-    // No target for this one, to test the empty state
-    {
-      categoryID: "7",
-      budgetID: "budget-1",
-      folderID: "2",
-      name: "Hobbies",
-      color: "#795548",
-    },
-  ];
 
-  const testCategoryTargets: CategoryTarget[] = [
-    {
-      categoryID: "1",
-      amount: 500,
-      period: new Date("2026-11-01"),
-      repeat: true,
-    },
-  ];
 
-  const testFolders: Folder[] = [
-    {
-      folderID: "1",
-      budgetID: "budget-1",
-      name: "Needs"
-    },
-    {
-      folderID: "2",
-      budgetID: "budget-1",
-      name: "Wants"
-    },
-  ];
 
-  // USED FOR TESTING. need to replace with way to get user's ID
-  const budgetID: string = "budget-1"
-
-export const useBudgetStore = create<BudgetState>((set) => ({
+export const useBudgetStore = create<BudgetState>((set, get) => ({
+  budgetID: "",
   accounts: [],
   transactions: [],
-  categories: testCategories,
-  categoryTargets: testCategoryTargets,
-  folders: testFolders,
+  categories: [],
+  categoryTargets: [],
+  folders: [],
+
+  // initial load when user logs in
+  loadUserData: async () => {
+  try {
+    // Login with test account - will need to change eventually
+    await loginTestUser();
+
+    // Get authenticated user
+    const { data: { user }, error: authError } =
+      await supabase.auth.getUser();
+
+    if (authError) throw authError;
+    if (!user) throw new Error("No authenticated user");
+
+    const res = await apiFetch("/api/load-user");
+
+    if (!res.ok) throw new Error(await res.text());
+
+    const data = await res.json();
+
+    set({
+      budgetID: data.budgetID,
+      accounts: data.accounts,
+      categories: data.categories,
+      folders: data.folders,
+      categoryTargets: data.categoryTargets,
+      transactions: data.transactions,
+    });
+
+  } catch (error) {
+    console.error("Failed to load user data:", error);
+  }
+},
 
   addAccount: (a: Account) =>
     set((s) => ({ accounts: [...s.accounts, a] })),
@@ -78,6 +75,7 @@ export const useBudgetStore = create<BudgetState>((set) => ({
     set((s) => ({ transactions: [...s.transactions, tx] })),
 
   addCategory: async (input: Omit<Category, "categoryID" | "budgetID">) => {
+    const budgetID = get().budgetID
     
     const res = await fetch(`/api/${budgetID}/categories`, {
       method: "POST",
