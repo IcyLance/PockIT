@@ -79,8 +79,8 @@ const AccountsPage = () => {
 
               submitAccount(
                 {
-                  accountID: Math.random().toString(),
-                  budgetID: "1",
+                  accountID: crypto.randomUUID(),
+                  budgetID: "c5404f4f-f2bf-4552-a726-1c4d00fd7d9f",
                   name: nameInput.current.value,
                   type: accTypeInput.current,
                   balance: Number(balanceInput.current.value),
