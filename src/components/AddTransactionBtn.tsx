@@ -8,7 +8,7 @@ interface AddTransacrionBtnProps {
     onDone?: () => void
 }
 
-function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: RefObject<HTMLInputElement | null>, typeInput: RefObject<string>, dateInput: RefObject<HTMLInputElement | null>, memoInput: RefObject<HTMLInputElement | null>, accInput: RefObject<string>, categoryInput: RefObject<string>, addTransaction: (tx: Transaction) => void): void {
+function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: RefObject<HTMLInputElement | null>, typeInput: RefObject<string>, dateInput: RefObject<HTMLInputElement | null>, memoInput: RefObject<HTMLInputElement | null>, accInput: RefObject<string>, categoryInput: RefObject<string>, handleSave: (tx: Transaction) => void): void {
     // validation
     if(!payeeInput.current || payeeInput.current.value == ""){
         alert("please add a payee" )
@@ -46,12 +46,12 @@ function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: Ref
         locked: false,
         duplicate: false,
         categoryID: categoryInput.current,
-        memo: memoInput.current.value}, addTransaction)
+        memo: memoInput.current.value}, handleSave)
 
 }
-function successSubmit( t: Transaction, addTransaction: { (tx: Transaction): void; (arg0: Transaction): void; } ) {  // submit to database / add transaction to page
+function successSubmit( t: Transaction, handleSave: { (tx: Transaction): void; (arg0: Transaction): void; } ) {  // submit to database / add transaction to page
     alert(`${t.transactionType}${Math.abs(t.amount)} from ${t.payee} on ${t.date.toDateString()}`)
-    addTransaction(t);
+    handleSave(t);
 }
 
 const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
@@ -75,6 +75,28 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
         return {value: c.categoryID, label: c.name}
     })
 
+    const send2DB = async (t: Transaction) => {
+        try {
+        const res = await fetch("/api/transactions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(t),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            console.error("API Error:", res.status, data);
+            return;
+        }
+
+        console.log("Transaction saved:", data);
+
+    } catch (error) {
+        console.error("Failed to connect to API:", error);
+    }
+    }
+
     const handleSave = (tx: Transaction) => {
         if (t) {
             // keep the original ID so we update the row instead of duplicating it
@@ -82,6 +104,7 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
             onDone?.()
         } else {
             addTransaction(tx)
+            send2DB(tx)
         }
     }
 
@@ -150,7 +173,7 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
             </td>
             
             <td>
-                <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, addTransaction)}}>Submit</button>
+                <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, handleSave)}}>Submit</button>
             </td>
         </tr>
 

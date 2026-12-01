@@ -7,7 +7,8 @@
     "types": [],
     "strict": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "types": ["./worker-configuration.d.ts"]
   },
   "include": ["worker", "worker-configuration.d.ts", "src/ts/interfaces.ts"]
 }

@@ -3,17 +3,17 @@ import type { Transaction, Account, Category, CategoryTarget, Folder } from "./i
 
 const testCategories: Category[] = [
     {
-      categoryID: "1",
+      categoryID: "c6404f4f-f2bf-4552-a726-1c4d00fd7d9f",
       budgetID: "budget-1",
-      folderID: "1",
+      folderID: "c5435f4f-f2bf-4552-a726-1c4d00fd7d9f",
       name: "Groceries",
       color: "#4CAF50",
     },
     // No target for this one, to test the empty state
     {
-      categoryID: "7",
+      categoryID: "c6504f4f-f2bf-4552-a726-1c4d00fd7d9f",
       budgetID: "budget-1",
-      folderID: "2",
+      folderID: "c5405a4f-f2bf-4552-a726-1c4d00fd7d9f",
       name: "Hobbies",
       color: "#795548",
     },
