@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
+    "cloudflare": "^7.3.0",
     "hono": "^4.13.19",
     "lucide-react": "^1.71.0",
     "react": "^19.3.1",
@@ -35,5 +36,9 @@
     "typescript-eslint": "^8.72.1",
     "vite": "^8.3.6",
     "wrangler": "4.165.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261118.1": true
   }
 }

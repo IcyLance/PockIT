@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import type { Category, CategoryTarget, Folder } from "../src/ts/interfaces";
+import type { Category, CategoryTarget, Folder, Transaction } from "../src/ts/interfaces";
 
 type Bindings = { SUPABASE_URL: string; SUPABASE_SECRET_KEY: string };
 type Variables = { supabase: SupabaseClient, userId: string };
@@ -158,6 +158,46 @@ app.delete("/api/:budgetID/categories", async (c) => {
 
 
 // -------  CATEGORY TARGET API REQUESTS  -----------
+app.post("/api/transactions", async (c) => {
+  const body = await c.req.json<Transaction>();
+  //if (!body.name) return c.json({ error: "name is required" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("transactions")
+    .insert({
+        account_id: body.accountID,
+        payee: body.payee,
+        amount: body.amount,
+        transaction_type: body.transactionType,
+        date: body.date,
+        is_locked: body.locked,
+        is_dupe: body.duplicate,
+        category_id: body.categoryID,
+        memo: body.memo,
+      user_id: null})
+    .select()
+    .single()
+    .overrideTypes<Transaction>();
+
+    console.log(data)
+    console.log(error)
+  if (error) return c.json({ error: "Failed to create category" }, 500);
+  return c.json(data, 201);
+});
+
+app.get("/api/transactions", async (c) => {
+  const { data, error } = await c.get("supabase")
+    .from("transactions")
+    .select("*")
+    .overrideTypes<Transaction[]>();
+
+  if (error) {
+    console.error("Supabase error:", error.message);
+    return c.json({ error: "Failed to load transactions" }, 500);
+  }
+  return c.json(data);
+});
+
 
 // GET /api/category-targets
 app.get("/api/category-targets", async (c) => {

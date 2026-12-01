@@ -68,10 +68,13 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   }
 },
 
-  addAccount: (a: Account) =>
+  addAccount: (a) =>
     set((s) => ({ accounts: [...s.accounts, a] })),
 
-  addTransaction: (tx: Transaction) =>
+  removeAccount: (id) =>
+    set((s) => ({ accounts: s.accounts.filter((a) => a.accountID !== id) })),
+
+  addTransaction: (tx) =>
     set((s) => ({ transactions: [...s.transactions, tx] })),
 
   addCategory: async (input: Omit<Category, "categoryID" | "budgetID">) => {
@@ -101,6 +104,38 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     set((s) => ({ categoryTargets: [...s.categoryTargets, created] }));
     return created;
   },
+  removeTransaction: (id) =>
+    set((s) => ({
+      transactions: s.transactions.filter((t) => t.transactionID !== id),
+    })),
+
+  // for the popup: delete everything selected in one update
+  removeTransactions: (ids) =>
+    set((s) => {
+      const idSet = new Set(ids);
+      return {
+        transactions: s.transactions.filter((t) => !idSet.has(t.transactionID)),
+      };
+    }),
+
+    updateTransaction: (id, changes) =>
+  set((s) => ({
+    transactions: s.transactions.map((t) =>
+      t.transactionID === id ? { ...t, ...changes } : t
+    ),
+  })),
+
+  // also removes the category's targets so none are left orphaned
+  removeCategory: (id) =>
+    set((s) => ({
+      categories: s.categories.filter((c) => c.categoryID !== id),
+      categoryTarget: s.categoryTarget.filter((t) => t.categoryID !== id),
+    })),
+
+  removeCategoryTarget: (categoryID) =>
+    set((s) => ({
+      categoryTarget: s.categoryTarget.filter((t) => t.categoryID !== categoryID),
+    })),
 
   addFolder: (folder: Folder) =>
     set((s) => ({ folders: [...s.folders, folder] })),
