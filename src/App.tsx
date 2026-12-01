@@ -4,6 +4,7 @@ import TransactionPage from "./pages/TransactionPage";
 import AccountsPage from "./pages/AccountsPage";
 import { Routes, Route } from "react-router";
 import DashboardPage from "./pages/DashboardPage";
+import DatabaseTester from "./pages/DatabaseTester";
 
 function NotFound() {
   return <h1>Page Not Found</h1>;
@@ -17,6 +18,9 @@ function App() {
         <Route path="/transactions" element={<TransactionPage />} />
         <Route path="/transactions/:id" element={<TransactionPage />} />
         <Route path="/accounts" element={<AccountsPage />} />
+        {import.meta.env.DEV && (
+          <Route path="/database-test" element={<DatabaseTester />} />
+        )}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

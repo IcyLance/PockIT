@@ -18,6 +18,12 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 
 The client in `src/lib/supabaseClient.ts` is `null` until both values are set. Only use a publishable key in frontend code—never a `service_role` key. Configure Row Level Security policies in Supabase for the tables the app should access.
 
+## Test database access
+
+With the development server running, open `/database-test`. Sign in with an existing Supabase email and password to test with that user's permissions; the Supabase client stores the session in the browser until you sign out. No password is stored in the application code.
+
+Click **Read profiles** to display the Supabase response as JSON, including up to five profiles visible to the current session or an error. An empty result can mean the table has no rows or that Row Level Security hides them. This is a read-only test. The page is available only in development; restart Vite after changing `.env.local`.
+
 ## Start coding with Supabase
 
 Create a focused component under `src/`, import the client, and query a table there instead of putting database logic in `App.tsx`. For example, an initial read-only `accounts` feature could start like this:
@@ -59,4 +65,4 @@ export default function Accounts() {
 }
 ```
 
-Then import and render the component from `App.tsx`. The current schema includes `profiles`, `budgets`, `budget-members`, `accounts`, `folders`, `categories`, `category-targets`, `transactions`, and `alerts`. Start with one table and add related queries as the feature needs them. Supabase is configured, but no table queries are currently connected to the app UI.
+Then import and render the component from `App.tsx`. The current schema includes `profiles`, `budgets`, `budget-members`, `accounts`, `folders`, `categories`, `category-targets`, `transactions`, and `alerts`. Start with one table and add related queries as the feature needs them. Apart from the development tester, table queries are not yet connected to the app UI.
