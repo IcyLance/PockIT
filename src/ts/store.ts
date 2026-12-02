@@ -14,9 +14,9 @@ type BudgetState = {
   loadUserData: () => Promise<void>;
   addAccount: (a: Account) => void;
   addTransaction: (tx: Transaction) => void;
-  addCategory: (cat: Omit<Category, "categoryID" | "budgetID">) => Promise<Category>;
+  addCategory: (cat: Omit<Category, "id" | "budgetID">) => Promise<Category>;
   addCategoryTarget: (target: CategoryTarget) => void;
-  addFolder: (folder: Folder) => void;
+  addFolder: (name: string) => Promise<Folder>;
   deleteCategory: (id: string) => void;
   deleteCategoryTarget: (id: string) => void;
   deleteFolder: (id: string) => void;
@@ -77,10 +77,10 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   addTransaction: (tx) =>
     set((s) => ({ transactions: [...s.transactions, tx] })),
 
-  addCategory: async (input: Omit<Category, "categoryID" | "budgetID">) => {
+  addCategory: async (input: Omit<Category, "id" | "budgetID">) => {
     const budgetID = get().budgetID
     
-    const res = await fetch(`/api/${budgetID}/categories`, {
+    const res = await apiFetch(`/api/${budgetID}/categories`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
@@ -92,11 +92,11 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     return created;
   },
 
-  addCategoryTarget: async (input: CategoryTarget) => {
-    const res = await fetch("/api/categories", {
+  addCategoryTarget: async (categoryTarget: CategoryTarget) => {
+    const res = await apiFetch("/api/category-targets", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
+      body: JSON.stringify(categoryTarget),
     });
     if (!res.ok) throw new Error(await res.text());
 
@@ -128,35 +128,54 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   // also removes the category's targets so none are left orphaned
   removeCategory: (id) =>
     set((s) => ({
-      categories: s.categories.filter((c) => c.categoryID !== id),
-      categoryTarget: s.categoryTarget.filter((t) => t.categoryID !== id),
+      categories: s.categories.filter((c) => c.id !== id),
+      categoryTarget: s.categoryTargets.filter((t) => t.categoryID !== id),
     })),
 
-  removeCategoryTarget: (categoryID) =>
+  addFolder: async (name: string) => {
+    console.log(`in api: ${name}`); //debug
+    const budgetID = get().budgetID
+    const res = await apiFetch(`/api/${budgetID}/folders`, {
+      method: "POST", 
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ name })});
+    if(!res.ok) throw new Error(await res.text());
+
+    const created: Folder = await res.json();
+
+    set((s) => ({ folders: [...s.folders, created] }));
+    return created
+  },
+    
+
+  deleteCategory: async (id: string) => {
+    
+    const res = await apiFetch(`/api/categories/${id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+    });
+    if (!res.ok) throw new Error(await res.text());
+
     set((s) => ({
-      categoryTarget: s.categoryTarget.filter((t) => t.categoryID !== categoryID),
-    })),
-
-  addFolder: (folder: Folder) =>
-    set((s) => ({ folders: [...s.folders, folder] })),
-
-  deleteCategory: (id: string) =>
-    set((s) => ({ categories: s.categories.filter((cat) => cat.categoryID !== id) })),
+      categories: s.categories.filter((c) => c.id !== id),
+      categoryTarget: s.categoryTargets.filter((t) => t.categoryID !== id),
+    }))
+  },
 
   deleteCategoryTarget: (id: string) =>
     set((s) => ({ categoryTargets: s.categoryTargets.filter((target) => target.categoryID !== id) })),
 
   deleteFolder: (id: string) =>
-    set((s) => ({ folders: s.folders.filter((f) => f.folderID !== id) })),
+    set((s) => ({ folders: s.folders.filter((f) => f.id !== id) })),
 
   updateFolder: (newFolder: Folder) =>
   set((s) => ({
-    folders: s.folders.map((f) => (f.folderID === newFolder.folderID ? newFolder : f)),
+    folders: s.folders.map((f) => (f.id === newFolder.id ? newFolder : f)),
   })),
 
   updateCategory: (newCat: Category) =>
   set((s) => ({
-    categories: s.categories.map((c) => (c.categoryID === newCat.categoryID ? newCat : c)),
+    categories: s.categories.map((c) => (c.id === newCat.id ? newCat : c)),
   })),
 
   updateCategoryTarget: (newTarget: CategoryTarget) =>

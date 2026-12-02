@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
-import { RowActionsMenu } from "./RowActionsMenu";
 import { formatMoney } from "../lib/format";
 import type { Category, CategoryTarget, Folder } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import Modal from "./Modal";
+import EditButton from "./EditButton";
+import DeleteButton from "./DeleteButton";
+import CategoryForm from "./CategoryForm";
 
 const COLUMN_COUNT = 6;
 
@@ -27,15 +29,15 @@ function buildBudgetRows(
 
   const rows: CategoryRowData[] = categories.map((c) => ({
     ...c,
-    target: targetByCategory.get(c.categoryID),
+    target: targetByCategory.get(c.id),
     spent: 10, // TODO: real spent amount
   }));
 
-  const folderIDs = new Set(folders.map((f) => f.folderID));
+  const folderIDs = new Set(folders.map((f) => f.id));
 
   const grouped = folders.map((folder) => ({
     folder,
-    rows: rows.filter((r) => r.folderID === folder.folderID),
+    rows: rows.filter((r) => r.folderID === folder.id),
   }));
 
   const uncategorized = rows.filter(
@@ -78,11 +80,8 @@ function CategoryRow({ row, onEdit, onDelete }: CategoryRowProps) {
         )}
       </td>
       <td className="text-right">
-        <RowActionsMenu
-          label={`Actions for ${row.name}`}
-          onEdit={() => onEdit(row)}
-          onDelete={() => onDelete(row.categoryID)}
-        />
+        <EditButton onEdit={() => onEdit(row)} />
+        <DeleteButton onDelete={() => onDelete(row.id)} />
       </td>
     </tr>
   );
@@ -110,7 +109,7 @@ function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
 
   const renderRow = (row: CategoryRowData) => (
     <CategoryRow
-      key={row.categoryID}
+      key={row.id}
       row={row}
       onEdit={setEditingCategory}
       onDelete={deleteCategory}
@@ -135,15 +134,15 @@ function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
         </thead>
 
         {grouped.map(({ folder, rows }) => {
-          const isCollapsed = collapsed.has(folder.folderID);
+          const isCollapsed = collapsed.has(folder.id);
           return (
-            <tbody key={folder.folderID}>
+            <tbody key={folder.id}>
               <tr className="budget-folder-row">
                 <td colSpan={COLUMN_COUNT}>
                   <button
                     type="button"
                     aria-expanded={!isCollapsed}
-                    onClick={() => toggleFolder(folder.folderID)}
+                    onClick={() => toggleFolder(folder.id)}
                   >
                     <span aria-hidden="true">{isCollapsed ? "▸" : "▾"}</span>{" "}
                     {folder.name}
@@ -171,9 +170,11 @@ function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
 
       {editingCategory && (
         <Modal isOpen={true} onClose={() => setEditingCategory(null)}>
-          <form>
-            <h2>Edit {editingCategory.name}</h2>
-          </form>
+          <CategoryForm
+            onSubmit={() => {}}
+            onCancel={() => setEditingCategory(null)}
+            category={editingCategory}
+          />
         </Modal>
       )}
     </div>

@@ -71,9 +71,9 @@ app.get("/api/load-user", async (c) => {
     transactions,
   ] = await Promise.all([
     supabase.from("accounts").select("*").eq("user_id", userId),
-    supabase.from("categories").select("*").eq("user_id", userId),
-    supabase.from("folders").select("*").eq("user_id", userId),
-    supabase.from("category-targets").select("*").eq("user_id", userId),
+    supabase.from("categories").select("id, budgetID:budget_id, folderID:folder_id, name, color").eq("user_id", userId),
+    supabase.from("folders").select("id, budgetID:budget_id, name").eq("user_id", userId),
+    supabase.from("category-targets").select("categoryID:category_id, amount:allocated_amount, period, repeat:does_repeat").eq("user_id", userId),
     supabase.from("transactions")
       .select("*")
       .eq("user_id", userId)
@@ -105,7 +105,7 @@ app.get("/api/load-user", async (c) => {
 
 // ------ CATEGORY API REQUESTS --------
 
-// GET /api/categories
+// GET /api/categories 
 app.get("/api/:budgetID/categories", async (c) => {
   const budgetID = c.req.param('budgetID')
   const { data, error } = await c.get("supabase")
@@ -121,16 +121,18 @@ app.get("/api/:budgetID/categories", async (c) => {
   }
   return c.json(data);
 });
-
+ 
 // POST /api/categories
+// create a category
 app.post("/api/:budgetID/categories", async (c) => {
   const body = await c.req.json<{ name: string, folderID?: string | null;}>();
   if (!body.name) return c.json({ error: "name is required" }, 400);
-  const budgetID = c.req.param('budgetID')
-
+  const budgetID = c.req.param('budgetID');
+  const userId = c.get("userId");
+ 
   const { data, error } = await c.get("supabase")
     .from("categories")
-    .insert({ name: body.name, budget_id: budgetID, folder_id: body.folderID })
+    .insert({ name: body.name, budget_id: budgetID, folder_id: body.folderID, user_id: userId })
     .select()
     .single()
     .overrideTypes<Category>();
@@ -139,17 +141,17 @@ app.post("/api/:budgetID/categories", async (c) => {
   return c.json(data, 201);
 });
 
-// DELETE /api/categories
-// deletes category & associated category target
+// DELETE /api/categories 
+// delete a category & associated category target
 // NOTE: make sure we enable ON DELETE CASCADE on the foreign key categoryID for this to work as expected
-app.delete("/api/:budgetID/categories", async (c) => {
-  const body = await c.req.json<{ categoryID: string }>();
-  if (!body.categoryID) return c.json({ error: "Bad Request: Unable to delete category" }, 400);
+app.delete("/api/categories/:id", async (c) => {
+  const id = c.req.param('id');
+  if (!id) return c.json({ error: "Bad Request: Unable to delete category" }, 400);
 
   const { data, error } = await c.get("supabase")
     .from("categories")
     .delete()
-    .eq('categoryID', body.categoryID)
+    .eq('id', id);
 
   if (error) return c.json({ error: "Failed to delete category" }, 500);
   return c.json(204);
@@ -157,7 +159,7 @@ app.delete("/api/:budgetID/categories", async (c) => {
 
 
 
-// -------  CATEGORY TARGET API REQUESTS  -----------
+
 app.post("/api/transactions", async (c) => {
   const body = await c.req.json<Transaction>();
   //if (!body.name) return c.json({ error: "name is required" }, 400);
@@ -198,7 +200,7 @@ app.get("/api/transactions", async (c) => {
   return c.json(data);
 });
 
-
+// -------  CATEGORY TARGET API REQUESTS  -----------
 // GET /api/category-targets
 app.get("/api/category-targets", async (c) => {
   const { data, error } = await c.get("supabase")
@@ -215,14 +217,15 @@ app.get("/api/category-targets", async (c) => {
 });
 
 // POST /api/category-targets
-app.post("/api/categories-targets", async (c) => {
-  const body = await c.req.json<{ categoryID: String, target: string }>();
-  if (!body.target) return c.json({ error: "target field is required" }, 400);
+app.post("/api/category-targets", async (c) => {
+  const body = await c.req.json<{ categoryID: string, amount: number }>();
+  if (!body.amount) return c.json({ error: "target field is required" }, 400);
   if (!body.categoryID) return c.json({ error: "categoryID is required" }, 400);
+  const userId = c.get("userId");
 
   const { data, error } = await c.get("supabase")
     .from("category-targets")
-    .insert({ categoryID: body.categoryID, target: Number(body.target) })
+    .insert({ category_id: body.categoryID, allocated_amount: body.amount, user_id: userId })
     .select()
     .single()
     .overrideTypes<CategoryTarget>();
@@ -264,13 +267,15 @@ app.get("/api/folders", async (c) => {
 });
 
 // POST /api/folders
-app.post("/api/folders", async (c) => {
+app.post("/api/:budgetID/folders", async (c) => {
   const body = await c.req.json<{ name: string }>();
+  const budgetID = c.req.param('budgetID');
   if (!body.name) return c.json({ error: "name is required" }, 400);
+  const userId = c.get("userId");
 
   const { data, error } = await c.get("supabase")
     .from("folders")
-    .insert({ name: body.name })
+    .insert({ name: body.name, user_id: userId, budget_id: budgetID })
     .select()
     .single()
     .overrideTypes<Folder>();
