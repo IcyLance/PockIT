@@ -26,9 +26,9 @@ function App() {
         <Route path="/transactions" element={<TransactionPage />} />
         <Route path="/transactions/:id" element={<TransactionPage />} />
         <Route path="/accounts" element={<AccountsPage />} />
-        {import.meta.env.DEV && (
+        {/* {import.meta.env.DEV && ( */}
           <Route path="/database-test" element={<DatabaseTester />} />
-        )}
+        {/* )} */}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
