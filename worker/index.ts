@@ -142,28 +142,33 @@ app.delete("/api/:budgetID/categories", async (c) => {
 // -------  CATEGORY TARGET API REQUESTS  -----------
 app.post("/api/transactions", async (c) => {
   const body = await c.req.json<Transaction>();
-  //if (!body.name) return c.json({ error: "name is required" }, 400);
+  const userId = c.get("user").id;
+
+  if (!body.accountID || body.amount === undefined) {
+    return c.json({ error: "accountID and amount are required" }, 400);
+  }
 
   const { data, error } = await c.get("supabase")
     .from("transactions")
     .insert({
-        account_id: body.accountID,
-        payee: body.payee,
-        amount: body.amount,
-        transaction_type: body.transactionType,
-        date: body.date,
-        is_locked: body.locked,
-        is_dupe: body.duplicate,
-        category_id: body.categoryID,
-        memo: body.memo,
-      user_id: null})
+      account_id: body.accountID,
+      payee: body.payee,
+      amount: body.amount,
+      transaction_type: body.transactionType,
+      date: body.date,
+      is_locked: body.locked,
+      is_dupe: body.duplicate,
+      category_id: body.categoryID,
+      memo: body.memo,
+      user_id: userId,
+    })
     .select()
-    .single()
-    .overrideTypes<Transaction>();
+    .single();
 
-    console.log(data)
-    console.log(error)
-  if (error) return c.json({ error: "Failed to create category" }, 500);
+  if (error) {
+    console.error("Insert failed:", error.message);
+    return c.json({ error: "Failed to create transaction" }, 500);
+  }
   return c.json(data, 201);
 });
 

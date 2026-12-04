@@ -83,8 +83,19 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   removeAccount: (id) =>
     set((s) => ({ accounts: s.accounts.filter((a) => a.accountID !== id) })),
 
-  addTransaction: (tx) =>
-    set((s) => ({ transactions: [...s.transactions, tx] })),
+  addTransaction: async (t: Transaction) => {
+  // drop the fake Math.random() id; the database generates the real one
+  const { transactionID, ...payload } = t;
+
+  const res = await apiFetch("/api/transactions", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await res.text());
+
+  const saved = toTransaction(await res.json());
+  set((s) => ({ transactions: [...s.transactions, saved] }));
+},
 
   addCategory: async (input: Omit<Category, "categoryID" | "budgetID">) => {
     const budgetID = get().budgetID
