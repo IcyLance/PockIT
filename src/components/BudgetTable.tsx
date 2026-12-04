@@ -2,14 +2,14 @@ import { useMemo, useState } from "react";
 import { formatMoney } from "../lib/format";
 import type { Category, CategoryTarget, Folder } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
-import Modal from "./Modal";
 import EditButton from "./EditButton";
 import DeleteButton from "./DeleteButton";
-import CategoryForm from "./CategoryForm";
+import CategoryDialog from "./CategoryDialog";
 
 const COLUMN_COUNT = 6;
 
-type CategoryRowData = Category & { target?: number; spent: number };
+// Data that goes in each row
+export type CategoryRowData = Category & { target?: number; spent: number };
 
 type BudgetTableProps = {
   categories: Category[];
@@ -17,7 +17,7 @@ type BudgetTableProps = {
   folders: Folder[];
 };
 
-// ---- pure helper: easy to test, keeps the component readable ----
+// Helper function to group categories under their associated folder
 function buildBudgetRows(
   categories: Category[],
   targets: CategoryTarget[],
@@ -47,7 +47,7 @@ function buildBudgetRows(
   return { grouped, uncategorized };
 }
 
-// ---- row: presentational, no store access ----
+// ---- Category Row Component ----
 type CategoryRowProps = {
   row: CategoryRowData;
   onEdit: (row: CategoryRowData) => void;
@@ -87,9 +87,44 @@ function CategoryRow({ row, onEdit, onDelete }: CategoryRowProps) {
   );
 }
 
+// ---- Folder Row Component ----
+type FolderRowProps = {
+  folder: Folder;
+  isCollapsed: boolean;
+  onToggle: (folderID: string) => void;
+  onEdit: (row: CategoryRowData) => void;
+  onDelete: (folderID: string) => void;
+};
+
+function FolderRow({
+  folder,
+  isCollapsed,
+  onToggle,
+  onEdit,
+  onDelete,
+}: FolderRowProps) {
+  return (
+    <tr className="budget-folder-row">
+      <td colSpan={COLUMN_COUNT}>
+        <button
+          type="button"
+          aria-expanded={!isCollapsed}
+          onClick={() => onToggle(folder.id)}
+        >
+          <span aria-hidden="true">{isCollapsed ? "▸" : "▾"}</span>{" "}
+          {folder.name}
+        </button>
+        <EditButton onEdit={() => onEdit} />
+        <DeleteButton onDelete={() => onDelete} />
+      </td>
+    </tr>
+  );
+}
+
 // ---- table ----
 function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
   const deleteCategory = useBudgetStore((s) => s.deleteCategory);
+  const deleteFolder = useBudgetStore((s) => s.deleteFolder);
 
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [editingCategory, setEditingCategory] =
@@ -137,18 +172,13 @@ function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
           const isCollapsed = collapsed.has(folder.id);
           return (
             <tbody key={folder.id}>
-              <tr className="budget-folder-row">
-                <td colSpan={COLUMN_COUNT}>
-                  <button
-                    type="button"
-                    aria-expanded={!isCollapsed}
-                    onClick={() => toggleFolder(folder.id)}
-                  >
-                    <span aria-hidden="true">{isCollapsed ? "▸" : "▾"}</span>{" "}
-                    {folder.name}
-                  </button>
-                </td>
-              </tr>
+              <FolderRow
+                folder={folder}
+                isCollapsed={isCollapsed}
+                onToggle={toggleFolder}
+                onEdit={() => {}} // TODO: setEditingFolder
+                onDelete={deleteFolder} // TODO: deleteFolder
+              />
 
               {!isCollapsed && rows.map(renderRow)}
 
@@ -168,15 +198,11 @@ function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
         )}
       </table>
 
-      {editingCategory && (
-        <Modal isOpen={true} onClose={() => setEditingCategory(null)}>
-          <CategoryForm
-            onSubmit={() => {}}
-            onCancel={() => setEditingCategory(null)}
-            category={editingCategory}
-          />
-        </Modal>
-      )}
+      <CategoryDialog
+        isOpen={editingCategory !== null}
+        categoryRowData={editingCategory ?? undefined}
+        onClose={() => setEditingCategory(null)}
+      />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import CreateButton from "../components/CreateButton";
 import BudgetSummary from "../components/BudgetSummary";
 import BudgetTable from "../components/BudgetTable";
 import Modal from "../components/Modal";
-import CategoryForm from "../components/CategoryForm";
+import CategoryDialog from "../components/CategoryDialog";
 import type { CategoryFormValues } from "../components/CategoryForm";
 import type { Category, CategoryTarget, Folder } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
@@ -122,17 +122,10 @@ function Dashboard() {
             </div>
           </form>
         </Modal>
-        <Modal
+        <CategoryDialog
           isOpen={isCategoryFormOpen}
-          onClose={() => {
-            setIsCategoryFormOpen(false);
-          }}
-        >
-          <CategoryForm
-            onSubmit={onCreateNewCategory}
-            onCancel={() => setIsCategoryFormOpen(false)}
-          />
-        </Modal>
+          onClose={() => setIsCategoryFormOpen(false)}
+        />
         <BudgetSummary assigned={100} spent={50} />
         <BudgetTable
           categories={categories}

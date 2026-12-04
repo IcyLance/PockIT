@@ -20,8 +20,8 @@ type BudgetState = {
   deleteCategory: (id: string) => void;
   deleteCategoryTarget: (id: string) => void;
   deleteFolder: (id: string) => void;
-  updateCategory: (cat: Category) => void;
-  updateCategoryTarget: (target: CategoryTarget) => void;
+  updateCategory: (cat: Category) => Promise<Category>;
+  updateCategoryTarget: (target: CategoryTarget) => Promise<CategoryTarget>;
   updateFolder: (folder: Folder) => void;
 }
 
@@ -129,7 +129,7 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   removeCategory: (id) =>
     set((s) => ({
       categories: s.categories.filter((c) => c.id !== id),
-      categoryTarget: s.categoryTargets.filter((t) => t.categoryID !== id),
+      categoryTargets: s.categoryTargets.filter((t) => t.categoryID !== id),
     })),
 
   addFolder: async (name: string) => {
@@ -173,13 +173,41 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     folders: s.folders.map((f) => (f.id === newFolder.id ? newFolder : f)),
   })),
 
-  updateCategory: (newCat: Category) =>
-  set((s) => ({
-    categories: s.categories.map((c) => (c.id === newCat.id ? newCat : c)),
-  })),
+  updateCategory: async (input: Category) => {
+    const budgetID = get().budgetID
+    const res = await apiFetch(`/api/${budgetID}/categories`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await res.text());
 
-  updateCategoryTarget: (newTarget: CategoryTarget) =>
-  set((s) => ({
-    categoryTargets: s.categoryTargets.map((t) => (t.categoryID === newTarget.categoryID ? newTarget : t)),
-  })),
+    const updated: Category = await res.json();
+    
+    set((s) => ({
+    categories: s.categories.map((c) =>
+      c.id === updated.id ? { ...c, ...updated } : c
+    )}));
+
+    return updated;
+  },
+
+  updateCategoryTarget: async (input: CategoryTarget) => {
+    
+    const res = await apiFetch(`/api/category-targets`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await res.text());
+
+    const updated: CategoryTarget = await res.json();
+    
+    set((s) => ({
+    categoryTargets: s.categoryTargets.map((t) =>
+      t.categoryID === updated.categoryID ? { ...t, ...updated } : t
+    )}));
+
+    return updated;
+  },
 }));

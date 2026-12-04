@@ -102,6 +102,19 @@ app.get("/api/load-user", async (c) => {
   });
 });
 
+// Helper functions
+const toCategory = (r: any): Category => ({
+  id: r.id,
+  name: r.name,
+  folderID: r.folder_id,
+  budgetID: r.budget_id,
+});
+
+const toCategoryTarget = (r: any): CategoryTarget => ({
+  categoryID: r.category_id,
+  amount: r.allocated_amount,
+});
+
 
 // ------ CATEGORY API REQUESTS --------
 
@@ -119,7 +132,7 @@ app.get("/api/:budgetID/categories", async (c) => {
     console.error("Supabase error:", error.message);
     return c.json({ error: "Failed to load categories" }, 500);
   }
-  return c.json(data);
+  return c.json(data.map(toCategory));
 });
  
 // POST /api/categories
@@ -139,6 +152,25 @@ app.post("/api/:budgetID/categories", async (c) => {
 
   if (error) return c.json({ error: "Failed to create category" }, 500);
   return c.json(data, 201);
+});
+
+// PATCH req to update a category on budgetID
+app.patch("/api/:budgetID/categories", async (c) => {
+  const body = await c.req.json<{ id: string, name: string, folderID?: string | null;}>();
+  if (!body.name) return c.json({ error: "name is required" }, 400);
+  const budgetID = c.req.param('budgetID');
+  const userId = c.get("userId");
+ 
+  const { data, error } = await c.get("supabase")
+    .from("categories")
+    .update({ name: body.name, folder_id: body.folderID })
+    .eq("id", body.id)
+    .select()
+    .single()
+    .overrideTypes<Category>();
+
+  if (error) return c.json({ error: "Failed to create category" }, 500);
+  return c.json(toCategory(data), 200);
 });
 
 // DELETE /api/categories 
@@ -213,7 +245,7 @@ app.get("/api/category-targets", async (c) => {
     console.error("Supabase error:", error.message);
     return c.json({ error: "Failed to load category targets" }, 500);
   }
-  return c.json(data);
+  return c.json(data.map(toCategoryTarget));
 });
 
 // POST /api/category-targets
@@ -231,7 +263,26 @@ app.post("/api/category-targets", async (c) => {
     .overrideTypes<CategoryTarget>();
 
   if (error) return c.json({ error: "Failed to create category targets" }, 500);
-  return c.json(data, 201);
+  return c.json(toCategoryTarget(data), 201);
+});
+
+// PATCH /api/category-targets
+app.patch("/api/category-targets", async (c) => {
+  const body = await c.req.json<{ categoryID: string, amount: number }>();
+  if (!body.amount) return c.json({ error: "target field is required" }, 400);
+  if (!body.categoryID) return c.json({ error: "categoryID is required" }, 400);
+  
+
+  const { data, error } = await c.get("supabase")
+    .from("category-targets")
+    .update({ allocated_amount: body.amount })
+    .eq("category_id", body.categoryID)
+    .select()
+    .single()
+    .overrideTypes<CategoryTarget>();
+
+  if (error) return c.json({ error: "Failed to create category targets" }, 500);
+  return c.json(toCategoryTarget(data), 200);
 });
 
 // DELETE /api/category-targets
