@@ -1,6 +1,8 @@
+import "./ChangePasswordPage.css";
+
 function ChangePasswordPage() {
   return (
-    <section>
+    <section className="change-password-page">
       <h1>Change Password</h1>
       <form>
         <div>
