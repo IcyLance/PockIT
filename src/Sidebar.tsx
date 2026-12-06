@@ -1,5 +1,5 @@
 import "./Sidebar.css";
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import {
   LayoutDashboard,
   Wallet,
@@ -11,7 +11,7 @@ import {
 import { useBudgetStore } from "./ts/store";
 
 const navItems = [
-  { name: "Dashboard", path: "/", icon: LayoutDashboard },
+  { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { name: "Accounts", path: "/accounts", icon: Wallet },
   { name: "Transactions", path: "/transactions", icon: ArrowLeftRight },
 ];
@@ -28,7 +28,7 @@ const Sidebar = () => {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <h2>Pockit</h2>
+        <h2><Link to="/">Pockit</Link></h2>
       </div>
 
       <nav className="sidebar-nav">

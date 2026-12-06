@@ -127,7 +127,8 @@ function ProfilePage() {
 
               if (confirmed) {
               alert("logout confirmed.");
-              // navigate("/login");
+              supabase!.auth.signOut();
+              navigate("/");
             } else {
               alert("logout canceled.");
             }

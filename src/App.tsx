@@ -11,6 +11,7 @@ import ChangePasswordPage from "./pages/ChangePasswordPage";
 import HelpPage from "./pages/HelpPage";
 import SettingsPage from "./pages/SettingsPage";
 import DatabaseTester from "./pages/DatabaseTester";
+import LandingPage from "./pages/LandingPage";
 
 function NotFound() {
   return <h1>Page Not Found</h1>;
@@ -25,8 +26,9 @@ function App() {
 
   return (
     <Routes>
+      <Route path="/" element={<LandingPage />} />
       <Route element={<Layout />}>
-        <Route path="/" element={<DashboardPage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/transactions" element={<TransactionPage />} />
         <Route path="/transactions/:id" element={<TransactionPage />} />
         <Route path="/accounts" element={<AccountsPage />} />
