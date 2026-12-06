@@ -7,13 +7,18 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite build && wrangler dev",
+    "types": "wrangler types",
+    "postinstall": "wrangler types"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
+    "cloudflare": "^7.3.0",
+    "hono": "^4.13.19",
     "lucide-react": "^1.71.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-router": "^8.5.1",
     "react-select": "^5.10.2",
     "zustand": "^5.1.0"
   },
@@ -29,6 +34,11 @@
     "globals": "^17.13.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
-    "vite": "^8.3.6"
+    "vite": "^8.3.6",
+    "wrangler": "4.165.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261118.1": true
   }
 }

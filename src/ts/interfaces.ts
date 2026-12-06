@@ -1,7 +1,7 @@
 export interface Transaction {
     transactionID: string,
     accountID: string,
-    categoryID: string | undefined,
+    categoryID: string,
     payee: string,
     memo: string | undefined,
     amount: number,
@@ -11,19 +11,19 @@ export interface Transaction {
     duplicate: boolean
 }
 
-interface Category {
+export interface Category {
     categoryID: string,
     budgetID: string,
-    folderID: string,
+    folderID?: string,
     name: string,
-    color: string,
+    color?: string,
 }
 
-interface CategoryTarget {
+export interface CategoryTarget {
     categoryID: string,
     amount: number,
-    period: Date,
-    repeat: boolean
+    period?: Date,
+    repeat?: boolean
 }
 
 export interface Account {
@@ -34,7 +34,7 @@ export interface Account {
     balance: number
 }
 
-interface Folder {
+export interface Folder {
     folderID: string,
     budgetID: string,
     name: string

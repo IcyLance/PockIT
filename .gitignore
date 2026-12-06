@@ -11,9 +11,11 @@ node_modules
 dist
 dist-ssr
 *.local
+.dev.vars
 
 # Editor directories and files
 .wrangler
+worker-configuration.d.ts
 .vscode/*
 !.vscode/extensions.json
 .idea

@@ -1,28 +1,29 @@
-import "./Sidebar.css"
+import "./Sidebar.css";
+import { NavLink } from "react-router";
 import {
   LayoutDashboard,
   Wallet,
   ArrowLeftRight,
+  UserRound,
   Settings,
   HelpCircle,
 } from "lucide-react";
+import { useBudgetStore } from "./ts/store";
 
-interface SidebarProps {
-  activePage: string;
-  onNavigate: (page: string) => void;
-}
+const navItems = [
+  { name: "Dashboard", path: "/", icon: LayoutDashboard },
+  { name: "Accounts", path: "/accounts", icon: Wallet },
+  { name: "Transactions", path: "/transactions", icon: ArrowLeftRight },
+];
 
-const Sidebar = ({ activePage, onNavigate }: SidebarProps) => {
-  const navItems = [
-    { name: "Dashboard", icon: LayoutDashboard },
-    { name: "Accounts", icon: Wallet },
-    { name: "Transactions", icon: ArrowLeftRight },
-  ];
+const bottomItems = [
+  { name: "Profile", path: "/profile", icon: UserRound },
+  { name: "Settings", path: "/settings", icon: Settings },
+  { name: "Help", path: "/help", icon: HelpCircle },
+];
 
-  const bottomItems = [
-    { name: "Settings", icon: Settings },
-    { name: "Help", icon: HelpCircle },
-  ];
+const Sidebar = () => {
+    const accounts = useBudgetStore((s) => s.accounts);
 
   return (
     <aside className="sidebar">
@@ -37,18 +38,31 @@ const Sidebar = ({ activePage, onNavigate }: SidebarProps) => {
           const Icon = item.icon;
 
           return (
-            <button
+            <NavLink
               key={item.name}
-              className={`nav-item ${
-                activePage === item.name ? "active" : ""
-              }`}
-              onClick={() => onNavigate(item.name)}
+              to={item.path}
+              end={item.path === "/"}
+              className="nav-item"
             >
               <Icon size={20} />
               <span>{item.name}</span>
-            </button>
+            </NavLink>
           );
         })}
+
+        {accounts.map( (a) => {
+          return(
+              <NavLink
+              key={a.name}
+              to={`/transactions/${a.accountID}`}
+              className="nav-item"
+            >
+              {/* <Icon size={20} /> */}
+              <span>{a.name}</span>
+            </NavLink>
+          )
+        })}
+
       </nav>
 
       <div className="sidebar-bottom">
@@ -56,16 +70,10 @@ const Sidebar = ({ activePage, onNavigate }: SidebarProps) => {
           const Icon = item.icon;
 
           return (
-            <button
-              key={item.name}
-              className={`nav-item ${
-                activePage === item.name ? "active" : ""
-              }`}
-              onClick={() => {onNavigate(item.name); console.log(item)}}
-            >
+            <NavLink key={item.name} to={item.path} className="nav-item">
               <Icon size={20} />
               <span>{item.name}</span>
-            </button>
+            </NavLink>
           );
         })}
       </div>

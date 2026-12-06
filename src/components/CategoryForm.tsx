@@ -1,68 +1,96 @@
-import { createPortal } from "react-dom";
-import type { CSSProperties } from "react";
-import type { SubmitEvent } from "react";
+import { useMemo, useState } from "react";
+import type { Category } from "../ts/interfaces";
+import Select from "react-select";
+import { useBudgetStore } from "../ts/store";
 
-const overlayStyle: CSSProperties = {
-  position: "fixed",
-  inset: 0,
-  backgroundColor: "rgba(0, 0, 0, 0.5)",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  zIndex: 1000,
-};
-
-const modalStyle: CSSProperties = {
-  backgroundColor: "#ffffff",
-  color: "#000000",
-  padding: "24px",
-  borderRadius: "8px",
-  minWidth: "320px",
-  maxWidth: "90%",
-  display: "flex",
-  flexDirection: "column",
-  gap: "12px",
+export type CategoryFormValues = {
+  name: string;
+  target?: number;
+  folder?: string; // folder id
 };
 
 type CategoryFormProps = {
-  onClose: () => void;
+  onSubmit: (values: CategoryFormValues) => void;
+  onCancel: () => void;
+  /** Pass an existing category to edit it; omit to create. */
+  category?: Category & { target?: number; folder?: string };
 };
 
-function CategoryForm({ onClose }: CategoryFormProps) {
-  //TODO - add input validation
-  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const formData = new FormData(e.target);
-    const catName = formData.get("categoryName");
-    const catTarget = formData.get("categoryTarget");
-    //fetch(url/api/createCategory) --TODO Backend
+type FolderOption = { value: string; label: string };
 
-    console.log(catName, catTarget);
-    onClose();
-    return;
-  }
-  return createPortal(
-    <div style={overlayStyle}>
-      <form style={modalStyle} onSubmit={handleSubmit}>
-        <h2>Create Category</h2>
-        <input name="categoryName" placeholder="Category name" autoFocus />
-        <input
-          name="categoryTarget"
-          type="number"
-          placeholder="Target Amount"
-          autoFocus
-        />
-        <div
-          style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}
-        >
-          <button type="button" onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit">Create</button>
-        </div>
-      </form>
-    </div>,
-    document.body,
+function CategoryForm({ onSubmit, onCancel, category }: CategoryFormProps) {
+  const isEditing = category !== undefined;
+
+  const folders = useBudgetStore((s) => s.folders);
+  const folderOptions = useMemo<FolderOption[]>(
+    () => folders.map((f) => ({ value: f.folderID, label: f.name })),
+    [folders],
+  );
+
+  const [name, setName] = useState(category?.name ?? "");
+  const [target, setTarget] = useState(category?.target?.toString() ?? "");
+  const [folder, setFolder] = useState<FolderOption | null>(
+    folderOptions.find((o) => o.value === category?.folder) ?? null,
+  );
+
+  const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    // Regex Checks
+    if (Number(category?.target) < 0) {
+      alert("Category Target must be positive");
+      return;
+    }
+
+    const categoryNameRegex = /^[A-Za-z ]+$/;
+    if (category?.name && !categoryNameRegex.test(category?.name)) {
+      alert("Category name can not have special characters");
+      return;
+    }
+
+    onSubmit({
+      name: name.trim(),
+      target: target === "" ? undefined : Number(target),
+      folder: folder?.label,
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <h2>{isEditing ? "Edit Category" : "Create Category"}</h2>
+      <input
+        name="categoryName"
+        placeholder="Category name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        required
+        autoFocus
+      />
+      <input
+        name="categoryTarget"
+        type="number"
+        min="0"
+        step="0.01"
+        placeholder="Target Amount"
+        value={target}
+        onChange={(e) => setTarget(e.target.value)}
+      />
+      <Select<FolderOption>
+        options={folderOptions}
+        value={folder}
+        onChange={(option) => setFolder(option)}
+        placeholder="Select a folder"
+        isClearable
+      />
+      <div
+        style={{ display: "flex", gap: "8px", justifyContent: "space-between" }}
+      >
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit">{isEditing ? "Save" : "Create"}</button>
+      </div>
+    </form>
   );
 }
 
