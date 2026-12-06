@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { supabase, loginTestUser, apiFetch } from "../lib/supabaseClient";
 import type { Transaction, Account, Category, CategoryTarget, Folder } from "./interfaces";
-
+import { toAccount, toCategory, toCategoryTarget, toFolder, toTransaction } from "./mappers";
 
 type BudgetState = {
   budgetID: string;
@@ -12,18 +12,28 @@ type BudgetState = {
   folders: Folder[];
 
   loadUserData: () => Promise<void>;
+
   addAccount: (a: Account) => void;
+  removeAccount: (id: Account["accountID"]) => void;
   addTransaction: (tx: Transaction) => void;
+  
+  
+  updateTransaction: (id: Transaction["transactionID"], changes: Partial<Transaction>) => void;
+  removeTransaction: (id: Transaction["transactionID"]) => void;
+  removeTransactions: (ids: Transaction["transactionID"][]) => void;
+
   addCategory: (cat: Omit<Category, "id" | "budgetID">) => Promise<Category>;
-  addCategoryTarget: (target: CategoryTarget) => void;
-  addFolder: (name: string) => Promise<Folder>;
-  deleteCategory: (id: string) => void;
-  deleteCategoryTarget: (id: string) => void;
-  deleteFolder: (id: string) => void;
   updateCategory: (cat: Omit<Category, "budgetID">) => Promise<Category>;
+  deleteCategory: (id: string) => void;
+
+  addCategoryTarget: (target: CategoryTarget) => void;
   updateCategoryTarget: (target: CategoryTarget) => Promise<CategoryTarget>;
+  deleteCategoryTarget: (id: string) => void;
+
+  addFolder: (name: string) => Promise<Folder>;
   updateFolder: (name: Omit<Folder, "budgetID">) => void;
-}
+  deleteFolder: (id: string) => void;
+};
 
 
 
@@ -38,8 +48,8 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   // initial load when user logs in
   loadUserData: async () => {
   try {
-    // Login with test account - will need to change eventually
-    await loginTestUser();
+    // // Login with test account - will need to change eventually
+    // await loginTestUser();
 
     // Get authenticated user
     const { data: { user }, error: authError } =
@@ -56,11 +66,11 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
 
     set({
       budgetID: data.budgetID,
-      accounts: data.accounts,
-      categories: data.categories,
-      folders: data.folders,
-      categoryTargets: data.categoryTargets,
-      transactions: data.transactions,
+      accounts: data.accounts.map(toAccount),
+      categories: data.categories.map(toCategory),
+      folders: data.folders.map(toFolder),
+      categoryTargets: data.categoryTargets.map(toCategoryTarget),
+      transactions: data.transactions.map(toTransaction),
     });
 
   } catch (error) {
@@ -74,8 +84,19 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   removeAccount: (id) =>
     set((s) => ({ accounts: s.accounts.filter((a) => a.accountID !== id) })),
 
-  addTransaction: (tx) =>
-    set((s) => ({ transactions: [...s.transactions, tx] })),
+  addTransaction: async (t: Transaction) => {
+  // drop the fake Math.random() id; the database generates the real one
+  const { transactionID, ...payload } = t;
+
+  const res = await apiFetch("/api/transactions", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await res.text());
+
+  const saved = toTransaction(await res.json());
+  set((s) => ({ transactions: [...s.transactions, saved] }));
+},
 
   addCategory: async (input: Omit<Category, "id" | "budgetID">) => {
     const budgetID = get().budgetID
@@ -124,13 +145,6 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
       t.transactionID === id ? { ...t, ...changes } : t
     ),
   })),
-
-  // also removes the category's targets so none are left orphaned
-  removeCategory: (id) =>
-    set((s) => ({
-      categories: s.categories.filter((c) => c.id !== id),
-      categoryTargets: s.categoryTargets.filter((t) => t.categoryID !== id),
-    })),
 
   addFolder: async (name: string) => {
 

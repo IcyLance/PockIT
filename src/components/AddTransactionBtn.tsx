@@ -44,7 +44,7 @@ function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: Ref
         transactionType: typeInput.current,
         date: new Date(dateInput.current.value),
         locked: false,
-        duplicate: false,
+        splitID: null,
         categoryID: categoryInput.current,
         memo: memoInput.current.value}, handleSave)
 
@@ -75,27 +75,6 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
         return {value: c.categoryID, label: c.name}
     })
 
-    const send2DB = async (t: Transaction) => {
-        try {
-        const res = await fetch("/api/transactions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(t),
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-            console.error("API Error:", res.status, data);
-            return;
-        }
-
-        console.log("Transaction saved:", data);
-
-    } catch (error) {
-        console.error("Failed to connect to API:", error);
-    }
-    }
 
     const handleSave = (tx: Transaction) => {
         if (t) {
@@ -104,7 +83,7 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
             onDone?.()
         } else {
             addTransaction(tx)
-            send2DB(tx)
+            
         }
     }
 

@@ -8,7 +8,7 @@ export interface Transaction {
     transactionType: string,
     date: Date,
     locked: boolean,
-    duplicate: boolean
+    splitID: string | null
 }
 
 export interface Category {

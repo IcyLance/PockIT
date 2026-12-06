@@ -20,6 +20,16 @@
   font-weight: 700;
 }
 
+.sidebar-logo a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sidebar-logo a:focus-visible {
+  outline: 3px solid #7c3aed;
+  outline-offset: 3px;
+}
+
 .sidebar-nav {
   display: flex;
   flex-direction: column;
@@ -47,6 +57,7 @@
   font-size: 14px;
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
   transition: 0.2s;
 }
 
