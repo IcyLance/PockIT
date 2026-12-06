@@ -32,9 +32,9 @@ function App() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/help" element={<HelpPage />} />
-        {import.meta.env.DEV && (
+        {/* {import.meta.env.DEV && ( */}
           <Route path="/database-test" element={<DatabaseTester />} />
-        )}
+        {/* )} */}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

@@ -1,45 +1,27 @@
 import { Hono } from "hono";
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { createClient, SupabaseClient, type User } from "@supabase/supabase-js";
 import type { Category, CategoryTarget, Folder, Transaction } from "../src/ts/interfaces";
 
-type Bindings = { SUPABASE_URL: string; SUPABASE_SECRET_KEY: string };
-type Variables = { supabase: SupabaseClient, userId: string };
+type Bindings = { SUPABASE_URL: string; SUPABASE_PUBLISHABLE_KEY: string };
+type Variables = { supabase: SupabaseClient, user: User };
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
 // Middleware: create the Supabase client once per request
 app.use("/api/*", async (c, next) => {
-  if (!c.env.SUPABASE_URL || !c.env.SUPABASE_SECRET_KEY) {
-    return c.json({ error: "Server misconfigured" }, 500);
-  }
+  const token = c.req.header("Authorization")?.replace(/^Bearer\s+/i, "");
+  if (!token) return c.json({ error: "Unauthorized" }, 401);
 
-  // Create Supabase client first
-  const supabase = createClient(
-    c.env.SUPABASE_URL,
-    c.env.SUPABASE_SECRET_KEY
-  );
+  const supabase = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_PUBLISHABLE_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
-  // Get bearer token
-  const authHeader = c.req.header("Authorization");
+  const { data: { user }, error } = await supabase.auth.getUser(token);
+  if (error || !user) return c.json({ error: "Unauthorized" }, 401);
 
-  if (!authHeader?.startsWith("Bearer ")) {
-    return c.json({ error: "Unauthorized" }, 401);
-  }
-
-  const token = authHeader.slice(7);
-
-  // Verify token
-  const { data: { user }, error } =
-    await supabase.auth.getUser(token);
-
-  if (error || !user) {
-    return c.json({ error: "Invalid token" }, 401);
-  }
-
-  // Store user ID and Supabase client
-  c.set("userId", user.id);
   c.set("supabase", supabase);
-
+  c.set("user", user);
   await next();
 });
 
@@ -47,7 +29,7 @@ app.use("/api/*", async (c, next) => {
 // ------ Load User Data ----------
 app.get("/api/load-user", async (c) => {
   const supabase = c.get("supabase");
-  const userId = c.get("userId");
+  const userId = c.get("user").id;
 
   console.log(`userID: ${userId}`);
 
@@ -58,7 +40,7 @@ app.get("/api/load-user", async (c) => {
     .eq("owner_id", userId)
     .maybeSingle();
 
-    console.log(`error: ${budgetError}`)
+    //console.log(`error: ${budgetError}`)
 
   if (budgetError) return c.json({ error: "Failed to load budget" }, 500);;
 
@@ -76,7 +58,7 @@ app.get("/api/load-user", async (c) => {
     supabase.from("category-targets").select("*").eq("user_id", userId),
     supabase.from("transactions")
       .select("*")
-      .eq("user_id", userId)
+      // .eq("user_id", userId)
       .order("date", { ascending: false })
       .limit(100),
   ]);
@@ -160,28 +142,33 @@ app.delete("/api/:budgetID/categories", async (c) => {
 // -------  CATEGORY TARGET API REQUESTS  -----------
 app.post("/api/transactions", async (c) => {
   const body = await c.req.json<Transaction>();
-  //if (!body.name) return c.json({ error: "name is required" }, 400);
+  const userId = c.get("user").id;
+
+  if (!body.accountID || body.amount === undefined) {
+    return c.json({ error: "accountID and amount are required" }, 400);
+  }
 
   const { data, error } = await c.get("supabase")
     .from("transactions")
     .insert({
-        account_id: body.accountID,
-        payee: body.payee,
-        amount: body.amount,
-        transaction_type: body.transactionType,
-        date: body.date,
-        is_locked: body.locked,
-        is_dupe: body.duplicate,
-        category_id: body.categoryID,
-        memo: body.memo,
-      user_id: null})
+      account_id: body.accountID,
+      payee: body.payee,
+      amount: body.amount,
+      transaction_type: body.transactionType,
+      date: body.date,
+      is_locked: body.locked,
+      is_dupe: body.duplicate,
+      category_id: body.categoryID,
+      memo: body.memo,
+      user_id: userId,
+    })
     .select()
-    .single()
-    .overrideTypes<Transaction>();
+    .single();
 
-    console.log(data)
-    console.log(error)
-  if (error) return c.json({ error: "Failed to create category" }, 500);
+  if (error) {
+    console.error("Insert failed:", error.message);
+    return c.json({ error: "Failed to create transaction" }, 500);
+  }
   return c.json(data, 201);
 });
 

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import DatabaseAuth from "../components/DatabaseAuth";
 import { supabase } from "../lib/supabaseClient";
+import { useSession } from "../hooks/useSession";
+import { apiFetch } from "../lib/api";
 
 type TestResult =
   | { status: "idle" }
@@ -10,20 +12,14 @@ type TestResult =
 
 function DatabaseTester() {
   const [result, setResult] = useState<TestResult>({ status: "idle" });
-  const [signedIn, setSignedIn] = useState(false);
+  const { session } = useSession();
   const authVersion = useRef(0);
+  const userId = session?.user.id;
 
   useEffect(() => {
-    if (!supabase) return;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        authVersion.current += 1;
-        setSignedIn(!!session);
-        setResult({ status: "idle" });
-      },
-    );
-    return () => subscription.unsubscribe();
-  }, []);
+    authVersion.current += 1;
+    setResult({ status: "idle" });
+  }, [userId]);
 
   async function testRead() {
     if (!supabase) {
@@ -51,14 +47,26 @@ function DatabaseTester() {
     }
   }
 
+  async function testWorker() {
+    setResult({ status: "loading" });
+    try {
+      const res = await apiFetch("/api/transactions");
+      console.log(userId)
+      setResult({ status: "complete", response: { status: res.status, body: await res.json() } });
+    } catch (error) {
+      setResult({ status: "error", message: error instanceof Error ? error.message : String(error) });
+    }
+  }
+
   return (
     <section style={{ padding: "1.5rem" }}>
       <h1>Database tester</h1>
-      <DatabaseAuth signedIn={signedIn} />
+      <DatabaseAuth/>
       <p>Read up to five profiles using the current session.</p>
       <button type="button" onClick={testRead} disabled={result.status === "loading"}>
         {result.status === "loading" ? "Reading..." : "Read profiles"}
       </button>
+      <button type="button" onClick={testWorker}>Test worker</button>
 
       {result.status === "error" && <p role="alert">Read failed: {result.message}</p>}
       {result.status === "complete" && (
