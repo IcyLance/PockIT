@@ -8,6 +8,7 @@ import type { CategoryFormValues } from "../components/CategoryForm";
 import type { Category, CategoryTarget, Folder } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import "../Dashboard.css";
+import FolderForm from "../components/FolderForm";
 
 // TODO get accound summary data from backend
 function Dashboard() {
@@ -49,14 +50,6 @@ function Dashboard() {
   async function onCreateNewFolder(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const folderNameRegex = /^[A-Za-z ]+$/;
-    if (!folderNameRegex.test(newFolderName)) {
-      alert("folder name can not have special characters");
-      return;
-    }
-
-    console.log(newFolderName); //debug
-
     if (categories.find((t) => t.name === newFolderName)) {
       alert("A folder with that name already exists");
       return;
@@ -88,7 +81,7 @@ function Dashboard() {
         }}
       />
       <main>
-        <Modal
+        {/* <Modal
           isOpen={isFolderFormOpen}
           onClose={() => setIsFolderFormOpen(false)}
         >
@@ -121,7 +114,11 @@ function Dashboard() {
               <button type="submit">Create</button>
             </div>
           </form>
-        </Modal>
+        </Modal> */}
+        <FolderForm
+          isOpen={isFolderFormOpen}
+          onCancel={() => setIsFolderFormOpen(false)}
+        />
         <CategoryDialog
           isOpen={isCategoryFormOpen}
           onClose={() => setIsCategoryFormOpen(false)}

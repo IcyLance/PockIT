@@ -20,9 +20,9 @@ type BudgetState = {
   deleteCategory: (id: string) => void;
   deleteCategoryTarget: (id: string) => void;
   deleteFolder: (id: string) => void;
-  updateCategory: (cat: Category) => Promise<Category>;
+  updateCategory: (cat: Omit<Category, "budgetID">) => Promise<Category>;
   updateCategoryTarget: (target: CategoryTarget) => Promise<CategoryTarget>;
-  updateFolder: (folder: Folder) => void;
+  updateFolder: (name: Omit<Folder, "budgetID">) => void;
 }
 
 
@@ -133,7 +133,7 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     })),
 
   addFolder: async (name: string) => {
-    console.log(`in api: ${name}`); //debug
+
     const budgetID = get().budgetID
     const res = await apiFetch(`/api/${budgetID}/folders`, {
       method: "POST", 
@@ -168,12 +168,23 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   deleteFolder: (id: string) =>
     set((s) => ({ folders: s.folders.filter((f) => f.id !== id) })),
 
-  updateFolder: (newFolder: Folder) =>
-  set((s) => ({
-    folders: s.folders.map((f) => (f.id === newFolder.id ? newFolder : f)),
-  })),
+  updateFolder: async (folder: Omit<Folder, "budgetID">) => {
+    const res = await apiFetch(`/api/folders`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json"},
+      body: JSON.stringify(folder),
+    });
+    if (!res.ok) throw new Error(await res.text());
 
-  updateCategory: async (input: Category) => {
+    const updated: Folder = await res.json();
+
+    set((s) => ({
+      folders: s.folders.map((f) =>
+      f.id === updated.id ? { ...f, ...updated } : f
+    )}));
+  },
+
+  updateCategory: async (input: Omit<Category, "budgetID">) => {
     const budgetID = get().budgetID
     const res = await apiFetch(`/api/${budgetID}/categories`, {
       method: "PATCH",

@@ -335,6 +335,24 @@ app.post("/api/:budgetID/folders", async (c) => {
   return c.json(data, 201);
 });
 
+// PATCH /api/folders
+app.patch("/api/folders", async (c) => {
+  const body = await c.req.json<{ name: string, id: string }>();
+  const budgetID = c.req.param('budgetID');
+  if (!body.name) return c.json({ error: "name is required" }, 400);
+  if (!body.id) return c.json({ error: "id is required" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("folders")
+    .update({ name: body.name })
+    .eq("id", body.id)
+    .single()
+    .overrideTypes<Folder>();
+
+  if (error) return c.json({ error: "Failed to create folder" }, 500);
+  return c.json(data, 201);
+});
+
 // DELETE /api/folders
 app.delete("/api/folders", async (c) => {
   const body = await c.req.json<{ fikderID: string }>();

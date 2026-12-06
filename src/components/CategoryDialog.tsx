@@ -1,6 +1,6 @@
 import type { CategoryRowData } from "./BudgetTable";
 import type { CategoryFormValues } from "./CategoryForm";
-import type { CategoryTarget } from "../ts/interfaces";
+import type { CategoryTarget, Category } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import Modal from "./Modal";
 import CategoryForm from "./CategoryForm";
@@ -32,7 +32,12 @@ function CategoryDialog({ isOpen, onClose, categoryRowData }: Props) {
 
     // If there is already a category in the table update
     if (categoryRowData) {
-      const updatedCategory = await updateCategory(categoryRowData);
+      const updatedCategory: Omit<Category, "budgetID"> = {
+        id: categoryRowData.id,
+        name: values.name,
+        folderID: values.folder,
+      };
+      await updateCategory(updatedCategory);
 
       // get category's target and update it/create it (if it doesn't exist)
       const categoryTarget = categoryTargets.find(
