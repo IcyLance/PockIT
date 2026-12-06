@@ -1,6 +1,9 @@
+import { useNavigate } from "react-router";
 import "./ChangePasswordPage.css";
 
 function ChangePasswordPage() {
+  const navigate = useNavigate();
+
   return (
     <section className="change-password-page">
       <h1>Change Password</h1>
@@ -17,7 +20,21 @@ function ChangePasswordPage() {
           <label htmlFor="confirm-password">Confirm New Password</label>
           <input type="password" id="confirm-password" name="confirm-password" />
         </div>
-        <button type="submit">Change Password</button>
+        <button type="button"
+          onClick={() => {
+            const confirmed = window.confirm("Are you sure you want to change your password?");
+
+            if (confirmed) {
+              alert("Password has been updated. You will be redirected...");
+              navigate("/profile");
+            } else {
+              alert("Canceled. You will be redirected...");
+              navigate("/profile");
+            }
+          }}
+        >
+          Change Password
+        </button>
       </form>
     </section>
   );

@@ -47,7 +47,28 @@
   overflow-wrap: anywhere;
 }
 
-.profile-action button {
+.profile-email-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-email-form input {
+  box-sizing: border-box;
+  height: 32px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+}
+
+.profile-action button,
+.profile-email-form button {
   padding: 8px 12px;
   border: 1px solid #e5e7eb;
   border-radius: 6px;
@@ -57,12 +78,35 @@
   cursor: pointer;
 }
 
-.profile-action button:hover {
+.profile-action button:hover,
+.profile-email-form button:hover {
   background: #f9fafb;
 }
 
+.profile-email-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.profile-email-form button[type="submit"] {
+  border-color: #7c3aed;
+  background: #7c3aed;
+  color: #fff;
+}
+
+.profile-email-form button[type="submit"]:hover {
+  border-color: #6d28d9;
+  background: #6d28d9;
+}
+
 .profile-icon-action:focus-visible,
-.profile-action button:focus-visible {
+.profile-action button:focus-visible,
+.profile-email-form input:focus-visible,
+.profile-email-form button:focus-visible {
   outline: 3px solid #7c3aed;
   outline-offset: 3px;
 }
