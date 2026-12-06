@@ -17,7 +17,7 @@ export default function Login() {
   useEffect(() => {
     if (session){
       loadUserData()
-      navigate("/", { replace: true });
+      navigate("/dashboard", { replace: true });
     }
   }, [session, navigate]);
 

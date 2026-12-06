@@ -26,6 +26,10 @@
   text-decoration: none;
 }
 
+.landing-nav {
+  position: relative;
+}
+
 .landing-login {
   padding: 8px 16px;
   border: 1px solid #a1a1aa;
@@ -33,11 +37,63 @@
   background: transparent;
   color: #fff;
   font: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.landing-login:hover {
+.landing-menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.landing-login:hover,
+.landing-menu-button:hover {
   background: #27272a;
+}
+
+.landing-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1;
+  min-width: 180px;
+  padding: 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.landing-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #1f2937;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.landing-menu-item:hover {
+  background: #f9fafb;
+}
+
+.landing-menu-item:disabled {
+  cursor: wait;
 }
 
 .landing-content {
@@ -72,6 +128,8 @@
 
 .landing-link:focus-visible,
 .landing-brand:focus-visible,
+.landing-menu-button:focus-visible,
+.landing-menu-item:focus-visible,
 .landing-login:focus-visible {
   outline: 3px solid #7c3aed;
   outline-offset: 3px;

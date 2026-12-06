@@ -28,6 +28,7 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={<LoginPage />} />
       <Route element={<Layout />}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/transactions" element={<TransactionPage />} />
@@ -37,7 +38,7 @@ function App() {
         <Route path="/profile/change-password" element={<ChangePasswordPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/help" element={<HelpPage />} />
-        <Route path="/login" element={<LoginPage />} />
+
         {/* {import.meta.env.DEV && ( */}
           <Route path="/database-test" element={<DatabaseTester />} />
         {/* )} */}
