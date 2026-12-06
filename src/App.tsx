@@ -10,6 +10,7 @@ import ProfilePage from "./pages/ProfilePage";
 import HelpPage from "./pages/HelpPage";
 import SettingsPage from "./pages/SettingsPage";
 import DatabaseTester from "./pages/DatabaseTester";
+import LoginPage from "./pages/LoginPage";
 
 function NotFound() {
   return <h1>Page Not Found</h1>;
@@ -32,6 +33,7 @@ function App() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/help" element={<HelpPage />} />
+        <Route path="/login" element={<LoginPage />} />
         {/* {import.meta.env.DEV && ( */}
           <Route path="/database-test" element={<DatabaseTester />} />
         {/* )} */}
