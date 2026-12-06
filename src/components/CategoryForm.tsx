@@ -16,21 +16,21 @@ type CategoryFormProps = {
   category?: Category & { target?: number; folder?: string };
 };
 
-type FolderOption = { value: string; label: string };
+type FolderOption = { folderID: string; label: string };
 
 function CategoryForm({ onSubmit, onCancel, category }: CategoryFormProps) {
   const isEditing = category !== undefined;
 
   const folders = useBudgetStore((s) => s.folders);
   const folderOptions = useMemo<FolderOption[]>(
-    () => folders.map((f) => ({ value: f.folderID, label: f.name })),
+    () => folders.map((f) => ({ folderID: f.id, label: f.name })),
     [folders],
   );
 
   const [name, setName] = useState(category?.name ?? "");
   const [target, setTarget] = useState(category?.target?.toString() ?? "");
   const [folder, setFolder] = useState<FolderOption | null>(
-    folderOptions.find((o) => o.value === category?.folder) ?? null,
+    folderOptions.find((o) => o.folderID === category?.folder) ?? null,
   );
 
   const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
@@ -51,7 +51,7 @@ function CategoryForm({ onSubmit, onCancel, category }: CategoryFormProps) {
     onSubmit({
       name: name.trim(),
       target: target === "" ? undefined : Number(target),
-      folder: folder?.label,
+      folder: folder?.folderID,
     });
   };
 

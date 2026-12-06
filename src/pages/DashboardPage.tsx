@@ -3,24 +3,24 @@ import CreateButton from "../components/CreateButton";
 import BudgetSummary from "../components/BudgetSummary";
 import BudgetTable from "../components/BudgetTable";
 import Modal from "../components/Modal";
-import CategoryForm from "../components/CategoryForm";
+import CategoryDialog from "../components/CategoryDialog";
 import type { CategoryFormValues } from "../components/CategoryForm";
 import type { Category, CategoryTarget, Folder } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import "../Dashboard.css";
+import FolderForm from "../components/FolderForm";
 
-// TODO get accound summary data from backend, get unique categoryID for new Categories, save category in backend
+// TODO get accound summary data from backend
 function Dashboard() {
   const [isCategoryFormOpen, setIsCategoryFormOpen] = useState(false);
-  const [newCategoryTarget, setNewCategoryTarget] = useState("");
   const [newFolderName, setNewFolderName] = useState("");
   const [isFolderFormOpen, setIsFolderFormOpen] = useState(false);
   const categories = useBudgetStore((s) => s.categories);
   const categoryTargets = useBudgetStore((s) => s.categoryTargets);
   const folders = useBudgetStore((s) => s.folders);
-  const storeCategory = useBudgetStore((s) => s.addCategory);
-  const storeCategoryTarget = useBudgetStore((s) => s.addCategoryTarget);
-  const storeFolder = useBudgetStore((s) => s.addFolder);
+  const addCategory = useBudgetStore((s) => s.addCategory);
+  const addCategoryTarget = useBudgetStore((s) => s.addCategoryTarget);
+  const addFolder = useBudgetStore((s) => s.addFolder);
 
   // Saves category in store.ts and in backend/DB - Test function
   const onCreateNewCategory = async (values: CategoryFormValues) => {
@@ -28,19 +28,20 @@ function Dashboard() {
       alert("A category with that name already exists");
       return;
     }
-    const props: Omit<Category, "categoryID" | "budgetID"> = {
+
+    const props: Omit<Category, "id" | "budgetID"> = {
       name: values.name,
       folderID: values.folder,
     };
-    const createdCategory: Category = await storeCategory(props);
 
-    console.log(Number(newCategoryTarget));
-    if (Number(newCategoryTarget)) {
+    const createdCategory: Category = await addCategory(props);
+
+    if (values.target) {
       const createdCategoryTarget: CategoryTarget = {
         amount: Number(values.target),
-        categoryID: createdCategory.categoryID,
+        categoryID: createdCategory.id,
       };
-      storeCategoryTarget(createdCategoryTarget);
+      addCategoryTarget(createdCategoryTarget);
     }
     setIsCategoryFormOpen(false);
   };
@@ -49,28 +50,12 @@ function Dashboard() {
   async function onCreateNewFolder(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const folderNameRegex = /^[A-Za-z ]+$/;
-    if (!folderNameRegex.test(newFolderName)) {
-      alert("folder name can not have special characters");
-      return;
-    }
-
     if (categories.find((t) => t.name === newFolderName)) {
       alert("A folder with that name already exists");
       return;
     }
 
-    // POST backend request to write new folder to DB
-    const res = await fetch("/api/folders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: newFolderName }),
-    });
-
-    if (!res.ok) throw new Error("Failed to create folder");
-
-    const createdFolder: Folder = await res.json();
-    storeFolder(createdFolder);
+    const createdFolder: Folder = await addFolder(newFolderName);
 
     setNewFolderName("");
     setIsFolderFormOpen(false);
@@ -96,7 +81,7 @@ function Dashboard() {
         }}
       />
       <main>
-        <Modal
+        {/* <Modal
           isOpen={isFolderFormOpen}
           onClose={() => setIsFolderFormOpen(false)}
         >
@@ -129,18 +114,15 @@ function Dashboard() {
               <button type="submit">Create</button>
             </div>
           </form>
-        </Modal>
-        <Modal
+        </Modal> */}
+        <FolderForm
+          isOpen={isFolderFormOpen}
+          onCancel={() => setIsFolderFormOpen(false)}
+        />
+        <CategoryDialog
           isOpen={isCategoryFormOpen}
-          onClose={() => {
-            setIsCategoryFormOpen(false);
-          }}
-        >
-          <CategoryForm
-            onSubmit={onCreateNewCategory}
-            onCancel={() => setIsCategoryFormOpen(false)}
-          />
-        </Modal>
+          onClose={() => setIsCategoryFormOpen(false)}
+        />
         <BudgetSummary assigned={100} spent={50} />
         <BudgetTable
           categories={categories}
