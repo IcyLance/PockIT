@@ -9,6 +9,8 @@ npm install
 npm run dev
 ```
 
+Open `/landing` for the landing page or `/` for the dashboard.
+
 Create `.env.local` in the project root:
 
 ```env

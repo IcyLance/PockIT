@@ -1,0 +1,78 @@
+#root:has(> .landing-page) {
+  border-inline: 0;
+}
+
+.landing-page {
+  min-height: 100svh;
+  padding: 0;
+  background: #fff;
+  color: #1f2937;
+  text-align: left;
+}
+
+.landing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 32px;
+  background: #18181b;
+  color: #fff;
+}
+
+.landing-brand {
+  color: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.landing-login {
+  padding: 8px 16px;
+  border: 1px solid #a1a1aa;
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.landing-login:hover {
+  background: #27272a;
+}
+
+.landing-content {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 96px 24px;
+}
+
+.landing-content h1 {
+  margin: 0 0 16px;
+  font-size: 36px;
+  letter-spacing: normal;
+}
+
+.landing-content p {
+  margin-bottom: 24px;
+  color: #6b7280;
+}
+
+.landing-link {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #7c3aed;
+  color: #fff;
+  text-decoration: none;
+}
+
+.landing-link:hover {
+  background: #6d28d9;
+}
+
+.landing-link:focus-visible,
+.landing-brand:focus-visible,
+.landing-login:focus-visible {
+  outline: 3px solid #7c3aed;
+  outline-offset: 3px;
+}
