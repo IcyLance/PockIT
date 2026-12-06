@@ -25,13 +25,14 @@ function FolderForm({ isOpen, onCancel, folder }: FolderFormProps) {
 
     if (folder) {
       updateFolder({
-        name: folder.name,
+        name: newFolderName,
         id: folder.id,
       });
     } else {
       addFolder(newFolderName);
     }
 
+    onCancel();
     return;
   };
 
