@@ -8,7 +8,7 @@ export const toTransaction = (r: any): Transaction => ({
   transactionType: r.transaction_type,
   date: new Date(r.date),          // JSON has no Date type
   locked: r.is_locked,
-  duplicate: r.is_dupe,
+  splitID: r.split_id,
   categoryID: r.category_id,
   memo: r.memo,
 });

@@ -39,7 +39,7 @@ const TransactionPage = () => {
                     transactionType: t.transaction_type,
                     date: new Date(t.date),
                     locked: t.is_locked,
-                    duplicate: t.is_dupe,
+                    splitID: t.split_id,
                     categoryID: t.category_id,
                     memo: t.memo,
                 }));

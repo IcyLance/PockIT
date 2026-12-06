@@ -157,7 +157,7 @@ app.post("/api/transactions", async (c) => {
       transaction_type: body.transactionType,
       date: body.date,
       is_locked: body.locked,
-      is_dupe: body.duplicate,
+      split_id: body.splitID,
       category_id: body.categoryID,
       memo: body.memo,
       user_id: userId,
