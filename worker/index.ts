@@ -3,7 +3,7 @@ import { createClient, SupabaseClient, type User } from "@supabase/supabase-js";
 import type { Category, CategoryTarget, Folder, Transaction } from "../src/ts/interfaces";
 import { fromTransaction } from "../src/ts/mappers"
 
-type Bindings = { SUPABASE_URL: string; SUPABASE_SECRET_KEY: string };
+type Bindings = { SUPABASE_URL: string; SUPABASE_PUBLISHABLE_KEY: string };
 type Variables = { supabase: SupabaseClient, user: User };
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
@@ -13,7 +13,7 @@ app.use("/api/*", async (c, next) => {
   const token = c.req.header("Authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return c.json({ error: "Unauthorized" }, 401);
 
-  const supabase = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_SECRET_KEY, {
+  const supabase = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_PUBLISHABLE_KEY, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
