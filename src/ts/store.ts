@@ -15,22 +15,22 @@ type BudgetState = {
 
   addAccount: (a: Account) => void;
   removeAccount: (id: Account["accountID"]) => void;
-
+  
   addTransaction: (tx: Transaction) => void;
   updateTransaction: (id: Transaction["transactionID"], changes: Partial<Transaction>) => void;
   removeTransaction: (id: Transaction["transactionID"]) => void;
   removeTransactions: (ids: Transaction["transactionID"][]) => void;
 
   addCategory: (cat: Omit<Category, "categoryID" | "budgetID">) => Promise<Category>;
-  updateCategory: (cat: Category) => void;
+  updateCategory: (cat: Omit<Category, "budgetID">) => Promise<Category>;
   deleteCategory: (id: string) => void;
 
-  addCategoryTarget: (target: CategoryTarget) => Promise<CategoryTarget>;
-  updateCategoryTarget: (target: CategoryTarget) => void;
+  addCategoryTarget: (target: CategoryTarget) => void;
+  updateCategoryTarget: (target: CategoryTarget) => Promise<CategoryTarget>;
   deleteCategoryTarget: (id: string) => void;
 
-  addFolder: (folder: Folder) => void;
-  updateFolder: (folder: Folder) => void;
+  addFolder: (name: string) => Promise<Folder>;
+  updateFolder: (name: Omit<Folder, "budgetID">) => void;
   deleteFolder: (id: string) => void;
 };
 
@@ -47,8 +47,6 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   // initial load when user logs in
   loadUserData: async () => {
   try {
-    // // Login with test account - will need to change eventually
-    // await loginTestUser();
 
     // Get authenticated user
     const { data: { user }, error: authError } =
@@ -62,6 +60,8 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     if (!res.ok) throw new Error(await res.text());
 
     const data = await res.json();
+
+    console.log(data.categoryTargets.map(toCategoryTarget));
 
     set({
       budgetID: data.budgetID,
@@ -100,27 +100,27 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   addCategory: async (input: Omit<Category, "categoryID" | "budgetID">) => {
     const budgetID = get().budgetID
     
-    const res = await fetch(`/api/${budgetID}/categories`, {
+    const res = await apiFetch(`/api/${budgetID}/categories`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
     });
     if (!res.ok) throw new Error(await res.text());
 
-    const created: Category = await res.json();
+    const created: Category = toCategory(await res.json());
     set((s) => ({ categories: [...s.categories, created] }));
     return created;
   },
 
-  addCategoryTarget: async (input: CategoryTarget) => {
-    const res = await fetch("/api/categories", {
+  addCategoryTarget: async (categoryTarget: CategoryTarget) => {
+    const res = await apiFetch("/api/category-targets", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
+      body: JSON.stringify(categoryTarget),
     });
     if (!res.ok) throw new Error(await res.text());
 
-    const created: CategoryTarget = await res.json();
+    const created: CategoryTarget = toCategoryTarget(await res.json());
     set((s) => ({ categoryTargets: [...s.categoryTargets, created] }));
     return created;
   },
@@ -145,31 +145,102 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     ),
   })),
 
+  addFolder: async (name: string) => {
 
-  addFolder: (folder: Folder) =>
-    set((s) => ({ folders: [...s.folders, folder] })),
+    const budgetID = get().budgetID
+    const res = await apiFetch(`/api/${budgetID}/folders`, {
+      method: "POST", 
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ name })});
+    if(!res.ok) throw new Error(await res.text());
 
-  deleteCategory: (id: string) =>
-    set((s) => ({ categories: s.categories.filter((cat) => cat.categoryID !== id) })),
+    const created: Folder = toFolder(await res.json());
+
+    set((s) => ({ folders: [...s.folders, created] }));
+    return created
+  },
+    
+
+  deleteCategory: async (id: string) => {
+    
+    const res = await apiFetch(`/api/categories/${id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+    });
+    if (!res.ok) throw new Error(await res.text());
+
+    set((s) => ({
+      categories: s.categories.filter((c) => c.categoryID !== id),
+      categoryTarget: s.categoryTargets.filter((t) => t.categoryID !== id),
+    }))
+  },
 
   deleteCategoryTarget: (id: string) =>
     set((s) => ({ categoryTargets: s.categoryTargets.filter((target) => target.categoryID !== id) })),
 
-  deleteFolder: (id: string) =>
-    set((s) => ({ folders: s.folders.filter((f) => f.folderID !== id) })),
+  deleteFolder: async (id: string) => {
+    const res = await apiFetch(`/api/folders/${id}`, {
+      method: "DELETE",
+    });
 
-  updateFolder: (newFolder: Folder) =>
-  set((s) => ({
-    folders: s.folders.map((f) => (f.folderID === newFolder.folderID ? newFolder : f)),
-  })),
+    if (!res.ok) throw new Error(await res.text());
 
-  updateCategory: (newCat: Category) =>
-  set((s) => ({
-    categories: s.categories.map((c) => (c.categoryID === newCat.categoryID ? newCat : c)),
-  })),
+    set((s) => ({
+      folders: s.folders.filter((f) => f.folderID !== id),
+    }))
+  },
 
-  updateCategoryTarget: (newTarget: CategoryTarget) =>
-  set((s) => ({
-    categoryTargets: s.categoryTargets.map((t) => (t.categoryID === newTarget.categoryID ? newTarget : t)),
-  })),
+  updateFolder: async (folder: Omit<Folder, "budgetID">) => {
+    const res = await apiFetch(`/api/folders`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json"},
+      body: JSON.stringify(folder),
+    });
+    if (!res.ok) throw new Error(await res.text());
+
+    const updated: Folder = toFolder(await res.json());
+
+    set((s) => ({
+      folders: s.folders.map((f) =>
+      f.folderID === updated.folderID ? { ...f, ...updated } : f
+    )}));
+  },
+
+  updateCategory: async (input: Omit<Category, "budgetID">) => {
+    const budgetID = get().budgetID
+    const res = await apiFetch(`/api/${budgetID}/categories`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await res.text());
+
+    const updated: Category = toCategory(await res.json());
+    
+    set((s) => ({
+    categories: s.categories.map((c) =>
+      c.categoryID === updated.categoryID ? { ...c, ...updated } : c
+    )}));
+
+    return updated;
+  },
+
+  updateCategoryTarget: async (input: CategoryTarget) => {
+    
+    const res = await apiFetch(`/api/category-targets`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await res.text());
+
+    const updated: CategoryTarget = toCategoryTarget(await res.json());
+    
+    set((s) => ({
+    categoryTargets: s.categoryTargets.map((t) =>
+      t.categoryID === updated.categoryID ? { ...t, ...updated } : t
+    )}));
+
+    return updated;
+  },
 }));

@@ -51,7 +51,7 @@ function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: Ref
         transactionType: typeInput.current,
         date: new Date(dateInput.current.value),
         locked: false,
-        duplicate: false,
+        splitID: null,
         categoryID: categoryInput.current,
         memo: memoInput.current.value}, handleSave)
 
