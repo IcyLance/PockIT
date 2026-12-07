@@ -1,18 +1,13 @@
 
 .sidebar {
-  width: 250px;
-  height: 100vh;
+  width: var(--sidebar-width);
+  flex-shrink: 0;
   background: var(--header-background);
   color: var(--header-text);
   display: flex;
   flex-direction: column;
   padding: 24px 16px;
   box-sizing: border-box;
-}
-
-.sidebar-logo {
-  padding: 0 12px;
-  margin-bottom: 40px;
 }
 
 .sidebar-nav {

@@ -2,9 +2,30 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px 32px;
+  flex-wrap: wrap;
+  padding: 24px 32px 24px 0;
   background: var(--header-background);
   color: var(--header-text);
+}
+
+.site-header .pockit-logo {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.site-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.site-dashboard-link {
+  padding: 8px;
+  border-radius: 6px;
+  color: var(--header-text);
+  text-decoration: none;
 }
 
 .site-nav {
@@ -35,6 +56,7 @@
 }
 
 .site-login:hover,
+.site-dashboard-link:hover,
 .site-menu-button:hover {
   background: var(--header-hover);
 }
@@ -83,6 +105,7 @@
 }
 
 .site-menu-button:focus-visible,
+.site-dashboard-link:focus-visible,
 .site-login:focus-visible {
   outline: 3px solid var(--header-text);
   outline-offset: 3px;

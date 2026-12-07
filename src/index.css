@@ -21,6 +21,7 @@
   --danger-color: #b91c1c;
   --login-input-background: var(--page-background);
   --login-button-background: var(--pockit-green);
+  --sidebar-width: 190px;
 
   --text: var(--text-color);
   --text-h: var(--text-color);

@@ -26,21 +26,3 @@
   margin-bottom: 24px;
   color: var(--text-color);
 }
-
-.landing-link {
-  display: inline-block;
-  padding: 10px 16px;
-  border-radius: 8px;
-  background: var(--primary-background);
-  color: var(--primary-text);
-  text-decoration: none;
-}
-
-.landing-link:hover {
-  background: var(--primary-hover);
-}
-
-.landing-link:focus-visible {
-  outline: 3px solid var(--focus-color);
-  outline-offset: 3px;
-}

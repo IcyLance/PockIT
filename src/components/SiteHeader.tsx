@@ -1,25 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import type { User } from "@supabase/supabase-js";
-import { LayoutDashboard, LogOut, Menu, UserRound } from "lucide-react";
+import { LogOut, Menu, Settings, UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { supabase } from "../lib/supabaseClient";
+import { useSession } from "../hooks/useSession";
 import "./SiteHeader.css";
 
-function SiteHeader() {
+function SiteHeader({ showDashboardLink = false }: { showDashboardLink?: boolean }) {
   const navigate = useNavigate();
-  const [user, setUser] = useState<User | null>(null);
+  const { session, loading } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      const { data } = await supabase.auth.getUser();
-      setUser(data.user);
-    };
-    fetchUser();
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -52,8 +44,8 @@ function SiteHeader() {
         alert(error.message);
         return;
       }
-      setUser(null);
       setMenuOpen(false);
+      navigate("/");
     } catch (error) {
       alert(error instanceof Error ? error.message : "Unable to log out.");
     } finally {
@@ -64,38 +56,41 @@ function SiteHeader() {
   return (
     <header className="site-header">
       <Link to="/" className="pockit-logo">PockIt</Link>
-      {user ? (
-        <div className="site-nav" ref={menuRef}>
-          <button
-            ref={menuButtonRef}
-            type="button"
-            className="site-menu-button"
-            aria-label="Account navigation"
-            aria-expanded={menuOpen}
-            aria-controls="site-account-menu"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <Menu size={24} aria-hidden="true" />
+      <div className="site-header-actions">
+        {showDashboardLink && <Link to="/dashboard" className="site-dashboard-link">Dashboard</Link>}
+        {session ? (
+          <div className="site-nav" ref={menuRef}>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="site-menu-button"
+              aria-label="Account navigation"
+              aria-expanded={menuOpen}
+              aria-controls="site-account-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <Menu size={24} aria-hidden="true" />
+            </button>
+            {menuOpen && (
+              <nav id="site-account-menu" className="site-menu" aria-label="Account navigation">
+                <Link to="/profile" className="site-menu-item" onClick={() => setMenuOpen(false)}>
+                  <UserRound size={18} aria-hidden="true" /> Profile
+                </Link>
+                <Link to="/settings" className="site-menu-item" onClick={() => setMenuOpen(false)}>
+                  <Settings size={18} aria-hidden="true" /> Settings
+                </Link>
+                <button type="button" className="site-menu-item" onClick={handleLogout} disabled={signingOut}>
+                  <LogOut size={18} aria-hidden="true" /> {signingOut ? "Logging out..." : "Logout"}
+                </button>
+              </nav>
+            )}
+          </div>
+        ) : !loading ? (
+          <button type="button" className="site-login" onClick={() => navigate("/login")}>
+            Login
           </button>
-          {menuOpen && (
-            <nav id="site-account-menu" className="site-menu" aria-label="Account navigation">
-              <Link to="/dashboard" className="site-menu-item">
-                <LayoutDashboard size={18} aria-hidden="true" /> Dashboard
-              </Link>
-              <Link to="/profile" className="site-menu-item">
-                <UserRound size={18} aria-hidden="true" /> Profile
-              </Link>
-              <button type="button" className="site-menu-item" onClick={handleLogout} disabled={signingOut}>
-                <LogOut size={18} aria-hidden="true" /> {signingOut ? "Logging out..." : "Logout"}
-              </button>
-            </nav>
-          )}
-        </div>
-      ) : (
-        <button type="button" className="site-login" onClick={() => navigate("/login")}>
-          Login
-        </button>
-      )}
+        ) : null}
+      </div>
     </header>
   );
 }
