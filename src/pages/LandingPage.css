@@ -10,19 +10,224 @@
   text-align: left;
 }
 
-.landing-content {
-  max-width: 640px;
+.landing-hero,
+.landing-features {
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 96px 24px;
+  padding-inline: 32px;
 }
 
-.landing-content h1 {
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 64px;
+  padding-block: 96px;
+}
+
+.landing-eyebrow {
   margin: 0 0 16px;
-  font-size: 36px;
-  letter-spacing: normal;
+  color: var(--primary-background);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.landing-content p {
-  margin-bottom: 24px;
-  color: var(--text-color);
+.landing-intro h1 {
+  margin: 0 0 24px;
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1.1;
+}
+
+.landing-intro > p:not(.landing-eyebrow) {
+  max-width: 480px;
+  margin: 0 0 32px;
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+.landing-cta {
+  display: inline-block;
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary-background);
+  color: var(--primary-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.landing-cta:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.landing-cta:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.landing-cta:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 3px;
+}
+
+.landing-preview {
+  min-width: 0;
+  padding: 28px;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--surface-background);
+  box-shadow: var(--shadow);
+}
+
+.landing-preview-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.landing-preview-label {
+  margin: 0 0 4px;
+  color: var(--primary-background);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.landing-preview-heading h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.landing-preview-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--page-background);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.landing-preview-description {
+  margin: 8px 0 24px;
+  font-size: 14px;
+}
+
+.landing-preview-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.landing-preview-summary > div {
+  display: grid;
+  gap: 8px;
+  padding: 14px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.landing-preview-summary span {
+  font-size: 13px;
+}
+
+.landing-preview-summary strong {
+  font-size: 16px;
+}
+
+.landing-preview-categories {
+  margin-top: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.landing-preview-categories h3 {
+  margin: 0;
+  padding: 14px;
+  font-size: 15px;
+}
+
+.landing-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border-color);
+  font-size: 14px;
+}
+
+.landing-preview-row span:first-child {
+  font-weight: 600;
+}
+
+.landing-features {
+  padding-bottom: 96px;
+}
+
+.landing-features-heading {
+  margin-bottom: 28px;
+}
+
+.landing-features-heading h2 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.landing-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.landing-feature {
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface-background);
+}
+
+.landing-feature svg {
+  color: var(--primary-background);
+}
+
+.landing-feature h3 {
+  margin: 16px 0 8px;
+  font-size: 20px;
+}
+
+.landing-feature p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+@media (max-width: 800px) {
+  .landing-hero {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding-block: 64px;
+  }
+
+  .landing-feature-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .landing-hero,
+  .landing-features {
+    padding-inline: 20px;
+  }
+
+  .landing-preview {
+    padding: 20px;
+  }
+
+  .landing-preview-summary {
+    grid-template-columns: 1fr;
+  }
 }
