@@ -5,7 +5,6 @@ import SelectionPopup from "./SelectionPopup"
 import AddTransacrionBtn from "./AddTransactionBtn"
 import { useBudgetStore } from "../ts/store"
 import SplitRow from "./SplitRow"
-import SplitEditor from "./SplitEditor"
 
 interface TransactionTableProps {
     transactions: Transaction[]
@@ -59,7 +58,6 @@ const TransactionTable = ({ transactions }: TransactionTableProps) => {
 
     const clearSelection = () => setSelectedIds(new Set())
 
-    const [splitting, setSplitting] = useState(false)
 
     
 

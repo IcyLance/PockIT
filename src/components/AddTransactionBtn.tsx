@@ -70,7 +70,7 @@ const AddTransacrionBtn = ({t, onDone, onSplit}: AddTransacrionBtnProps) => {
     const [splitting, setSplitting] = useState(false)
 
     const addTransaction = useBudgetStore((s) => s.addTransaction);
-    const updateTransaction = useBudgetStore((s) => s.updateTransaction);
+    const replaceTransactions = useBudgetStore((s) => s.replaceTransactions);
     const accounts = useBudgetStore((s) => s.accounts);
     const categories = useBudgetStore((s) => s.categories);
 
@@ -80,12 +80,12 @@ const AddTransacrionBtn = ({t, onDone, onSplit}: AddTransacrionBtnProps) => {
     const handleSave = (tx: Transaction) => {
         if (t) {
             // keep the original ID, split link and lock state so we update the row, not replace its identity
-            updateTransaction(t.transactionID, {
+            replaceTransactions([t.transactionID], [{
                 ...tx,
                 transactionID: t.transactionID,
                 splitID: t.splitID,
                 locked: t.locked,
-            })
+            }])
             onDone?.()
         } else {
             addTransaction(tx)
