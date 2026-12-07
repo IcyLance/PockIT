@@ -3,6 +3,7 @@ import Select from "react-select";
 import Modal from "../components/Modal";
 import type { Account } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
+import "../Workspace.css";
 
 function submitAccount(a: Account, addAccount: (a: Account) => void) {
   addAccount(a);
@@ -23,9 +24,13 @@ const AccountsPage = () => {
   const balanceInput = useRef<HTMLInputElement>(null);
 
   return (
-    <>
-      <div>
+    <section className="workspace-page">
+      <h1 className="workspace-title">Accounts</h1>
+      <p className="workspace-description">Manage your accounts.</p>
+      <div className="workspace-card">
         <button
+          type="button"
+          className="workspace-button workspace-button-primary"
           onClick={() => {
             setShowModal(true);
           }}
@@ -39,62 +44,63 @@ const AccountsPage = () => {
             setShowModal(false);
           }}
         >
-          <div style={{ width: "300px" }}></div>
-          <input type="text" placeholder="Account name" ref={nameInput}></input>
-          <br />
-          <Select
-            options={accTypeOptions}
-            onChange={(s) => {
-              s
-                ? (accTypeInput.current = s.value)
-                : (accTypeInput.current = "");
-            }}
-          ></Select>
-          <br />
-          <input
-            type="number"
-            placeholder="Starting Balance"
-            ref={balanceInput}
-          ></input>
-          <br />
-          <br />
-          <br />
-          <br />
+          <div className="workspace-form">
+            <h2>Create account</h2>
+            <label htmlFor="account-name">Account name</label>
+            <input id="account-name" type="text" placeholder="Account name" ref={nameInput}></input>
+            <label htmlFor="account-type">Account type</label>
+            <Select
+              inputId="account-type"
+              classNamePrefix="workspace-select"
+              options={accTypeOptions}
+              onChange={(s) => {
+                accTypeInput.current = s?.value ?? "";
+              }}
+            ></Select>
+            <label htmlFor="account-balance">Starting balance</label>
+            <input
+              id="account-balance"
+              type="number"
+              placeholder="Starting Balance"
+              ref={balanceInput}
+            ></input>
+            <button
+              type="button"
+              className="workspace-button workspace-button-primary"
+              onClick={() => {
+                if (!nameInput.current || nameInput.current.value == "") {
+                  alert("please name the account");
+                  return;
+                }
+                console.log(accTypeInput.current);
+                if (accTypeInput.current == "") {
+                  alert("please select an account type");
+                  return;
+                }
+                if (!balanceInput.current || balanceInput.current.value == "") {
+                  alert("please add a balance to the account");
+                  return;
+                }
 
-          <button
-            onClick={() => {
-              if (!nameInput.current || nameInput.current.value == "") {
-                alert("please name the account");
-                return;
-              }
-              console.log(accTypeInput.current);
-              if (accTypeInput.current == "") {
-                alert("please select an account type");
-                return;
-              }
-              if (!balanceInput.current || balanceInput.current.value == "") {
-                alert("please add a balance to the account");
-                return;
-              }
-
-              submitAccount(
-                {
-                  accountID: crypto.randomUUID(),
-                  budgetID: "c5404f4f-f2bf-4552-a726-1c4d00fd7d9f",
-                  name: nameInput.current.value,
-                  type: accTypeInput.current,
-                  balance: Number(balanceInput.current.value),
-                },
-                addAccount,
-              );
-              setShowModal(false);
-            }}
-          >
-            Save
-          </button>
+                submitAccount(
+                  {
+                    accountID: crypto.randomUUID(),
+                    budgetID: "c5404f4f-f2bf-4552-a726-1c4d00fd7d9f",
+                    name: nameInput.current.value,
+                    type: accTypeInput.current,
+                    balance: Number(balanceInput.current.value),
+                  },
+                  addAccount,
+                );
+                setShowModal(false);
+              }}
+            >
+              Save
+            </button>
+          </div>
         </Modal>
       </div>
-    </>
+    </section>
   );
 };
 

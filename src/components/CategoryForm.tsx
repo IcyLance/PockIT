@@ -56,7 +56,7 @@ function CategoryForm({ onSubmit, onCancel, category }: CategoryFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="workspace-form" onSubmit={handleSubmit}>
       <h2>{isEditing ? "Edit Category" : "Create Category"}</h2>
       <input
         name="categoryName"
@@ -76,19 +76,18 @@ function CategoryForm({ onSubmit, onCancel, category }: CategoryFormProps) {
         onChange={(e) => setTarget(e.target.value)}
       />
       <Select<FolderOption>
+        classNamePrefix="workspace-select"
         options={folderOptions}
         value={folder}
         onChange={(option) => setFolder(option)}
         placeholder="Select a folder"
         isClearable
       />
-      <div
-        style={{ display: "flex", gap: "8px", justifyContent: "space-between" }}
-      >
-        <button type="button" onClick={onCancel}>
+      <div className="workspace-form-actions">
+        <button type="button" className="workspace-button" onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit">{isEditing ? "Save" : "Create"}</button>
+        <button type="submit" className="workspace-button workspace-button-primary">{isEditing ? "Save" : "Create"}</button>
       </div>
     </form>
   );

@@ -13,9 +13,9 @@
 .profile-details,
 .profile-actions {
   margin: 0;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-color);
   border-radius: 12px;
-  background: #fff;
+  background: var(--surface-background);
 }
 
 .profile-actions {
@@ -34,7 +34,7 @@
 
 .profile-detail + .profile-detail,
 .profile-action + .profile-action {
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--border-color);
 }
 
 .profile-detail dt {
@@ -43,7 +43,7 @@
 
 .profile-detail dd {
   margin: 0 0 0 auto;
-  color: #6b7280;
+  color: var(--text-color);
   overflow-wrap: anywhere;
 }
 
@@ -60,27 +60,27 @@
   min-width: 0;
   max-width: 100%;
   padding: 0 10px;
-  border: 1px solid #9ca3af;
+  border: 1px solid var(--border-color);
   border-radius: 6px;
-  background: #fff;
-  color: #1f2937;
+  background: var(--surface-background);
+  color: var(--text-color);
   font: inherit;
 }
 
 .profile-action button,
 .profile-email-form button {
   padding: 8px 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-color);
   border-radius: 6px;
-  background: #fff;
-  color: #1f2937;
+  background: var(--surface-background);
+  color: var(--text-color);
   font: inherit;
   cursor: pointer;
 }
 
 .profile-action button:hover,
 .profile-email-form button:hover {
-  background: #f9fafb;
+  background: var(--hover-background);
 }
 
 .profile-email-form button {
@@ -93,21 +93,21 @@
 }
 
 .profile-email-form button[type="submit"] {
-  border-color: #7c3aed;
-  background: #7c3aed;
-  color: #fff;
+  border-color: var(--primary-background);
+  background: var(--primary-background);
+  color: var(--primary-text);
 }
 
 .profile-email-form button[type="submit"]:hover {
-  border-color: #6d28d9;
-  background: #6d28d9;
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
 }
 
 .profile-icon-action:focus-visible,
 .profile-action button:focus-visible,
 .profile-email-form input:focus-visible,
 .profile-email-form button:focus-visible {
-  outline: 3px solid #7c3aed;
+  outline: 3px solid var(--focus-color);
   outline-offset: 3px;
 }
 
@@ -121,14 +121,14 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #1f2937;
+  color: var(--text-color);
   cursor: pointer;
 }
 
 .profile-icon-action:hover {
-  background: #f9fafb;
+  background: var(--hover-background);
 }
 
 .profile-action:last-child button {
-  color: #b91c1c;
+  color: var(--danger-color);
 }

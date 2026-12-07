@@ -1,13 +1,24 @@
-import { Outlet } from "react-router";
+import { Navigate, Outlet } from "react-router";
 import Sidebar from "./Sidebar";
+import SiteHeader from "./components/SiteHeader";
+import { useSession } from "./hooks/useSession";
+import "./Layout.css";
 
 function Layout() {
+  const { session, loading } = useSession();
+
+  if (loading) return null;
+  if (!session) return <Navigate to="/login" replace />;
+
   return (
-    <div style={{ display: "flex", minHeight: "100svh" }}>
-      <Sidebar />
-      <main style={{ flex: 1, minWidth: 0 }}>
-        <Outlet />
-      </main>
+    <div className="app-layout">
+      <SiteHeader />
+      <div className="app-layout-body">
+        <Sidebar />
+        <main>
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import BudgetTable from "../components/BudgetTable";
 import CategoryDialog from "../components/CategoryDialog";
 import { useBudgetStore } from "../ts/store";
 import "../Dashboard.css";
+import "../Workspace.css";
 import FolderForm from "../components/FolderForm";
 
 // TODO get accound summary data from backend
@@ -16,11 +17,54 @@ function Dashboard() {
   const folders = useBudgetStore((s) => s.folders);
 
   return (
-    <section className="dashboard">
-      <h2>Budget Overview</h2>
-      <p className="dashboard-description">
+    <section className="workspace-page dashboard">
+      <h1 className="workspace-title">Budget Overview</h1>
+      <p className="workspace-description">
         Keep track of your monthly spending.
       </p>
+      <div className="dashboard-actions">
+        <CreateButton
+          text="Category"
+          onClick={() => {
+            setIsCategoryFormOpen(true);
+          }}
+        />
+        <CreateButton
+          text="Folder"
+          onClick={() => {
+            setIsFolderFormOpen(true);
+          }}
+        />
+      </div>
+      <div>
+        <Modal
+          isOpen={isFolderFormOpen}
+          onClose={() => setIsFolderFormOpen(false)}
+        >
+          <form className="workspace-form" onSubmit={onCreateNewFolder}>
+            <h2>Create Folder</h2>
+            <input
+              name="folderName"
+              placeholder="Folder name"
+              onChange={(e) => setNewFolderName(e.target.value)}
+              autoFocus
+            />
+            <div className="workspace-form-actions">
+              <button
+                type="button"
+                className="workspace-button"
+                onClick={() => {
+                  setNewFolderName("");
+                  setIsFolderFormOpen(false);
+                }}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="workspace-button workspace-button-primary">Create</button>
+            </div>
+          </form>
+        </Modal>
+        <Modal
       <CreateButton
         text="Category"
         onClick={() => {
@@ -48,7 +92,7 @@ function Dashboard() {
           targets={categoryTargets}
           folders={folders}
         />
-      </main>
+      </div>
     </section>
   );
 }
