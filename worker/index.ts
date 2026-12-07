@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { createClient, SupabaseClient, type User } from "@supabase/supabase-js";
 import type { Category, CategoryTarget, Folder, Transaction } from "../src/ts/interfaces";
+import { fromTransaction } from "../src/ts/mappers"
 
 type Bindings = { SUPABASE_URL: string; SUPABASE_PUBLISHABLE_KEY: string };
 type Variables = { supabase: SupabaseClient, user: User };
@@ -170,6 +171,46 @@ app.post("/api/transactions", async (c) => {
     return c.json({ error: "Failed to create transaction" }, 500);
   }
   return c.json(data, 201);
+});
+
+
+// POST /api/transactions/replace
+// Atomically deletes `removeIDs` and inserts `rows` (used for editing/creating splits)
+app.post("/api/transactions/replace", async (c) => {
+  const body = await c.req.json<{ removeIDs: string[]; rows: Transaction[] }>();
+  const dbRows = body.rows.map(fromTransaction)
+
+  if (!Array.isArray(body.removeIDs) || !Array.isArray(body.rows) || body.rows.length === 0) {
+    return c.json({ error: "removeIDs and rows are required" }, 400);
+  }
+  if (dbRows.length > 50) {
+    return c.json({ error: "Too many lines" }, 400);
+  }
+
+  // Split invariants: multiple lines must share a split_id, account, payee and date
+  if (dbRows.length > 1) {
+    const [first] = dbRows;
+    const consistent = dbRows.every(
+      (r) =>
+        r.split_id &&
+        r.split_id === first.split_id &&
+        r.account_id === first.account_id &&
+        r.payee === first.payee &&
+        r.date === first.date
+    );
+    if (!consistent) return c.json({ error: "Split lines must share split, account, payee and date" }, 400);
+  }
+
+  const { error } = await c.get("supabase").rpc("replace_transactions", {
+    remove_ids: body.removeIDs,
+    new_rows: dbRows,
+  });
+
+  if (error) {
+    console.error("replace_transactions failed:", error);
+    return c.json({ error: "Failed to save transactions" }, 500);
+  }
+  return c.body(null, 204);
 });
 
 app.get("/api/transactions", async (c) => {

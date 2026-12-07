@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { supabase, loginTestUser, apiFetch } from "../lib/supabaseClient";
 import type { Transaction, Account, Category, CategoryTarget, Folder } from "./interfaces";
-import { toAccount, toCategory, toCategoryTarget, toFolder, toTransaction } from "./mappers";
+import { fromTransaction, toAccount, toCategory, toCategoryTarget, toFolder, toTransaction } from "./mappers";
 
 type BudgetState = {
   budgetID: string;
@@ -20,6 +20,7 @@ type BudgetState = {
   updateTransaction: (id: Transaction["transactionID"], changes: Partial<Transaction>) => void;
   removeTransaction: (id: Transaction["transactionID"]) => void;
   removeTransactions: (ids: Transaction["transactionID"][]) => void;
+  replaceTransactions: (removeIDs: Transaction["transactionID"][], add: Transaction[]) => Promise<void>;
 
   addCategory: (cat: Omit<Category, "categoryID" | "budgetID">) => Promise<Category>;
   updateCategory: (cat: Category) => void;
@@ -95,6 +96,31 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
 
   const saved = toTransaction(await res.json());
   set((s) => ({ transactions: [...s.transactions, saved] }));
+},
+
+replaceTransactions: async (removeIDs: Transaction["transactionID"][], add: Transaction[]) => {
+  const prev = get().transactions;
+  const removeSet = new Set(removeIDs);
+
+  // optimistic update, kept in date order (newest first) like the initial load
+  set((s) => ({
+    transactions: [
+      ...s.transactions.filter((t) => !removeSet.has(t.transactionID)),
+      ...add,
+    ].sort((a, b) => b.date.getTime() - a.date.getTime()),
+  }));
+
+  try {
+    const res = await apiFetch("/api/transactions/replace", {
+      method: "POST",
+      body: JSON.stringify({ removeIDs, rows: add }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+  } catch (err) {
+    console.error(err);
+    set({ transactions: prev }); // roll back
+    alert("Couldn't save your changes. They've been reverted.");
+  }
 },
 
   addCategory: async (input: Omit<Category, "categoryID" | "budgetID">) => {
