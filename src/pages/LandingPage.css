@@ -5,95 +5,9 @@
 .landing-page {
   min-height: 100svh;
   padding: 0;
-  background: #fff;
-  color: #1f2937;
+  background: var(--page-background);
+  color: var(--text-color);
   text-align: left;
-}
-
-.landing-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 24px 32px;
-  background: #18181b;
-  color: #fff;
-}
-
-.landing-brand {
-  color: inherit;
-  font-size: 24px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.landing-nav {
-  position: relative;
-}
-
-.landing-login {
-  padding: 8px 16px;
-  border: 1px solid #a1a1aa;
-  border-radius: 6px;
-  background: transparent;
-  color: #fff;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.landing-menu-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #fff;
-  cursor: pointer;
-}
-
-.landing-login:hover,
-.landing-menu-button:hover {
-  background: #27272a;
-}
-
-.landing-menu {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  z-index: 1;
-  min-width: 180px;
-  padding: 4px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-}
-
-.landing-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #1f2937;
-  font: inherit;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.landing-menu-item:hover {
-  background: #f9fafb;
-}
-
-.landing-menu-item:disabled {
-  cursor: wait;
 }
 
 .landing-content {
@@ -110,27 +24,23 @@
 
 .landing-content p {
   margin-bottom: 24px;
-  color: #6b7280;
+  color: var(--text-color);
 }
 
 .landing-link {
   display: inline-block;
   padding: 10px 16px;
   border-radius: 8px;
-  background: #7c3aed;
-  color: #fff;
+  background: var(--primary-background);
+  color: var(--primary-text);
   text-decoration: none;
 }
 
 .landing-link:hover {
-  background: #6d28d9;
+  background: var(--primary-hover);
 }
 
-.landing-link:focus-visible,
-.landing-brand:focus-visible,
-.landing-menu-button:focus-visible,
-.landing-menu-item:focus-visible,
-.landing-login:focus-visible {
-  outline: 3px solid #7c3aed;
+.landing-link:focus-visible {
+  outline: 3px solid var(--focus-color);
   outline-offset: 3px;
 }

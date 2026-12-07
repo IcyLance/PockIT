@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
 import "../Login.css";
 import { useBudgetStore } from "../ts/store";
+import SiteHeader from "../components/SiteHeader";
 
 export default function Login() {
   const { session, loading } = useSession();
@@ -45,43 +46,46 @@ export default function Login() {
   if (loading) return null; // avoid flashing the form for already-signed-in users
 
   return (
-    <main className="login-page">
-      <section className="login-card" aria-labelledby="login-title">
-        <p className="login-brand">Pockit</p>
-        <h1 id="login-title" className="login-brand">Welcome back</h1>
-        <p className="login-intro">Sign in to manage your budget.</p>
+    <div className="login-layout">
+      <SiteHeader />
+      <main className="login-page">
+        <section className="login-card" aria-labelledby="login-title">
+          <p className="pockit-logo">PockIt</p>
+          <h1 id="login-title" className="login-brand">Welcome back</h1>
+          <p className="login-intro">Log in to manage your budget.</p>
 
-        <form className="login-form" onSubmit={handleSubmit}>
-          <label htmlFor="login-email">Email</label>
-          <input
-            id="login-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            required
-          />
+          <form className="login-form" onSubmit={handleSubmit}>
+            <label htmlFor="login-email">Email</label>
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              required
+            />
 
-          <label htmlFor="login-password">Password</label>
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-          />
+            <label htmlFor="login-password">Password</label>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+            />
 
-          <button type="submit" disabled={isSigningIn}>
-            {isSigningIn ? "Signing in…" : "Sign in"}
-          </button>
+            <button type="submit" disabled={isSigningIn}>
+              {isSigningIn ? "Logging in…" : "Log in"}
+            </button>
 
-          {message && (
-            <p className="login-message" role="alert">
-              {message}
-            </p>
-          )}
-        </form>
-      </section>
-    </main>
+            {message && (
+              <p className="login-message" role="alert">
+                {message}
+              </p>
+            )}
+          </form>
+        </section>
+      </main>
+    </div>
   );
 }

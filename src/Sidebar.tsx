@@ -28,7 +28,7 @@ const Sidebar = () => {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <h2><Link to="/">Pockit</Link></h2>
+        <h2><Link to="/" className="pockit-logo">PockIt</Link></h2>
       </div>
 
       <nav className="sidebar-nav">
@@ -41,7 +41,7 @@ const Sidebar = () => {
             <NavLink
               key={item.name}
               to={item.path}
-              end={item.path === "/"}
+              end={item.path === "/transactions"}
               className="nav-item"
             >
               <Icon size={20} />

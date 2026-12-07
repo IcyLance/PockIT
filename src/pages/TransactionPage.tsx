@@ -5,6 +5,8 @@ import TransactionTable from "../components/TransactionTable";
 import { useEffect } from "react";
 import { useSession } from "../hooks/useSession";
 import { apiFetch } from "../lib/api";
+import "../Workspace.css";
+import "./TransactionPage.css";
 
 
 
@@ -57,13 +59,13 @@ const TransactionPage = () => {
     }, [userId]);
 
     if (loading) return <p>Loading...</p>;
-    if (!session) return <p>Please sign in to see your transactions.</p>;
+    if (!session) return <p>Please log in to see your transactions.</p>;
     return(
-        <>
-        
-        <TransactionTable key={id} transactions={accountTransactions}/>
-        
-        </>
+        <section className="workspace-page">
+            <h1 className="workspace-title">Transactions</h1>
+            <p className="workspace-description">View and manage your transactions.</p>
+            <TransactionTable key={id} transactions={accountTransactions}/>
+        </section>
     )
     
 }

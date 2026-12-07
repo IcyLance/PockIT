@@ -52,7 +52,7 @@ export function RowActionsMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+        className="budget-actions-trigger flex h-8 w-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
       >
         {/* Vertical three dots */}
         <svg
@@ -71,13 +71,13 @@ export function RowActionsMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-20 mt-1 w-36 overflow-hidden rounded-md border border-gray-200 bg-white py-1 shadow-lg"
+          className="budget-actions-menu absolute right-0 z-20 mt-1 w-36 overflow-hidden rounded-md border border-gray-200 bg-white py-1 shadow-lg"
         >
           <button
             role="menuitem"
             type="button"
             onClick={() => run(onEdit)}
-            className="block w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
+            className="budget-actions-item block w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
           >
             Edit
           </button>
@@ -85,7 +85,7 @@ export function RowActionsMenu({
             role="menuitem"
             type="button"
             onClick={() => run(onDelete)}
-            className="block w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 focus:bg-red-50 focus:outline-none"
+            className="budget-actions-item budget-actions-delete block w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 focus:bg-red-50 focus:outline-none"
           >
             Delete
           </button>

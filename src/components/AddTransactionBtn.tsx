@@ -1,11 +1,18 @@
 import { useRef, type RefObject } from "react"
 import Select from "react-select"
+import type { StylesConfig } from "react-select"
 import { useBudgetStore } from "../ts/store"
 import type { Transaction } from "../ts/interfaces"
 
 interface AddTransacrionBtnProps {
     t?: Transaction
     onDone?: () => void
+}
+
+type SelectOption = { value: string; label: string }
+
+const selectStyles: StylesConfig<SelectOption, false> = {
+    menuPortal: (base) => ({ ...base, zIndex: 1100 }),
 }
 
 function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: RefObject<HTMLInputElement | null>, typeInput: RefObject<string>, dateInput: RefObject<HTMLInputElement | null>, memoInput: RefObject<HTMLInputElement | null>, accInput: RefObject<string>, categoryInput: RefObject<string>, handleSave: (tx: Transaction) => void): void {
@@ -62,6 +69,7 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
     const memoInput = useRef<HTMLInputElement>(null)
     const accInput = useRef<string>("")
     const categoryInput = useRef<string>("")
+    const menuPortalTarget = typeof document === "undefined" ? undefined : document.body
 
     const addTransaction = useBudgetStore((s) => s.addTransaction);
     const updateTransaction = useBudgetStore((s) => s.updateTransaction);
@@ -103,7 +111,7 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
                     <input type="text" ref={payeeInput} placeholder="payee" defaultValue={t.payee}></input>
                 </td>
                 <td>
-                    <Select defaultValue={categoryOptions.find((o) => o.value === t.categoryID) ?? null} options={categoryOptions} placeholder={"Select category..."} onChange={(s) => { s ? categoryInput.current = s.value : categoryInput.current = ""}}></Select>
+                    <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" defaultValue={categoryOptions.find((o) => o.value === t.categoryID) ?? null} options={categoryOptions} placeholder={"Select category..."} onChange={(s) => { categoryInput.current = s?.value ?? "" }}></Select>
                 </td>
                 <td>
                     <input type="text" ref={memoInput} defaultValue={t.memo} placeholder="memo"></input>
@@ -113,7 +121,7 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
                 </td>
                 
                 <td>
-                    <Select defaultValue={accountOptions.find((o) => o.value === t.accountID) ?? null} options={accountOptions}  placeholder={"Select account..."} onChange={(s) => { s ? accInput.current = s.value : accInput.current = ""}}></Select>
+                    <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" defaultValue={accountOptions.find((o) => o.value === t.accountID) ?? null} options={accountOptions}  placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>
                 </td>
                 
                 <td>
@@ -138,7 +146,7 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
                 <input type="text" ref={payeeInput} placeholder="payee"></input>
             </td>
             <td>
-                <Select options={categoryOptions} placeholder={"Select category..."} onChange={(s) => { s ? categoryInput.current = s.value : categoryInput.current = ""}}></Select>
+                <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={categoryOptions} placeholder={"Select category..."} onChange={(s) => { categoryInput.current = s?.value ?? "" }}></Select>
             </td>
             <td>
                 <input type="text" ref={memoInput} placeholder="memo"></input>
@@ -148,7 +156,7 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
             </td>
             
             <td>
-                <Select options={accountOptions} placeholder={"Select account..."} onChange={(s) => { s ? accInput.current = s.value : accInput.current = ""}}></Select>
+                <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={accountOptions} placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>
             </td>
             
             <td>

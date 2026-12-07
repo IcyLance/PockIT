@@ -2,8 +2,8 @@
 .sidebar {
   width: 250px;
   height: 100vh;
-  background: #18181b;
-  color: #ffffff;
+  background: var(--header-background);
+  color: var(--header-text);
   display: flex;
   flex-direction: column;
   padding: 24px 16px;
@@ -15,21 +15,6 @@
   margin-bottom: 40px;
 }
 
-.sidebar-logo h2 {
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.sidebar-logo a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.sidebar-logo a:focus-visible {
-  outline: 3px solid #7c3aed;
-  outline-offset: 3px;
-}
-
 .sidebar-nav {
   display: flex;
   flex-direction: column;
@@ -38,7 +23,7 @@
 
 .nav-label {
   font-size: 11px;
-  color: #71717a;
+  color: var(--border-color);
   font-weight: 600;
   padding: 0 12px;
   margin-bottom: 8px;
@@ -53,7 +38,7 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #a1a1aa;
+  color: var(--header-text);
   font-size: 14px;
   cursor: pointer;
   text-align: left;
@@ -62,13 +47,18 @@
 }
 
 .nav-item:hover {
-  background: #27272a;
-  color: #ffffff;
+  background: var(--header-hover);
+  color: var(--header-text);
 }
 
 .nav-item.active {
-  background: #3f3f46;
-  color: #ffffff;
+  background: var(--primary-background);
+  color: var(--primary-text);
+}
+
+.nav-item:focus-visible {
+  outline: 3px solid var(--header-text);
+  outline-offset: 3px;
 }
 
 .sidebar-bottom {

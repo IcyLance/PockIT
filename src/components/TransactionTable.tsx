@@ -31,30 +31,33 @@ const TransactionTable = ({ transactions }: TransactionTableProps) => {
 
     return (
         <>
-            <table>
-                <thead>
-                    <tr>
-                        <th></th>
-                        <th>Date</th>
-                        <th>Payee</th>
-                        <th>Category</th>
-                        <th>Memo</th>
-                        <th>Inflow</th>
-                        <th>Outflow</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <AddTransacrionBtn/>
-                    {transactions.map(t => (
-                        <TransactionRow
-                            key={t.transactionID}
-                            transaction={t}
-                            selected={selectedIds.has(t.transactionID)}
-                            onToggle={toggle}
-                        />
-                    ))}
-                </tbody>
-            </table>
+            <div className="transactions-table-container">
+                <table className="transactions-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Date</th>
+                            <th>Payee</th>
+                            <th>Category</th>
+                            <th>Memo</th>
+                            <th>Inflow</th>
+                            <th>Outflow</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <AddTransacrionBtn/>
+                        {transactions.map(t => (
+                            <TransactionRow
+                                key={t.transactionID}
+                                transaction={t}
+                                selected={selectedIds.has(t.transactionID)}
+                                onToggle={toggle}
+                            />
+                        ))}
+                    </tbody>
+                </table>
+            </div>
 
             <SelectionPopup count={selectedIds.size} onClose={clearSelection} onDelete={deleteSelectedTransactions}/>
         </>
