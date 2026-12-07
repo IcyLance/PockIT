@@ -4,7 +4,7 @@ import { useBudgetStore } from "../ts/store"
 import type { Transaction } from "../ts/interfaces"
 
 interface SplitEditorProps {
-    lines: Transaction[]          // existing split lines, or [singleTransaction] to start a split
+    lines: Transaction[]          // existing split lines, [singleTransaction] to start a split, or [] to create a new one
     onDone: () => void
 }
 
@@ -17,8 +17,10 @@ interface LineDraft {
 
 const cents = (n: number) => Math.round(n * 100)
 
+const blankLine = (): LineDraft => ({ key: crypto.randomUUID(), categoryID: "", memo: "", amount: "" })
+
 const SplitEditor = ({ lines, onDone }: SplitEditorProps) => {
-    const first = lines[0]
+    const first: Transaction | undefined = lines[0]   // undefined when creating a new split
     const accounts = useBudgetStore((s) => s.accounts)
     const categories = useBudgetStore((s) => s.categories)
     const replaceTransactions = useBudgetStore((s) => s.replaceTransactions)
@@ -26,24 +28,27 @@ const SplitEditor = ({ lines, onDone }: SplitEditorProps) => {
     const accountOptions = accounts.map((a) => ({ value: a.accountID, label: a.name }))
     const categoryOptions = categories.map((c) => ({ value: c.categoryID, label: c.name }))
 
-    const [date, setDate] = useState(first.date.toISOString().split("T")[0])
-    const [payee, setPayee] = useState(first.payee)
-    const [accountID, setAccountID] = useState(first.accountID)
-    const [total, setTotal] = useState(String(lines.reduce((s, l) => s + l.amount, 0)))
+    const [date, setDate] = useState((first?.date ?? new Date()).toISOString().split("T")[0])
+    const [payee, setPayee] = useState(first?.payee ?? "")
+    const [accountID, setAccountID] = useState(first?.accountID ?? "")
+    const [total, setTotal] = useState(
+        lines.length ? String(lines.reduce((s, l) => s + l.amount, 0)) : ""
+    )
     const [drafts, setDrafts] = useState<LineDraft[]>(
-        lines.map((l) => ({
-            key: l.transactionID,
-            categoryID: l.categoryID,
-            memo: l.memo ?? "",
-            amount: String(l.amount),
-        }))
+        lines.length
+            ? lines.map((l) => ({
+                  key: l.transactionID,
+                  categoryID: l.categoryID,
+                  memo: l.memo ?? "",
+                  amount: String(l.amount),
+              }))
+            : [blankLine(), blankLine()]
     )
 
     const updateDraft = (key: string, patch: Partial<LineDraft>) =>
         setDrafts((ds) => ds.map((d) => (d.key === key ? { ...d, ...patch } : d)))
 
-    const addLine = () =>
-        setDrafts((ds) => [...ds, { key: crypto.randomUUID(), categoryID: "", memo: "", amount: "" }])
+    const addLine = () => setDrafts((ds) => [...ds, blankLine()])
 
     const removeLine = (key: string) =>
         setDrafts((ds) => ds.filter((d) => d.key !== key))
@@ -60,7 +65,7 @@ const SplitEditor = ({ lines, onDone }: SplitEditorProps) => {
         if (remaining !== 0) return alert("the lines must add up to the total")
 
         // one line left = no longer a split
-        const splitID = drafts.length > 1 ? (first.splitID ?? crypto.randomUUID()) : null
+        const splitID = drafts.length > 1 ? (first?.splitID ?? crypto.randomUUID()) : null
 
         const newLines: Transaction[] = drafts.map((d) => {
             const amount = Number(d.amount)
@@ -71,13 +76,14 @@ const SplitEditor = ({ lines, onDone }: SplitEditorProps) => {
                 amount,
                 transactionType: amount < 0 ? "-" : "+",
                 date: new Date(date),
-                locked: first.locked,
+                locked: first?.locked ?? false,
                 splitID,
                 categoryID: d.categoryID,
                 memo: d.memo,
             }
         })
 
+        // for a brand new split `lines` is empty, so nothing is removed
         replaceTransactions(lines.map((l) => l.transactionID), newLines)
         onDone()
     }
