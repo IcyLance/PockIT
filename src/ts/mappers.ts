@@ -36,5 +36,5 @@ export const toFolder = (r: any): Folder => ({
 
 export const toCategoryTarget = (r: any): CategoryTarget => ({
   categoryID: r.category_id,       // your table may actually use "categoryID"
-  amount: r.amount,
+  amount: r.allocated_amount,
 });

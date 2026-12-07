@@ -23,7 +23,8 @@ function CategoryDialog({ isOpen, onClose, categoryRowData }: Props) {
   const handleSubmit = async (values: CategoryFormValues) => {
     // exclude the category being edited, or renaming to the same name fails
     const duplicate = categories.some(
-      (c) => c.name === values.name && c.id !== categoryRowData?.id,
+      (c) =>
+        c.name === values.name && c.categoryID !== categoryRowData?.categoryID,
     );
     if (duplicate) {
       alert("A category with that name already exists");
@@ -33,7 +34,7 @@ function CategoryDialog({ isOpen, onClose, categoryRowData }: Props) {
     // If there is already a category in the table update
     if (categoryRowData) {
       const updatedCategory: Omit<Category, "budgetID"> = {
-        id: categoryRowData.id,
+        categoryID: categoryRowData.categoryID,
         name: values.name,
         folderID: values.folder,
       };
@@ -41,17 +42,17 @@ function CategoryDialog({ isOpen, onClose, categoryRowData }: Props) {
 
       // get category's target and update it/create it (if it doesn't exist)
       const categoryTarget = categoryTargets.find(
-        (c) => c.categoryID === updatedCategory.id,
+        (c) => c.categoryID === updatedCategory.categoryID,
       );
 
       if (categoryTarget) {
         await updateCategoryTarget({
-          categoryID: updatedCategory.id,
+          categoryID: updatedCategory.categoryID,
           amount: values.target ? values.target : 0,
         });
       } else {
         addCategoryTarget({
-          categoryID: updatedCategory.id,
+          categoryID: updatedCategory.categoryID,
           amount: values.target ? values.target : 0,
         });
       }
@@ -64,7 +65,7 @@ function CategoryDialog({ isOpen, onClose, categoryRowData }: Props) {
       if (values.target) {
         const createdCategoryTarget: CategoryTarget = {
           amount: Number(values.target),
-          categoryID: createdCategory.id,
+          categoryID: createdCategory.categoryID,
         };
         addCategoryTarget(createdCategoryTarget);
       }
@@ -75,7 +76,7 @@ function CategoryDialog({ isOpen, onClose, categoryRowData }: Props) {
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <CategoryForm
-        key={categoryRowData?.id ?? "new"}
+        key={categoryRowData?.categoryID ?? "new"}
         category={categoryRowData}
         onSubmit={handleSubmit}
         onCancel={onClose}

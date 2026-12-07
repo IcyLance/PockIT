@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { createClient, SupabaseClient, type User } from "@supabase/supabase-js";
 import type { Category, CategoryTarget, Folder, Transaction } from "../src/ts/interfaces";
 
-type Bindings = { SUPABASE_URL: string; SUPABASE_PUBLISHABLE_KEY: string };
+type Bindings = { SUPABASE_URL: string; SUPABASE_SECRET_KEY: string };
 type Variables = { supabase: SupabaseClient, user: User };
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
@@ -12,7 +12,7 @@ app.use("/api/*", async (c, next) => {
   const token = c.req.header("Authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return c.json({ error: "Unauthorized" }, 401);
 
-  const supabase = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_PUBLISHABLE_KEY, {
+  const supabase = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_SECRET_KEY, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -53,9 +53,9 @@ app.get("/api/load-user", async (c) => {
     transactions,
   ] = await Promise.all([
     supabase.from("accounts").select("*").eq("user_id", userId),
-    supabase.from("categories").select("id, budgetID:budget_id, folderID:folder_id, name, color").eq("user_id", userId),
-    supabase.from("folders").select("id, budgetID:budget_id, name").eq("user_id", userId),
-    supabase.from("category-targets").select("categoryID:category_id, amount:allocated_amount, period, repeat:does_repeat").eq("user_id", userId),
+    supabase.from("categories").select("id, budget_id, folder_id, name, color").eq("user_id", userId),
+    supabase.from("folders").select("id, budget_id, name").eq("user_id", userId),
+    supabase.from("category-targets").select("category_id, allocated_amount, period, does_repeat").eq("user_id", userId),
     supabase.from("transactions")
       .select("*")
       // .eq("user_id", userId)
@@ -84,19 +84,6 @@ app.get("/api/load-user", async (c) => {
   });
 });
 
-// Helper functions
-const toCategory = (r: any): Category => ({
-  id: r.id,
-  name: r.name,
-  folderID: r.folder_id,
-  budgetID: r.budget_id,
-});
-
-const toCategoryTarget = (r: any): CategoryTarget => ({
-  categoryID: r.category_id,
-  amount: r.allocated_amount,
-});
-
 
 // ------ CATEGORY API REQUESTS --------
 
@@ -114,7 +101,7 @@ app.get("/api/:budgetID/categories", async (c) => {
     console.error("Supabase error:", error.message);
     return c.json({ error: "Failed to load categories" }, 500);
   }
-  return c.json(data.map(toCategory));
+  return c.json(data);
 });
  
 // POST /api/categories
@@ -123,7 +110,7 @@ app.post("/api/:budgetID/categories", async (c) => {
   const body = await c.req.json<{ name: string, folderID?: string | null;}>();
   if (!body.name) return c.json({ error: "name is required" }, 400);
   const budgetID = c.req.param('budgetID');
-  const userId = c.get("userId");
+  const userId = c.get("user").id;
  
   const { data, error } = await c.get("supabase")
     .from("categories")
@@ -138,36 +125,40 @@ app.post("/api/:budgetID/categories", async (c) => {
 
 // PATCH req to update a category on budgetID
 app.patch("/api/:budgetID/categories", async (c) => {
-  const body = await c.req.json<{ id: string, name: string, folderID?: string | null;}>();
+  const body = await c.req.json<{ categoryID: string, name: string, folderID?: string | null;}>();
   if (!body.name) return c.json({ error: "name is required" }, 400);
-  const budgetID = c.req.param('budgetID');
-  const userId = c.get("userId");
  
   const { data, error } = await c.get("supabase")
     .from("categories")
     .update({ name: body.name, folder_id: body.folderID })
-    .eq("id", body.id)
+    .eq("id", body.categoryID)
     .select()
     .single()
     .overrideTypes<Category>();
 
   if (error) return c.json({ error: "Failed to create category" }, 500);
-  return c.json(toCategory(data), 200);
+  return c.json(data, 200);
 });
 
 // DELETE /api/categories 
 // delete a category & associated category target
-// NOTE: make sure we enable ON DELETE CASCADE on the foreign key categoryID for this to work as expected
 app.delete("/api/categories/:id", async (c) => {
   const id = c.req.param('id');
   if (!id) return c.json({ error: "Bad Request: Unable to delete category" }, 400);
 
-  const { data, error } = await c.get("supabase")
+  const { error: targetError } = await c.get("supabase")
+    .from("category-targets")
+    .delete()
+    .eq('category_id', id);
+
+  const { error : categoryError } = await c.get("supabase")
     .from("categories")
     .delete()
     .eq('id', id);
 
-  if (error) return c.json({ error: "Failed to delete category" }, 500);
+  if (categoryError) return c.json({ error: "Failed to delete category" }, 500);
+  if (targetError) return c.json({ error: "Failed to delete category target" }, 500);
+
   return c.json(204);
 });
 
@@ -232,7 +223,7 @@ app.get("/api/category-targets", async (c) => {
     console.error("Supabase error:", error.message);
     return c.json({ error: "Failed to load category targets" }, 500);
   }
-  return c.json(data.map(toCategoryTarget));
+  return c.json(data);
 });
 
 // POST /api/category-targets
@@ -240,7 +231,7 @@ app.post("/api/category-targets", async (c) => {
   const body = await c.req.json<{ categoryID: string, amount: number }>();
   if (!body.amount) return c.json({ error: "target field is required" }, 400);
   if (!body.categoryID) return c.json({ error: "categoryID is required" }, 400);
-  const userId = c.get("userId");
+  const userId = c.get("user").id;
 
   const { data, error } = await c.get("supabase")
     .from("category-targets")
@@ -250,7 +241,7 @@ app.post("/api/category-targets", async (c) => {
     .overrideTypes<CategoryTarget>();
 
   if (error) return c.json({ error: "Failed to create category targets" }, 500);
-  return c.json(toCategoryTarget(data), 201);
+  return c.json(data, 201);
 });
 
 // PATCH /api/category-targets
@@ -269,7 +260,7 @@ app.patch("/api/category-targets", async (c) => {
     .overrideTypes<CategoryTarget>();
 
   if (error) return c.json({ error: "Failed to create category targets" }, 500);
-  return c.json(toCategoryTarget(data), 200);
+  return c.json(data, 200);
 });
 
 // DELETE /api/category-targets
@@ -309,7 +300,7 @@ app.post("/api/:budgetID/folders", async (c) => {
   const body = await c.req.json<{ name: string }>();
   const budgetID = c.req.param('budgetID');
   if (!body.name) return c.json({ error: "name is required" }, 400);
-  const userId = c.get("userId");
+  const userId = c.get("user").id;
 
   const { data, error } = await c.get("supabase")
     .from("folders")
@@ -324,15 +315,16 @@ app.post("/api/:budgetID/folders", async (c) => {
 
 // PATCH /api/folders
 app.patch("/api/folders", async (c) => {
-  const body = await c.req.json<{ name: string, id: string }>();
+  const body = await c.req.json<{ name: string, folderID: string }>();
   const budgetID = c.req.param('budgetID');
   if (!body.name) return c.json({ error: "name is required" }, 400);
-  if (!body.id) return c.json({ error: "id is required" }, 400);
+  if (!body.folderID) return c.json({ error: "id is required" }, 400);
 
   const { data, error } = await c.get("supabase")
     .from("folders")
     .update({ name: body.name })
-    .eq("id", body.id)
+    .eq("id", body.folderID)
+    .select()
     .single()
     .overrideTypes<Folder>();
 
@@ -340,17 +332,22 @@ app.patch("/api/folders", async (c) => {
   return c.json(data, 201);
 });
 
-// DELETE /api/folders
-app.delete("/api/folders", async (c) => {
-  const body = await c.req.json<{ fikderID: string }>();
-  if (!body.fikderID) return c.json({ error: "Bad Request: Unable to delete folder" }, 400);
+// DELETE /api/folders/:id
+app.delete("/api/folders/:id", async (c) => {
+  const folderID = c.req.param("id");
 
-  const { data, error } = await c.get("supabase")
+  const { error: categoryError } = await c.get("supabase")
+    .from("categories")
+    .update({ folder_id: null })
+    .eq('folder_id', folderID)
+
+  const { error: folderError } = await c.get("supabase")
     .from("folders")
     .delete()
-    .eq('folderID', body.fikderID)
+    .eq('id', folderID)
 
-  if (error) return c.json({ error: "Failed to delete folder" }, 500);
+  if (categoryError) return c.json({ error: "Failed to remove folder_id from associated categories" }, 500);
+  if (folderError) return c.json({ error: "Failed to delete folder" }, 500);
   return c.json(204);
 });
 

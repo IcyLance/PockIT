@@ -5,6 +5,7 @@ import { useBudgetStore } from "../ts/store";
 import EditButton from "./EditButton";
 import DeleteButton from "./DeleteButton";
 import CategoryDialog from "./CategoryDialog";
+import FolderForm from "./FolderForm";
 
 const COLUMN_COUNT = 6;
 
@@ -29,15 +30,15 @@ function buildBudgetRows(
 
   const rows: CategoryRowData[] = categories.map((c) => ({
     ...c,
-    target: targetByCategory.get(c.id),
+    target: targetByCategory.get(c.categoryID),
     spent: 10, // TODO: real spent amount
   }));
 
-  const folderIDs = new Set(folders.map((f) => f.id));
+  const folderIDs = new Set(folders.map((f) => f.folderID));
 
   const grouped = folders.map((folder) => ({
     folder,
-    rows: rows.filter((r) => r.folderID === folder.id),
+    rows: rows.filter((r) => r.folderID === folder.folderID),
   }));
 
   const uncategorized = rows.filter(
@@ -81,7 +82,7 @@ function CategoryRow({ row, onEdit, onDelete }: CategoryRowProps) {
       </td>
       <td className="text-right">
         <EditButton onEdit={() => onEdit(row)} />
-        <DeleteButton onDelete={() => onDelete(row.id)} />
+        <DeleteButton onDelete={() => onDelete(row.categoryID)} />
       </td>
     </tr>
   );
@@ -92,7 +93,7 @@ type FolderRowProps = {
   folder: Folder;
   isCollapsed: boolean;
   onToggle: (folderID: string) => void;
-  onEdit: (row: CategoryRowData) => void;
+  onEdit: (row: Folder) => void;
   onDelete: (folderID: string) => void;
 };
 
@@ -109,13 +110,13 @@ function FolderRow({
         <button
           type="button"
           aria-expanded={!isCollapsed}
-          onClick={() => onToggle(folder.id)}
+          onClick={() => onToggle(folder.folderID)}
         >
           <span aria-hidden="true">{isCollapsed ? "▸" : "▾"}</span>{" "}
           {folder.name}
         </button>
-        <EditButton onEdit={() => onEdit} />
-        <DeleteButton onDelete={() => onDelete} />
+        <EditButton onEdit={() => onEdit(folder)} />
+        <DeleteButton onDelete={() => onDelete(folder.folderID)} />
       </td>
     </tr>
   );
@@ -129,6 +130,7 @@ function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [editingCategory, setEditingCategory] =
     useState<CategoryRowData | null>(null);
+  const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
 
   const { grouped, uncategorized } = useMemo(
     () => buildBudgetRows(categories, targets, folders),
@@ -144,7 +146,7 @@ function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
 
   const renderRow = (row: CategoryRowData) => (
     <CategoryRow
-      key={row.id}
+      key={row.categoryID}
       row={row}
       onEdit={setEditingCategory}
       onDelete={deleteCategory}
@@ -169,15 +171,15 @@ function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
         </thead>
 
         {grouped.map(({ folder, rows }) => {
-          const isCollapsed = collapsed.has(folder.id);
+          const isCollapsed = collapsed.has(folder.folderID);
           return (
-            <tbody key={folder.id}>
+            <tbody key={folder.folderID}>
               <FolderRow
                 folder={folder}
                 isCollapsed={isCollapsed}
                 onToggle={toggleFolder}
-                onEdit={() => {}} // TODO: setEditingFolder
-                onDelete={deleteFolder} // TODO: deleteFolder
+                onEdit={setEditingFolder}
+                onDelete={deleteFolder}
               />
 
               {!isCollapsed && rows.map(renderRow)}
@@ -202,6 +204,12 @@ function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
         isOpen={editingCategory !== null}
         categoryRowData={editingCategory ?? undefined}
         onClose={() => setEditingCategory(null)}
+      />
+      <FolderForm
+        key={editingFolder?.folderID ?? "none"}
+        isOpen={editingFolder !== null}
+        folder={editingFolder ?? undefined}
+        onCancel={() => setEditingFolder(null)}
       />
     </div>
   );

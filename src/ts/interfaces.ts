@@ -12,7 +12,7 @@ export interface Transaction {
 }
 
 export interface Category {
-    id: string,
+    categoryID: string,
     budgetID: string,
     folderID?: string,
     name: string,
@@ -35,7 +35,7 @@ export interface Account {
 }
 
 export interface Folder {
-    id: string,
+    folderID: string,
     budgetID: string,
     name: string
 }

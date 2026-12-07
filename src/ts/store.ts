@@ -15,14 +15,13 @@ type BudgetState = {
 
   addAccount: (a: Account) => void;
   removeAccount: (id: Account["accountID"]) => void;
+  
   addTransaction: (tx: Transaction) => void;
-  
-  
   updateTransaction: (id: Transaction["transactionID"], changes: Partial<Transaction>) => void;
   removeTransaction: (id: Transaction["transactionID"]) => void;
   removeTransactions: (ids: Transaction["transactionID"][]) => void;
 
-  addCategory: (cat: Omit<Category, "id" | "budgetID">) => Promise<Category>;
+  addCategory: (cat: Omit<Category, "categoryID" | "budgetID">) => Promise<Category>;
   updateCategory: (cat: Omit<Category, "budgetID">) => Promise<Category>;
   deleteCategory: (id: string) => void;
 
@@ -48,8 +47,6 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   // initial load when user logs in
   loadUserData: async () => {
   try {
-    // // Login with test account - will need to change eventually
-    // await loginTestUser();
 
     // Get authenticated user
     const { data: { user }, error: authError } =
@@ -63,6 +60,8 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     if (!res.ok) throw new Error(await res.text());
 
     const data = await res.json();
+
+    console.log(data.categoryTargets.map(toCategoryTarget));
 
     set({
       budgetID: data.budgetID,
@@ -98,7 +97,7 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   set((s) => ({ transactions: [...s.transactions, saved] }));
 },
 
-  addCategory: async (input: Omit<Category, "id" | "budgetID">) => {
+  addCategory: async (input: Omit<Category, "categoryID" | "budgetID">) => {
     const budgetID = get().budgetID
     
     const res = await apiFetch(`/api/${budgetID}/categories`, {
@@ -108,7 +107,7 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     });
     if (!res.ok) throw new Error(await res.text());
 
-    const created: Category = await res.json();
+    const created: Category = toCategory(await res.json());
     set((s) => ({ categories: [...s.categories, created] }));
     return created;
   },
@@ -121,7 +120,7 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     });
     if (!res.ok) throw new Error(await res.text());
 
-    const created: CategoryTarget = await res.json();
+    const created: CategoryTarget = toCategoryTarget(await res.json());
     set((s) => ({ categoryTargets: [...s.categoryTargets, created] }));
     return created;
   },
@@ -155,7 +154,7 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
       body: JSON.stringify({ name })});
     if(!res.ok) throw new Error(await res.text());
 
-    const created: Folder = await res.json();
+    const created: Folder = toFolder(await res.json());
 
     set((s) => ({ folders: [...s.folders, created] }));
     return created
@@ -171,7 +170,7 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     if (!res.ok) throw new Error(await res.text());
 
     set((s) => ({
-      categories: s.categories.filter((c) => c.id !== id),
+      categories: s.categories.filter((c) => c.categoryID !== id),
       categoryTarget: s.categoryTargets.filter((t) => t.categoryID !== id),
     }))
   },
@@ -179,8 +178,17 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   deleteCategoryTarget: (id: string) =>
     set((s) => ({ categoryTargets: s.categoryTargets.filter((target) => target.categoryID !== id) })),
 
-  deleteFolder: (id: string) =>
-    set((s) => ({ folders: s.folders.filter((f) => f.id !== id) })),
+  deleteFolder: async (id: string) => {
+    const res = await apiFetch(`/api/folders/${id}`, {
+      method: "DELETE",
+    });
+
+    if (!res.ok) throw new Error(await res.text());
+
+    set((s) => ({
+      folders: s.folders.filter((f) => f.folderID !== id),
+    }))
+  },
 
   updateFolder: async (folder: Omit<Folder, "budgetID">) => {
     const res = await apiFetch(`/api/folders`, {
@@ -190,11 +198,11 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     });
     if (!res.ok) throw new Error(await res.text());
 
-    const updated: Folder = await res.json();
+    const updated: Folder = toFolder(await res.json());
 
     set((s) => ({
       folders: s.folders.map((f) =>
-      f.id === updated.id ? { ...f, ...updated } : f
+      f.folderID === updated.folderID ? { ...f, ...updated } : f
     )}));
   },
 
@@ -207,11 +215,11 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     });
     if (!res.ok) throw new Error(await res.text());
 
-    const updated: Category = await res.json();
+    const updated: Category = toCategory(await res.json());
     
     set((s) => ({
     categories: s.categories.map((c) =>
-      c.id === updated.id ? { ...c, ...updated } : c
+      c.categoryID === updated.categoryID ? { ...c, ...updated } : c
     )}));
 
     return updated;
@@ -226,7 +234,7 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     });
     if (!res.ok) throw new Error(await res.text());
 
-    const updated: CategoryTarget = await res.json();
+    const updated: CategoryTarget = toCategoryTarget(await res.json());
     
     set((s) => ({
     categoryTargets: s.categoryTargets.map((t) =>
