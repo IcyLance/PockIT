@@ -5,7 +5,7 @@ import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
 import "./SiteHeader.css";
 
-function SiteHeader({ showDashboardLink = false }: { showDashboardLink?: boolean }) {
+function SiteHeader() {
   const navigate = useNavigate();
   const { session, loading } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -55,9 +55,8 @@ function SiteHeader({ showDashboardLink = false }: { showDashboardLink?: boolean
 
   return (
     <header className="site-header">
-      <Link to="/" className="pockit-logo">PockIt</Link>
+      <Link to={session ? "/dashboard" : "/"} className="pockit-logo">PockIt</Link>
       <div className="site-header-actions">
-        {showDashboardLink && <Link to="/dashboard" className="site-dashboard-link">Dashboard</Link>}
         {session ? (
           <div className="site-nav" ref={menuRef}>
             <button

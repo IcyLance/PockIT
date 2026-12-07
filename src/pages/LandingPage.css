@@ -59,13 +59,8 @@
   text-decoration: none;
 }
 
-.landing-cta:hover:not(:disabled) {
+.landing-cta:hover {
   background: var(--primary-hover);
-}
-
-.landing-cta:disabled {
-  cursor: wait;
-  opacity: 0.65;
 }
 
 .landing-cta:focus-visible {

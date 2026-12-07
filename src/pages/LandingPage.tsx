@@ -1,5 +1,5 @@
 import { ArrowLeftRight, ChartPie, Wallet } from "lucide-react";
-import { Link } from "react-router";
+import { Link, Navigate } from "react-router";
 import SiteHeader from "../components/SiteHeader";
 import { useSession } from "../hooks/useSession";
 import "./LandingPage.css";
@@ -7,9 +7,12 @@ import "./LandingPage.css";
 function LandingPage() {
   const { session, loading } = useSession();
 
+  if (loading) return null;
+  if (session) return <Navigate to="/dashboard" replace />;
+
   return (
     <main className="landing-page">
-      <SiteHeader showDashboardLink />
+      <SiteHeader />
       <section className="landing-hero">
         <div className="landing-intro">
           <p className="landing-eyebrow">A little more clarity for your money</p>
@@ -18,11 +21,7 @@ function LandingPage() {
             Keep your budget, accounts, and transactions together so you can
             see where your money is going.
           </p>
-          {loading ? (
-            <button type="button" className="landing-cta" disabled>Get started</button>
-          ) : (
-            <Link to={session ? "/dashboard" : "/login"} className="landing-cta">Get started</Link>
-          )}
+          <Link to="/login" className="landing-cta">Get started</Link>
         </div>
 
         <div className="landing-preview" aria-label="Example budget dashboard">
