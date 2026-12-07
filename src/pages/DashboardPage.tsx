@@ -37,47 +37,6 @@ function Dashboard() {
         />
       </div>
       <div>
-        <Modal
-          isOpen={isFolderFormOpen}
-          onClose={() => setIsFolderFormOpen(false)}
-        >
-          <form className="workspace-form" onSubmit={onCreateNewFolder}>
-            <h2>Create Folder</h2>
-            <input
-              name="folderName"
-              placeholder="Folder name"
-              onChange={(e) => setNewFolderName(e.target.value)}
-              autoFocus
-            />
-            <div className="workspace-form-actions">
-              <button
-                type="button"
-                className="workspace-button"
-                onClick={() => {
-                  setNewFolderName("");
-                  setIsFolderFormOpen(false);
-                }}
-              >
-                Cancel
-              </button>
-              <button type="submit" className="workspace-button workspace-button-primary">Create</button>
-            </div>
-          </form>
-        </Modal>
-        <Modal
-      <CreateButton
-        text="Category"
-        onClick={() => {
-          setIsCategoryFormOpen(true);
-        }}
-      />
-      <CreateButton
-        text="Folder"
-        onClick={() => {
-          setIsFolderFormOpen(true);
-        }}
-      />
-      <main>
         <FolderForm
           isOpen={isFolderFormOpen}
           onCancel={() => setIsFolderFormOpen(false)}

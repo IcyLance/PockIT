@@ -38,9 +38,8 @@ function FolderForm({ isOpen, onCancel, folder }: FolderFormProps) {
 
   return (
     <Modal isOpen={isOpen} onClose={onCancel}>
-      <form onSubmit={handleSubmit}>
+      <form className="workspace-form" onSubmit={handleSubmit}>
         <h2>{folder ? "Edit Folder" : "Create Folder"}</h2>
-        <br />
         <input
           name="folderName"
           placeholder="Folder name"
@@ -48,18 +47,11 @@ function FolderForm({ isOpen, onCancel, folder }: FolderFormProps) {
           onChange={(e) => setNewFolderName(e.target.value)}
           autoFocus
         />
-        <br />
-        <div
-          style={{
-            display: "flex",
-            gap: "8px",
-            justifyContent: "space-between",
-          }}
-        >
-          <button type="button" onClick={onCancel}>
+        <div className="workspace-form-actions">
+          <button type="button" className="workspace-button" onClick={onCancel}>
             Cancel
           </button>
-          <button type="submit">Create</button>
+          <button type="submit" className="workspace-button workspace-button-primary">Create</button>
         </div>
       </form>
     </Modal>
