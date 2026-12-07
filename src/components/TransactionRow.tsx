@@ -1,6 +1,7 @@
 import { useState } from "react"
 import type { Transaction } from "../ts/interfaces"
 import AddTransacrionBtn from "./AddTransactionBtn"
+import SplitEditor from "./SplitEditor"
 
 interface TransactionProps {
     transaction: Transaction
@@ -10,8 +11,22 @@ interface TransactionProps {
 
 const TransactionRow = ({ transaction, selected, onToggle }: TransactionProps) => {
     const [editable, setEditable] = useState(false)
+    const [splitting, setSplitting] = useState(false)
+
+    if (splitting) {
+        return (
+            <SplitEditor
+                lines={[transaction]}
+                onDone={() => {
+                    setSplitting(false)
+                    setEditable(false)
+                    onToggle(transaction.transactionID)
+                }}
+            />
+        )
+    }
     return (
-        editable ? <AddTransacrionBtn t={transaction} onDone={() => {
+        editable ? <AddTransacrionBtn t={transaction} onSplit={() => setSplitting(true)} onDone={() => {
             setEditable(false)
             onToggle(transaction.transactionID)
         }}/> :

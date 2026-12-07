@@ -13,6 +13,19 @@ export const toTransaction = (r: any): Transaction => ({
   memo: r.memo,
 });
 
+export const fromTransaction = (t: Transaction) => ({
+  id: t.transactionID,
+  account_id: t.accountID,
+  payee: t.payee,
+  amount: t.amount,
+  transaction_type: t.transactionType,
+  date: t.date,
+  is_locked: t.locked,
+  category_id: t.categoryID,
+  memo: t.memo,
+  split_id: t.splitID,
+});
+
 export const toAccount = (r: any): Account => ({
   accountID: r.id,
   budgetID: r.budget_id,

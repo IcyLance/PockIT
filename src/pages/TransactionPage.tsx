@@ -34,7 +34,7 @@ const TransactionPage = () => {
 
                 // DB columns are snake_case and dates arrive as strings
                 const mapped: Transaction[] = data.map((t: any) => ({
-                    id: t.id, // adjust to match your Transaction interface
+                    transactionID: t.id, // adjust to match your Transaction interface
                     accountID: t.account_id,
                     payee: t.payee,
                     amount: t.amount,

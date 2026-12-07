@@ -1,12 +1,14 @@
-import { useRef, type RefObject } from "react"
+import { useRef, useState, type RefObject } from "react"
 import Select from "react-select"
 import type { StylesConfig } from "react-select"
 import { useBudgetStore } from "../ts/store"
 import type { Transaction } from "../ts/interfaces"
+import SplitEditor from "./SplitEditor"
 
 interface AddTransacrionBtnProps {
     t?: Transaction
     onDone?: () => void
+    onSplit?: () => void
 }
 
 type SelectOption = { value: string; label: string }
@@ -21,7 +23,7 @@ function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: Ref
         alert("please add a payee" )
         return
     }
-    if(!amountInput.current || amountInput.current.value == "0"){
+    if(!amountInput.current || Number(amountInput.current.value) === 0){
         alert("please add a value != 0" )
         return
     }
@@ -32,7 +34,8 @@ function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: Ref
     if(!accInput.current || accInput.current == ""){
         alert("please select an account")
         return
-    }if(!categoryInput.current || categoryInput.current == ""){
+    }
+    if(!categoryInput.current || categoryInput.current == ""){
         alert("please select a category")
         return
     }
@@ -40,11 +43,11 @@ function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: Ref
         return;
     }
 
-    if(Number(amountInput.current.value) < 0){
-        typeInput.current = "-"
-    }
+    // set it both ways so editing -5 to 5 doesn't leave a stale "-"
+    typeInput.current = Number(amountInput.current.value) < 0 ? "-" : "+"
+
     successSubmit({
-        transactionID: Math.random().toString(),
+        transactionID: crypto.randomUUID(),
         accountID: accInput.current,
         payee: payeeInput.current.value,
         amount: Number(amountInput.current.value),
@@ -54,14 +57,14 @@ function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: Ref
         splitID: null,
         categoryID: categoryInput.current,
         memo: memoInput.current.value}, handleSave)
-
 }
-function successSubmit( t: Transaction, handleSave: { (tx: Transaction): void; (arg0: Transaction): void; } ) {  // submit to database / add transaction to page
+
+function successSubmit(t: Transaction, handleSave: (tx: Transaction) => void) {
     alert(`${t.transactionType}${Math.abs(t.amount)} from ${t.payee} on ${t.date.toDateString()}`)
     handleSave(t);
 }
 
-const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
+const AddTransacrionBtn = ({t, onDone, onSplit}: AddTransacrionBtnProps) => {
     const payeeInput = useRef<HTMLInputElement>(null)
     const amountInput = useRef<HTMLInputElement>(null)
     const typeInput = useRef("+")
@@ -71,28 +74,34 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
     const categoryInput = useRef<string>("")
     const menuPortalTarget = typeof document === "undefined" ? undefined : document.body
 
+    // only used in "add" mode: swaps the add row for a blank split editor
+    const [splitting, setSplitting] = useState(false)
+
     const addTransaction = useBudgetStore((s) => s.addTransaction);
-    const updateTransaction = useBudgetStore((s) => s.updateTransaction);
+    const replaceTransactions = useBudgetStore((s) => s.replaceTransactions);
     const accounts = useBudgetStore((s) => s.accounts);
     const categories = useBudgetStore((s) => s.categories);
 
-    const accountOptions = accounts.map((a) => {
-        return {value: a.accountID, label: a.name}
-    })
-    const categoryOptions = categories.map((c) => {
-        return {value: c.categoryID, label: c.name}
-    })
-
+    const accountOptions = accounts.map((a) => ({ value: a.accountID, label: a.name }))
+    const categoryOptions = categories.map((c) => ({ value: c.categoryID, label: c.name }))
 
     const handleSave = (tx: Transaction) => {
         if (t) {
-            // keep the original ID so we update the row instead of duplicating it
-            updateTransaction(t.transactionID, { ...tx, transactionID: t.transactionID })
+            // keep the original ID, split link and lock state so we update the row, not replace its identity
+            replaceTransactions([t.transactionID], [{
+                ...tx,
+                transactionID: t.transactionID,
+                splitID: t.splitID,
+                locked: t.locked,
+            }])
             onDone?.()
         } else {
             addTransaction(tx)
-            
         }
+    }
+
+    if (splitting && !t) {
+        return <SplitEditor lines={[]} onDone={() => setSplitting(false)} />
     }
 
     if(t){
@@ -119,13 +128,14 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
                 <td>
                     <input type="number" ref={amountInput} defaultValue={t.amount} placeholder="amount"></input>
                 </td>
-                
+
                 <td>
                     <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" defaultValue={accountOptions.find((o) => o.value === t.accountID) ?? null} options={accountOptions}  placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>
                 </td>
-                
+
                 <td>
                     <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, handleSave)}}>Submit</button>
+                    {onSplit && <button onClick={onSplit}>Split</button>}
                     <button onClick={() => onDone?.()}>Cancel</button>
                 </td>
             </tr>
@@ -154,16 +164,16 @@ const AddTransacrionBtn = ({t, onDone}: AddTransacrionBtnProps) => {
             <td>
                 <input type="number" ref={amountInput} placeholder="amount"></input>
             </td>
-            
+
             <td>
                 <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={accountOptions} placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>
             </td>
-            
+
             <td>
                 <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, handleSave)}}>Submit</button>
+                <button onClick={() => setSplitting(true)}>Split</button>
             </td>
         </tr>
-
         </>
     )
 }
