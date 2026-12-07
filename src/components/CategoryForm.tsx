@@ -23,7 +23,7 @@ function CategoryForm({ onSubmit, onCancel, category }: CategoryFormProps) {
 
   const folders = useBudgetStore((s) => s.folders);
   const folderOptions = useMemo<FolderOption[]>(
-    () => folders.map((f) => ({ folderID: f.id, label: f.name })),
+    () => folders.map((f) => ({ folderID: f.folderID, label: f.name })),
     [folders],
   );
 

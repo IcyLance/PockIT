@@ -2,10 +2,7 @@ import { useState } from "react";
 import CreateButton from "../components/CreateButton";
 import BudgetSummary from "../components/BudgetSummary";
 import BudgetTable from "../components/BudgetTable";
-import Modal from "../components/Modal";
 import CategoryDialog from "../components/CategoryDialog";
-import type { CategoryFormValues } from "../components/CategoryForm";
-import type { Category, CategoryTarget, Folder } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import "../Dashboard.css";
 import FolderForm from "../components/FolderForm";
@@ -13,54 +10,10 @@ import FolderForm from "../components/FolderForm";
 // TODO get accound summary data from backend
 function Dashboard() {
   const [isCategoryFormOpen, setIsCategoryFormOpen] = useState(false);
-  const [newFolderName, setNewFolderName] = useState("");
   const [isFolderFormOpen, setIsFolderFormOpen] = useState(false);
   const categories = useBudgetStore((s) => s.categories);
   const categoryTargets = useBudgetStore((s) => s.categoryTargets);
   const folders = useBudgetStore((s) => s.folders);
-  const addCategory = useBudgetStore((s) => s.addCategory);
-  const addCategoryTarget = useBudgetStore((s) => s.addCategoryTarget);
-  const addFolder = useBudgetStore((s) => s.addFolder);
-
-  // Saves category in store.ts and in backend/DB - Test function
-  const onCreateNewCategory = async (values: CategoryFormValues) => {
-    if (categories.find((t) => t.name === values.name)) {
-      alert("A category with that name already exists");
-      return;
-    }
-
-    const props: Omit<Category, "id" | "budgetID"> = {
-      name: values.name,
-      folderID: values.folder,
-    };
-
-    const createdCategory: Category = await addCategory(props);
-
-    if (values.target) {
-      const createdCategoryTarget: CategoryTarget = {
-        amount: Number(values.target),
-        categoryID: createdCategory.id,
-      };
-      addCategoryTarget(createdCategoryTarget);
-    }
-    setIsCategoryFormOpen(false);
-  };
-
-  // Saves new Folder in budget store and in DB (backend API call)
-  async function onCreateNewFolder(e: React.SyntheticEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    if (categories.find((t) => t.name === newFolderName)) {
-      alert("A folder with that name already exists");
-      return;
-    }
-
-    const createdFolder: Folder = await addFolder(newFolderName);
-
-    setNewFolderName("");
-    setIsFolderFormOpen(false);
-    return;
-  }
 
   return (
     <section className="dashboard">
@@ -81,40 +34,6 @@ function Dashboard() {
         }}
       />
       <main>
-        {/* <Modal
-          isOpen={isFolderFormOpen}
-          onClose={() => setIsFolderFormOpen(false)}
-        >
-          <form onSubmit={onCreateNewFolder}>
-            <h2>Create Folder</h2>
-            <br />
-            <input
-              name="folderName"
-              placeholder="Folder name"
-              onChange={(e) => setNewFolderName(e.target.value)}
-              autoFocus
-            />
-            <br />
-            <div
-              style={{
-                display: "flex",
-                gap: "8px",
-                justifyContent: "space-between",
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  setNewFolderName("");
-                  setIsFolderFormOpen(false);
-                }}
-              >
-                Cancel
-              </button>
-              <button type="submit">Create</button>
-            </div>
-          </form>
-        </Modal> */}
         <FolderForm
           isOpen={isFolderFormOpen}
           onCancel={() => setIsFolderFormOpen(false)}
