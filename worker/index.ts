@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { createClient, SupabaseClient, type User } from "@supabase/supabase-js";
 import type { Category, CategoryTarget, Folder, Transaction } from "../src/ts/interfaces";
 
-type Bindings = { SUPABASE_URL: string; SUPABASE_SECRET_KEY: string };
+type Bindings = { SUPABASE_URL: string; SUPABASE_ANON_KEY: string };
 type Variables = { supabase: SupabaseClient, user: User };
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
@@ -12,7 +12,7 @@ app.use("/api/*", async (c, next) => {
   const token = c.req.header("Authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return c.json({ error: "Unauthorized" }, 401);
 
-  const supabase = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_SECRET_KEY, {
+  const supabase = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_ANON_KEY, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -40,9 +40,13 @@ app.get("/api/load-user", async (c) => {
     .eq("owner_id", userId)
     .maybeSingle();
 
-    //console.log(`error: ${budgetError}`)
 
   if (budgetError) return c.json({ error: "Failed to load budget" }, 500);;
+
+  const now = new Date();
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
   // Load budget data simultaneously
   const [
@@ -51,6 +55,7 @@ app.get("/api/load-user", async (c) => {
     folders,
     targets,
     transactions,
+    spending,
   ] = await Promise.all([
     supabase.from("accounts").select("*").eq("user_id", userId),
     supabase.from("categories").select("id, budget_id, folder_id, name, color").eq("user_id", userId),
@@ -61,6 +66,11 @@ app.get("/api/load-user", async (c) => {
       // .eq("user_id", userId)
       .order("date", { ascending: false })
       .limit(100),
+      supabase.rpc("category_spending", {
+        p_user_id: userId,
+        start_date: fmt(start),
+        end_date: fmt(end),
+      }),
   ]);
 
     // Check errors
@@ -69,7 +79,8 @@ app.get("/api/load-user", async (c) => {
     categories.error ||
     folders.error ||
     targets.error ||
-    transactions.error
+    transactions.error ||
+    spending.error
   ) {
     return c.json({ error: "Failed to load budget data" }, 500);
   }
@@ -81,6 +92,7 @@ app.get("/api/load-user", async (c) => {
     folders: folders.data,
     categoryTargets: targets.data,
     transactions: transactions.data,
+    categorySpending: spending.data,
   });
 });
 
@@ -268,7 +280,7 @@ app.delete("/api/category-targets", async (c) => {
   const body = await c.req.json<{ categoryID: string }>();
   if (!body.categoryID) return c.json({ error: "Bad Request: Unable to delete category target" }, 400);
 
-  const { data, error } = await c.get("supabase")
+  const { error } = await c.get("supabase")
     .from("categoryTargets")
     .delete()
     .eq('categoryID', body.categoryID)

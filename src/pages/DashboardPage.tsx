@@ -12,6 +12,7 @@ function Dashboard() {
   const [isCategoryFormOpen, setIsCategoryFormOpen] = useState(false);
   const [isFolderFormOpen, setIsFolderFormOpen] = useState(false);
   const categories = useBudgetStore((s) => s.categories);
+  const categorySpending = useBudgetStore((s) => s.categorySpending);
   const categoryTargets = useBudgetStore((s) => s.categoryTargets);
   const folders = useBudgetStore((s) => s.folders);
 
@@ -45,6 +46,7 @@ function Dashboard() {
         <BudgetSummary assigned={100} spent={50} />
         <BudgetTable
           categories={categories}
+          spending={categorySpending}
           targets={categoryTargets}
           folders={folders}
         />

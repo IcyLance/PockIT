@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { supabase, loginTestUser, apiFetch } from "../lib/supabaseClient";
-import type { Transaction, Account, Category, CategoryTarget, Folder } from "./interfaces";
+import type { Transaction, Account, Category, CategorySpending, CategoryTarget, Folder } from "./interfaces";
 import { toAccount, toCategory, toCategoryTarget, toFolder, toTransaction } from "./mappers";
 
 type BudgetState = {
@@ -8,6 +8,7 @@ type BudgetState = {
   accounts: Account[];
   transactions: Transaction[];
   categories: Category[];
+  categorySpending: CategorySpending[];
   categoryTargets: CategoryTarget[];
   folders: Folder[];
 
@@ -41,6 +42,7 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   accounts: [],
   transactions: [],
   categories: [],
+  categorySpending: [],
   categoryTargets: [],
   folders: [],
 
@@ -61,7 +63,7 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
 
     const data = await res.json();
 
-    console.log(data.categoryTargets.map(toCategoryTarget));
+    console.log(data.spending); //debug
 
     set({
       budgetID: data.budgetID,
@@ -69,6 +71,7 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
       categories: data.categories.map(toCategory),
       folders: data.folders.map(toFolder),
       categoryTargets: data.categoryTargets.map(toCategoryTarget),
+      categorySpending: data.categorySpending,
       transactions: data.transactions.map(toTransaction),
     });
 
