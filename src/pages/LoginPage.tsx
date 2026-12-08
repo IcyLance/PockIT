@@ -84,8 +84,10 @@ export default function Login() {
               </p>
             )}
           </form>
+          <p className="login-switch">
+            New here? <Link to="/register">Create an account</Link>
+          </p>
         </section>
-        <p style={{color: "var(--text-color)"}}> New here? <Link to="/register" style={{color: "var(--text-color)"}}>Create an account</Link> </p>
       </main>
     </div>
   );
