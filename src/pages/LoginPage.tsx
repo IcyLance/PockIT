@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
 import "../Login.css";
@@ -85,6 +85,7 @@ export default function Login() {
             )}
           </form>
         </section>
+        <p style={{color: "var(--text-color)"}}> New here? <Link to="/register" style={{color: "var(--text-color)"}}>Create an account</Link> </p>
       </main>
     </div>
   );
