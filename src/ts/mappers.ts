@@ -1,4 +1,4 @@
-import type { Account, Category, CategoryTarget, Folder, Transaction } from "./interfaces";
+import type { Account, Category, CategorySpending, CategoryTarget, Folder, Transaction } from "./interfaces";
 
 export const toTransaction = (r: any): Transaction => ({
   transactionID: r.id,
@@ -37,4 +37,9 @@ export const toFolder = (r: any): Folder => ({
 export const toCategoryTarget = (r: any): CategoryTarget => ({
   categoryID: r.category_id,       // your table may actually use "categoryID"
   amount: r.allocated_amount,
+});
+
+export const toCategorySpending = (r: any): CategorySpending => ({
+  categoryID: r.category_id,
+  amount: r.spent
 });

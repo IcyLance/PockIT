@@ -149,8 +149,8 @@ function BudgetTable({
   const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
 
   const { grouped, uncategorized } = useMemo(
-    () => buildBudgetRows(categories, spending, targets, folders),
-    [categories, spending, targets, folders],
+    () => buildBudgetRows(categories, targets, spending, folders),
+    [categories, targets, spending, folders],
   );
 
   const toggleFolder = (folderID: string) =>

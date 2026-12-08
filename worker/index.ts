@@ -44,8 +44,7 @@ app.get("/api/load-user", async (c) => {
   if (budgetError) return c.json({ error: "Failed to load budget" }, 500);;
 
   const now = new Date();
-  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
-  const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
   // Load budget data simultaneously
@@ -69,7 +68,7 @@ app.get("/api/load-user", async (c) => {
       supabase.rpc("category_spending", {
         p_user_id: userId,
         start_date: fmt(start),
-        end_date: fmt(end),
+        end_date: fmt(now),
       }),
   ]);
 
