@@ -1,11 +1,19 @@
 
 .profile-page {
+  --profile-bg: #ece2d0;
+  --profile-card: #faf7f0;
+  --profile-green: #237038;
+  --profile-dark-green: #092e18;
+  --profile-text: #382d1c;
+  --profile-muted: #756b5d;
+  --profile-border: #bfb5af;
+
   width: 100%;
   min-height: 100%;
   padding: 25px 40px 40px;
   box-sizing: border-box;
-  background: #f5f6f8;
-  color: #182537;
+  background: var(--profile-bg);
+  color: var(--profile-text);
 }
 
 /* Page Header */
@@ -18,12 +26,12 @@
 .profile-header h1 {
   font-size: 26px;
   font-weight: 600;
-  color: #182537;
+  color: var(--profile-text);
   margin: 0 0 8px;
 }
 
 .profile-header p {
-  color: #718096;
+  color: var(--profile-muted);
   font-size: 16px;
   margin: 0;
 }
@@ -33,16 +41,16 @@
 .profile-card {
   max-width: 850px;
   margin: 0 auto;
-  background: white;
-  border: 1px solid #dfe2e8;
-  border-radius: 12px;
+  background: var(--profile-card);
+  border: 1px solid var(--profile-border);
+  border-radius: 10px;
   overflow: hidden;
   text-align: left;
 }
 
 .profile-section-title {
-  background: #bcb3ab;
-  color: #182537;
+  background: var(--profile-border);
+  color: var(--profile-text);
   padding: 18px 25px;
   font-size: 17px;
   font-weight: 600;
@@ -65,9 +73,9 @@
   width: 90px;
   height: 90px;
   border-radius: 50%;
-  background: #f0eeeb;
-  border: 1px solid #dfe2e8;
-  color: #718096;
+  background: var(--profile-bg);
+  border: 1px solid var(--profile-border);
+  color: var(--profile-dark-green);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -94,7 +102,7 @@
 .profile-form-group label {
   font-size: 14px;
   font-weight: 600;
-  color: #182537;
+  color: var(--profile-text);
 }
 
 .profile-form-group input {
@@ -102,17 +110,18 @@
   max-width: 500px;
   height: 44px;
   padding: 0 12px;
-  border: 1px solid #d8d8dd;
+  border: 1px solid var(--profile-border);
   border-radius: 6px;
   box-sizing: border-box;
   font-size: 14px;
-  color: #182537;
-  background: white;
+  color: var(--profile-text);
+  background: var(--profile-card);
   outline: none;
 }
 
 .profile-form-group input:focus {
-  border-color: #91877e;
+  border-color: var(--profile-green);
+  box-shadow: 0 0 0 2px rgba(35, 112, 56, 0.12);
 }
 
 /* Notifications */
@@ -129,18 +138,19 @@
   width: 17px;
   height: 17px;
   margin-top: 3px;
-  accent-color: #25252b;
+  accent-color: var(--profile-green);
   cursor: pointer;
 }
 
 .profile-notification strong {
   font-size: 14px;
   font-weight: 600;
+  color: var(--profile-text);
 }
 
 .profile-notification p {
   font-size: 13px;
-  color: #718096;
+  color: var(--profile-muted);
   margin: 5px 0 0;
 }
 
@@ -151,43 +161,45 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: white;
-  color: #25252b;
-  border: 1px solid #d8d8dd;
+  background: var(--profile-card);
+  color: var(--profile-dark-green);
+  border: 1px solid var(--profile-border);
   border-radius: 6px;
   padding: 10px 16px;
   font-size: 14px;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
 .profile-secondary-btn:hover {
-  background: #f0eeeb;
+  background: var(--profile-bg);
 }
 
 .profile-save-btn {
-  background: #000;
-  color: white;
+  background: var(--profile-green);
+  color: var(--profile-card);
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   padding: 11px 20px;
   font-size: 14px;
   cursor: pointer;
+  transition: background 0.2s;
 }
 
 .profile-save-btn:hover {
-  background: #333;
+  background: var(--profile-dark-green);
 }
 
 .profile-actions {
   display: flex;
   gap: 12px;
-  border-top: 1px solid #e8e8ec;
+  border-top: 1px solid var(--profile-border);
   padding-top: 24px;
   margin-top: 30px;
 }
 
 .profile-message {
-  color: #718096;
+  color: var(--profile-green);
   font-size: 14px;
   margin-top: 15px;
 }
@@ -207,4 +219,22 @@
     gap: 12px;
     flex-wrap: wrap;
   }
+}
+/* Green Profile Buttons */
+
+.profile-secondary-btn,
+.profile-save-btn {
+  background: #237038;
+  color: #faf7f0;
+  border: 1px solid #237038;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.profile-secondary-btn:hover,
+.profile-save-btn:hover {
+  
+  background: #092e18;
+  border-color: #092e18;
+  color: #faf7f0;
 }
