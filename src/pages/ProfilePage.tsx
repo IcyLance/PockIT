@@ -21,7 +21,7 @@ function ProfilePage() {
       try {
         const { data, error } = await supabase.auth.getUser();
         if (error || !data.user) {
-          const message = error?.message ?? "Not signed in.";
+          const message = error?.message ?? "Not logged in.";
           setError(message);
           setAuthError(message);
           return;

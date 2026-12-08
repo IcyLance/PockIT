@@ -1,12 +1,23 @@
+#root:has(> .login-layout) {
+  border-inline: 0;
+}
+
+.login-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 .login-page {
   box-sizing: border-box;
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: 100dvh;
+  flex: 1;
+  min-height: 0;
   padding: 24px;
-  background: #f3f6f5;
-  color: #172b26;
+  background: var(--page-background);
+  color: var(--header-text);
   text-align: left;
   color-scheme: light;
 }
@@ -15,16 +26,20 @@
   box-sizing: border-box;
   width: min(100%, 420px);
   padding: clamp(24px, 6vw, 36px);
-  border: 1px solid #dce5e1;
+  border: 1px solid var(--header-background);
   border-radius: 20px;
-  background: #fff;
+  background: var(--header-background);
   box-shadow: 0 12px 32px #172b2610;
 }
 
 .login-brand {
   margin: 0 0 24px;
-  color: #17634d;
+  color: var(--header-text);
   font-weight: 700;
+}
+
+.login-card .pockit-logo {
+  margin: 0 0 24px;
 }
 
 .login-card h1 {
@@ -34,7 +49,7 @@
 
 .login-intro {
   margin: 8px 0 26px;
-  color: #536861;
+  color: var(--header-text);
 }
 
 .login-form {
@@ -59,31 +74,36 @@
 
 .login-form input {
   margin-bottom: 8px;
-  border: 1px solid #aebfb8;
-  background: #fff;
-  color: #172b26;
+  border: 1px solid var(--text-color);
+  background: var(--login-input-background);
+  color: var(--text-color);
+}
+
+.login-form input::placeholder {
+  color: var(--text-color);
+  opacity: 0.5;
 }
 
 .login-form button {
   margin-top: 8px;
-  border: 0;
-  background: #17634d;
-  color: #fff;
+  border: 1px solid var(--header-text);
+  background: var(--login-button-background);
+  color: var(--header-text);
   font-weight: 700;
   cursor: pointer;
 }
 
 .login-form button:hover {
-  background: #104b3a;
+  background: var(--primary-hover);
 }
 
 .login-form :focus-visible {
-  outline: 2px solid #17634d;
+  outline: 2px solid var(--header-text);
   outline-offset: 3px;
 }
 
 .login-message {
   margin: 4px 0 0;
-  color: #536861;
+  color: var(--header-text);
   font-size: 0.9rem;
 }

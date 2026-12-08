@@ -34,6 +34,7 @@ const TransactionRow = ({ transaction, selected, onToggle }: TransactionProps) =
             <td>{transaction.memo}</td>
             {transaction.transactionType === "+" ? <td>{transaction.amount}</td> : <td></td>}
             {transaction.transactionType === "-" ? <td>{transaction.amount}</td> : <td></td>}
+            <td></td>
         </tr>
     )
 }

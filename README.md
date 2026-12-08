@@ -20,6 +20,13 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 
 The client in `src/lib/supabaseClient.ts` is `null` until both values are set. Only use a publishable key in frontend code—never a `service_role` key. Configure Row Level Security policies in Supabase for the tables the app should access.
 
+## Colors
+
+The palette and shared color roles are defined in `src/index.css`. Change
+`--page-background`, `--header-background`, `--text-color`, or the other
+roles there to update the pages that use them. The login card, input, and
+button backgrounds have separate roles.
+
 ## Test database access
 
 With the development server running, open `/database-test`. Sign in with an existing Supabase email and password to test with that user's permissions; the Supabase client stores the session in the browser until you sign out. No password is stored in the application code.
