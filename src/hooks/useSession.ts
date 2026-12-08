@@ -3,31 +3,35 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabaseClient";
 
 export function useSession() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [auth, setAuth] = useState<{
+    session: Session | null;
+    loading: boolean;
+    signedOut: boolean;
+  }>({ session: null, loading: true, signedOut: false });
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
+    let authEventReceived = false;
 
     // Read the stored session on first load
     supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
+      if (!authEventReceived) {
+        setAuth({ session: data.session, loading: false, signedOut: false });
+      }
     });
 
     // Stay in sync with sign-in, sign-out, and token refreshes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, newSession) => {
-        setSession(newSession);
-        setLoading(false);
+      (event, newSession) => {
+        authEventReceived = true;
+        setAuth({ session: newSession, loading: false, signedOut: event === "SIGNED_OUT" });
       },
     );
 
-    return () => subscription.unsubscribe();
+    return () => {
+      authEventReceived = true;
+      subscription.unsubscribe();
+    };
   }, []);
 
-  return { session, loading };
+  return auth;
 }

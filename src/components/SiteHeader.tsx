@@ -45,7 +45,7 @@ function SiteHeader() {
         return;
       }
       setMenuOpen(false);
-      navigate("/");
+      navigate("/", { replace: true });
     } catch (error) {
       alert(error instanceof Error ? error.message : "Unable to log out.");
     } finally {

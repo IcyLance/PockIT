@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
 import SiteHeader from "../components/SiteHeader";
-import "../Login.css";
+import "./Login.css";
 
 export default function RegisterPage() {
   const { session, loading } = useSession();

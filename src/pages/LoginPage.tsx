@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
-import "../Login.css";
+import "./Login.css";
 import { useBudgetStore } from "../ts/store";
 import SiteHeader from "../components/SiteHeader";
 

@@ -5,10 +5,10 @@ import { useSession } from "./hooks/useSession";
 import "./Layout.css";
 
 function Layout() {
-  const { session, loading } = useSession();
+  const { session, loading, signedOut } = useSession();
 
   if (loading) return null;
-  if (!session) return <Navigate to="/login" replace />;
+  if (!session) return <Navigate to={signedOut ? "/" : "/login"} replace />;
 
   return (
     <div className="app-layout">
