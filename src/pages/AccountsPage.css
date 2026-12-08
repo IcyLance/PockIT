@@ -1,0 +1,330 @@
+
+.accounts-page {
+  width: 100%;
+  min-height: 100%;
+  padding: 25px 40px 40px;
+  box-sizing: border-box;
+  background: #f5f6f8;
+  color: #182537;
+}
+
+/* Page Header */
+
+.accounts-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.accounts-header h1 {
+  font-size: 26px;
+  font-weight: 600;
+  color: #182537;
+  margin: 0 0 8px;
+}
+
+.accounts-header p {
+  color: #718096;
+  font-size: 16px;
+  margin: 0 0 25px;
+}
+
+/* Buttons */
+
+.create-account-btn,
+.save-account-btn {
+  background: #000;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 18px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.create-account-btn:hover,
+.save-account-btn:hover {
+  background: #333;
+}
+
+/* Summary Cards */
+
+.accounts-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.account-summary-card {
+  background: #fff;
+  border: 1px solid #dfe2e8;
+  border-radius: 12px;
+  padding: 25px 15px;
+  text-align: center;
+}
+
+.account-summary-card p {
+  color: #718096;
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+
+.account-summary-card h2 {
+  color: #182537;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Accounts Table */
+
+.accounts-table-container {
+  background: white;
+  border: 1px solid #dfe2e8;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.accounts-table-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #182537;
+  text-align: left;
+  padding: 22px 20px;
+  margin: 0;
+}
+
+.accounts-table-scroll {
+  overflow-x: auto;
+}
+
+.accounts-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.accounts-table thead {
+  background: #bcb3ab;
+}
+
+.accounts-table th {
+  color: #657487;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 20px;
+  border-right: 1px solid #d5cec8;
+  white-space: nowrap;
+}
+
+.accounts-table th:last-child {
+  border-right: none;
+}
+
+.accounts-table td {
+  padding: 20px;
+  font-size: 14px;
+  color: #182537;
+  border-bottom: 1px solid #e8e8ec;
+  vertical-align: middle;
+}
+
+.accounts-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.accounts-table tbody tr:hover {
+  background: #f8f9fa;
+}
+
+.account-name {
+  font-weight: 600;
+}
+
+.account-balance {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.account-type-badge {
+  display: inline-block;
+  background: #f0eeeb;
+  color: #625d58;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Account Action Buttons */
+
+.account-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.view-transactions-btn {
+  display: inline-block;
+  background: white;
+  color: #25252b;
+  border: 1px solid #d8d8dd;
+  border-radius: 6px;
+  padding: 9px 12px;
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.view-transactions-btn:hover {
+  background: #f0eeeb;
+  color: #25252b;
+}
+
+.delete-account-btn {
+  background: #fff;
+  color: #b91c1c;
+  border: 1px solid #e5b8b8;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.delete-account-btn:hover {
+  background: #fef2f2;
+}
+
+/* Empty Accounts */
+
+.empty-accounts {
+  text-align: center;
+  padding: 50px 20px;
+}
+
+.empty-accounts h2 {
+  color: #182537;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.empty-accounts p {
+  color: #718096;
+  margin-bottom: 22px;
+}
+
+/* Create Account Modal */
+
+.account-modal {
+  width: 420px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+}
+
+.account-modal h2 {
+  font-size: 22px;
+  margin: 0 0 8px;
+  color: #182537;
+}
+
+.account-modal .modal-subtitle {
+  color: #718096;
+  font-size: 13px;
+  margin-bottom: 28px;
+}
+
+.account-modal .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.account-modal .form-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+}
+
+.account-modal .form-group input {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d8d8dd;
+  border-radius: 6px;
+  outline: none;
+  font-size: 14px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.account-modal .form-group input:focus {
+  border-color: #777;
+}
+
+.account-select__control {
+  min-height: 42px !important;
+  border-radius: 6px !important;
+  border-color: #d8d8dd !important;
+  box-shadow: none !important;
+}
+
+.account-select__control--is-focused {
+  border-color: #777 !important;
+}
+
+.account-select__menu {
+  z-index: 1000 !important;
+}
+
+.account-modal .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.account-modal .cancel-btn {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 11px 18px;
+  cursor: pointer;
+  color: #555;
+}
+
+.account-modal .cancel-btn:hover {
+  background: #f5f5f5;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 800px) {
+  .accounts-page {
+    padding: 20px;
+  }
+
+  .accounts-table th,
+  .accounts-table td {
+    padding: 14px;
+  }
+
+  .account-summary-card h2 {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 600px) {
+  .accounts-summary {
+    grid-template-columns: 1fr;
+  }
+}
