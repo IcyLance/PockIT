@@ -33,6 +33,7 @@ type BudgetState = {
   addFolder: (name: string) => Promise<Folder>;
   updateFolder: (name: Omit<Folder, "budgetID">) => void;
   deleteFolder: (id: string) => void;
+
 };
 
 
@@ -246,4 +247,5 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
 
     return updated;
   },
+
 }));

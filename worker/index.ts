@@ -363,6 +363,7 @@ app.delete("/api/folders/:id", async (c) => {
 });
 
 
+
 // -------  OTHER API REQUESTS  ---------
 
 // Unknown /api routes return JSON 404
