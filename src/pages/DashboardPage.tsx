@@ -56,7 +56,7 @@ function Dashboard() {
           isOpen={isCategoryFormOpen}
           onClose={() => setIsCategoryFormOpen(false)}
         />
-        <BudgetSummary assigned={totalAllocated} spent={totalSpent} />
+        <BudgetSummary assigned={totalAllocated} spent={totalSpent * -1} />
         <BudgetTable
           categories={categories}
           spending={categorySpending}

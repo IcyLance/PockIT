@@ -36,7 +36,7 @@ function buildBudgetRows(
   );
 
   const spendingByCategory = new Map(
-    spending.map((t) => [t.categoryID, t.amount]),
+    spending.map((t) => [t.categoryID, t.amount * -1]),
   );
 
   const rows: CategoryRowData[] = categories.map((c) => ({
