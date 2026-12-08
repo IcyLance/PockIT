@@ -16,7 +16,7 @@ const TransactionPage = () => {
     const {id} = useParams()
     const { session, loading } = useSession();
 
-    const accountTransactions: Transaction[] = transactions.filter(t => t.accountID === id)
+    const accountTransactions: Transaction[] = id ? transactions.filter(t => t.accountID === id) : transactions
     //console.log(id, transactions.map(t => t.accountID), accountTransactions)
 
     const userId = session?.user.id;

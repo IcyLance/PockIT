@@ -11,7 +11,7 @@ import { useBudgetStore } from "./ts/store";
 const navItems = [
   { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { name: "Accounts", path: "/accounts", icon: Wallet },
-  { name: "Transactions", path: "/transactions", icon: ArrowLeftRight },
+  { name: "All Transactions", path: "/transactions", icon: ArrowLeftRight },
 ];
 
 const Sidebar = () => {
