@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import CreateButton from "../components/CreateButton";
 import BudgetSummary from "../components/BudgetSummary";
 import BudgetTable from "../components/BudgetTable";
@@ -13,8 +13,19 @@ function Dashboard() {
   const [isCategoryFormOpen, setIsCategoryFormOpen] = useState(false);
   const [isFolderFormOpen, setIsFolderFormOpen] = useState(false);
   const categories = useBudgetStore((s) => s.categories);
+  const categorySpending = useBudgetStore((s) => s.categorySpending);
   const categoryTargets = useBudgetStore((s) => s.categoryTargets);
   const folders = useBudgetStore((s) => s.folders);
+
+  const totalSpent = useMemo(
+    () => categorySpending.reduce((sum, c) => sum + c.amount, 0),
+    [categorySpending],
+  );
+
+  const totalAllocated = useMemo(
+    () => categoryTargets.reduce((sum, t) => sum + t.amount, 0),
+    [categoryTargets],
+  );
 
   return (
     <section className="workspace-page dashboard">
@@ -45,9 +56,10 @@ function Dashboard() {
           isOpen={isCategoryFormOpen}
           onClose={() => setIsCategoryFormOpen(false)}
         />
-        <BudgetSummary assigned={100} spent={50} />
+        <BudgetSummary assigned={totalAllocated} spent={totalSpent} />
         <BudgetTable
           categories={categories}
+          spending={categorySpending}
           targets={categoryTargets}
           folders={folders}
         />

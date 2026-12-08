@@ -1,6 +1,11 @@
 import { useMemo, useState } from "react";
 import { formatMoney } from "../lib/format";
-import type { Category, CategoryTarget, Folder } from "../ts/interfaces";
+import type {
+  Category,
+  CategorySpending,
+  CategoryTarget,
+  Folder,
+} from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import EditButton from "./EditButton";
 import DeleteButton from "./DeleteButton";
@@ -14,6 +19,7 @@ export type CategoryRowData = Category & { target?: number; spent: number };
 
 type BudgetTableProps = {
   categories: Category[];
+  spending: CategorySpending[];
   targets: CategoryTarget[];
   folders: Folder[];
 };
@@ -22,16 +28,21 @@ type BudgetTableProps = {
 function buildBudgetRows(
   categories: Category[],
   targets: CategoryTarget[],
+  spending: CategorySpending[],
   folders: Folder[],
 ) {
   const targetByCategory = new Map(
     targets.map((t) => [t.categoryID, t.amount]),
   );
 
+  const spendingByCategory = new Map(
+    spending.map((t) => [t.categoryID, t.amount]),
+  );
+
   const rows: CategoryRowData[] = categories.map((c) => ({
     ...c,
     target: targetByCategory.get(c.categoryID),
-    spent: 10, // TODO: real spent amount
+    spent: spendingByCategory.get(c.categoryID) ?? 0,
   }));
 
   const folderIDs = new Set(folders.map((f) => f.folderID));
@@ -123,7 +134,12 @@ function FolderRow({
 }
 
 // ---- table ----
-function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
+function BudgetTable({
+  categories,
+  spending,
+  targets,
+  folders,
+}: BudgetTableProps) {
   const deleteCategory = useBudgetStore((s) => s.deleteCategory);
   const deleteFolder = useBudgetStore((s) => s.deleteFolder);
 
@@ -133,8 +149,8 @@ function BudgetTable({ categories, targets, folders }: BudgetTableProps) {
   const [editingFolder, setEditingFolder] = useState<Folder | null>(null);
 
   const { grouped, uncategorized } = useMemo(
-    () => buildBudgetRows(categories, targets, folders),
-    [categories, targets, folders],
+    () => buildBudgetRows(categories, targets, spending, folders),
+    [categories, targets, spending, folders],
   );
 
   const toggleFolder = (folderID: string) =>

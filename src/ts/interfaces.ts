@@ -19,6 +19,11 @@ export interface Category {
     color?: string,
 }
 
+export interface CategorySpending {
+  categoryID: string;
+  amount: number;
+}
+
 export interface CategoryTarget {
     categoryID: string,
     amount: number,
