@@ -22,7 +22,8 @@ The client in `src/lib/supabaseClient.ts` is `null` until both values are set. O
 
 ## Colors
 
-The palette and shared color roles are defined in `src/index.css`. Change
+The stylesheets are in `src/styles` and are imported using the `@styles` alias.
+The palette and shared color roles are defined in `src/styles/index.css`. Change
 `--page-background`, `--header-background`, `--text-color`, or the other
 roles there to update the pages that use them. The login card, input, and
 button backgrounds have separate roles.

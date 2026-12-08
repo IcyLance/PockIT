@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { supabase } from "../lib/supabaseClient";
 import { Check, ExternalLink, SquarePen, X } from "lucide-react";
 import { Link } from "react-router";
-import "./ProfilePage.css";
+import "@styles/ProfilePage.css";
 
 function ProfilePage() {
   const navigate = useNavigate();

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import "./ChangePasswordPage.css";
+import "@styles/ChangePasswordPage.css";
 
 function ChangePasswordPage() {
   const navigate = useNavigate();

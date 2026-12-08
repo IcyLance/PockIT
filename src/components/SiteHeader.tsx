@@ -3,7 +3,7 @@ import { LogOut, Menu, Settings, UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
-import "./SiteHeader.css";
+import "@styles/SiteHeader.css";
 
 function SiteHeader() {
   const navigate = useNavigate();

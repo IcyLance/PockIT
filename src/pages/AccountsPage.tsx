@@ -3,7 +3,7 @@ import Select from "react-select";
 import Modal from "../components/Modal";
 import type { Account } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
-import "../Workspace.css";
+import "@styles/Workspace.css";
 
 function submitAccount(a: Account, addAccount: (a: Account) => void) {
   addAccount(a);
