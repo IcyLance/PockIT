@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { supabase, loginTestUser, apiFetch } from "../lib/supabaseClient";
-import type { Transaction, Account, Category, CategoryTarget, Folder } from "./interfaces";
-import { fromTransaction, toAccount, toCategory, toCategoryTarget, toCategorySpending, toFolder, toTransaction } from "./mappers";
+import type { Transaction, Account, Category, CategoryTarget, Folder, CategorySpending } from "./interfaces";
+import { fromTransaction, toAccount, toCategory, toCategoryTarget, toCategorySpending, toFolder, toTransaction, fromAccount } from "./mappers";
 
 type BudgetState = {
   budgetID: string;
@@ -14,8 +14,8 @@ type BudgetState = {
 
   loadUserData: () => Promise<void>;
 
-  addAccount: (a: Account) => void;
-  removeAccount: (id: Account["accountID"]) => void;
+  addAccount: (input: Omit<Account, "accountID" | "budgetID">) => Promise<Account>;
+  removeAccount: (id: Account["accountID"]) => Promise<void>;
   
   addTransaction: (tx: Transaction) => void;
   updateTransaction: (id: Transaction["transactionID"], changes: Partial<Transaction>) => void;
@@ -82,12 +82,30 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   }
 },
 
-  addAccount: (a) =>
-    set((s) => ({ accounts: [...s.accounts, a] })),
+  addAccount: async (input) => {
+    const budgetID = get().budgetID;
+    console.log(input)
+    const res = await apiFetch(`/api/${budgetID}/accounts`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(await res.text());
 
-  removeAccount: (id) =>
-    set((s) => ({ accounts: s.accounts.filter((a) => a.accountID !== id) })),
+    const created = toAccount(await res.json());
+    set((s) => ({ accounts: [...s.accounts, created] }));
+    return created;
+  },
 
+  removeAccount: async (id) => {
+    const res = await apiFetch(`/api/accounts/${id}`, { method: "DELETE" });
+    if (!res.ok) throw new Error(await res.text());
+
+    // a 204 has no body, so don't call res.json() here
+    set((s) => ({
+      accounts: s.accounts.filter((a) => a.accountID !== id),
+      transactions: s.transactions.filter((t) => t.accountID !== id), // only if you cascade
+    }));
+  },
   addTransaction: async (t: Transaction) => {
   // drop the fake Math.random() id; the database generates the real one
   const { transactionID, ...payload } = t;

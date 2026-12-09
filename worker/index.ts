@@ -403,6 +403,66 @@ app.delete("/api/folders/:id", async (c) => {
   return c.json(204);
 });
 
+// ------ ACCOUNT API REQUESTS --------
+
+// POST /api/:budgetID/accounts
+app.post("/api/:budgetID/accounts", async (c) => {
+  const body = await c.req.json<{ name: string; type: string; balance?: number }>();
+  const budgetID = c.req.param("budgetID");
+  const userId = c.get("user").id;
+  const supabase = c.get("supabase");
+
+  if (!body.name) return c.json({ error: "name is required" }, 400);
+
+  // make sure the budget in the URL belongs to the signed-in user
+  const { data: budget } = await supabase
+    .from("budgets")
+    .select("id")
+    .eq("id", budgetID)
+    .eq("owner_id", userId)
+    .maybeSingle();
+  if (!budget) return c.json({ error: "Budget not found" }, 404);
+
+  const { data, error } = await supabase
+    .from("accounts")
+    .insert({
+      budget_id: budgetID,
+      name: body.name,
+      type: body.type,
+      starting_balance: body.balance ?? 0,
+      user_id: userId,
+    })
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Insert account failed:", error.message);
+    return c.json({ error: "Failed to create account" }, 500);
+  }
+  return c.json(data, 201);
+});
+
+// DELETE /api/accounts/:id
+app.delete("/api/accounts/:id", async (c) => {
+  const id = c.req.param("id");
+  const userId = c.get("user").id;
+  const supabase = c.get("supabase");
+
+  const { data, error } = await supabase
+    .from("accounts")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select("id");
+
+  if (error) {
+    console.error("Delete account failed:", error.message);
+    return c.json({ error: "Failed to delete account" }, 500);
+  }
+  if (!data || data.length === 0) return c.json({ error: "Account not found" }, 404);
+
+  return c.body(null, 204);
+});
 
 
 // -------  OTHER API REQUESTS  ---------
