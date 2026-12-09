@@ -96,6 +96,7 @@ const SplitEditor = ({ lines, onDone }: SplitEditorProps) => {
                 <td><input type="text" value={payee} placeholder="payee" onChange={(e) => setPayee(e.target.value)} /></td>
                 <td>
                     <Select
+                        classNamePrefix="workspace-select"
                         value={accountOptions.find((o) => o.value === accountID) ?? null}
                         options={accountOptions}
                         placeholder="Select account..."
@@ -113,6 +114,7 @@ const SplitEditor = ({ lines, onDone }: SplitEditorProps) => {
                     <td></td><td></td><td></td>
                     <td>
                         <Select
+                            classNamePrefix="workspace-select"
                             value={categoryOptions.find((o) => o.value === d.categoryID) ?? null}
                             options={categoryOptions}
                             placeholder="Select category..."

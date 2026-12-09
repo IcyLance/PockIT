@@ -99,6 +99,7 @@
 .budget-table {
   width: 100%;
   min-width: 650px;
+  border: 0;
   border-collapse: collapse;
   text-align: left;
   font-size: 15px;
@@ -115,6 +116,7 @@
 .budget-table th,
 .budget-table td {
   padding: 18px 20px;
+  border: 0;
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -128,11 +130,62 @@
 }
 
 .budget-table tbody th {
+  background: var(--surface-background);
   font-weight: 600;
 }
 
-.budget-table tbody tr:last-child > * {
+.budget-table tbody:last-of-type tr:last-child > * {
   border-bottom: none;
+}
+
+.budget-folder-row td {
+  background: var(--hover-background);
+}
+
+.budget-folder-content,
+.budget-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.budget-folder-content {
+  justify-content: space-between;
+}
+
+.budget-folder-toggle,
+.budget-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.budget-folder-toggle {
+  gap: 8px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.budget-folder-toggle:hover,
+.budget-icon-button:hover {
+  background: var(--border-color);
+}
+
+.budget-icon-button-delete {
+  color: var(--danger-color);
+}
+
+.budget-folder-toggle:focus-visible,
+.budget-icon-button:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 3px;
 }
 
 .budget-progress {

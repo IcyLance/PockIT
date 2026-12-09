@@ -55,7 +55,7 @@ export default function RegisterPage() {
       <SiteHeader />
       <main className="login-page">
       <section className="login-card" aria-labelledby="register-title">
-        <p className="login-brand">Pockit</p>
+        <p className="pockit-logo">PockIt</p>
         <h1 id="register-title">Create your account</h1>
         <p className="login-intro">Sign up to start managing your budget.</p>
 

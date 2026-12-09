@@ -22,14 +22,14 @@ export default function DatabaseAuth() {
   }
 
   if (session) {
-    return <button onClick={() => supabase!.auth.signOut()}>Sign out</button>;
+    return <button type="button" className="workspace-button" onClick={() => supabase!.auth.signOut()}>Sign out</button>;
   }
 
   return (
-    <form onSubmit={signIn}>
+    <form className="workspace-form" onSubmit={signIn}>
       <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required />
       <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" required />
-      <button type="submit">Log in</button>
+      <button type="submit" className="workspace-button workspace-button-primary">Log in</button>
       {message && <p role="alert">{message}</p>}
     </form>
   );
