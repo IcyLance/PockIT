@@ -65,7 +65,6 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
 
     const data = await res.json();
 
-    console.log("SPENT:", data.categorySpending); //debug
 
     set({
       budgetID: data.budgetID,
