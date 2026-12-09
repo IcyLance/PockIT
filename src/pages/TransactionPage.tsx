@@ -1,3 +1,4 @@
+
 import { useBudgetStore } from "../ts/store";
 import { useParams } from "react-router";
 import type { Transaction } from "../ts/interfaces";
@@ -12,8 +13,8 @@ import "@styles/TransactionPage.css";
 
 
 const TransactionPage = () => {
-    const transactions = useBudgetStore((s) => s.transactions)
-    const {id} = useParams()
+    const transactions = useBudgetStore((s) => s.transactions);
+    const { id } = useParams();
     const { session, loading } = useSession();
 
     const accountTransactions: Transaction[] = id ? transactions.filter(t => t.accountID === id) : transactions
@@ -22,17 +23,20 @@ const TransactionPage = () => {
     const userId = session?.user.id;
 
     useEffect(() => {
-        if (!userId) return; // not signed in yet
+        if (!userId) return;
 
         let cancelled = false;
 
         const load = async () => {
             try {
                 const res = await apiFetch("/api/transactions");
-                if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+
+                if (!res.ok) {
+                    throw new Error(`Request failed: ${res.status}`);
+                }
+
                 const data = await res.json();
 
-                // DB columns are snake_case and dates arrive as strings
                 const mapped: Transaction[] = data.map((t: any) => ({
                     transactionID: t.id, // adjust to match your Transaction interface
                     accountID: t.account_id,
@@ -53,6 +57,7 @@ const TransactionPage = () => {
         };
 
         load();
+
         return () => {
             cancelled = true;
         };
@@ -70,4 +75,4 @@ const TransactionPage = () => {
     
 }
 
-export default TransactionPage
+export default TransactionPage;
