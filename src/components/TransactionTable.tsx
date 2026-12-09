@@ -19,6 +19,16 @@ const TransactionTable = ({ transactions }: TransactionTableProps) => {
     Set<Transaction["transactionID"]>
   >(new Set());
   const removeTransactions = useBudgetStore((s) => s.removeTransactions);
+  const categories = useBudgetStore((s) => s.categories);
+  const categoryNames = useMemo(
+    () =>
+      new Map(
+        categories.map((category) => [category.categoryID, category.name]),
+      ),
+    [categories],
+  );
+  const getCategoryName = (id: string) =>
+    categoryNames.get(id) ?? (id ? "Unknown category" : "Uncategorized");
 
   const rows = useMemo(() => {
     const out: DisplayRow[] = [];
@@ -86,6 +96,7 @@ const TransactionTable = ({ transactions }: TransactionTableProps) => {
                 <TransactionRow
                   key={r.t.transactionID}
                   transaction={r.t}
+                  categoryName={getCategoryName(r.t.categoryID)}
                   selected={selectedIds.has(r.t.transactionID)}
                   onToggle={toggle}
                 />
@@ -93,6 +104,7 @@ const TransactionTable = ({ transactions }: TransactionTableProps) => {
                 <SplitRow
                   key={r.groupID}
                   lines={r.lines}
+                  getCategoryName={getCategoryName}
                   selected={r.lines.every((l) =>
                     selectedIds.has(l.transactionID),
                   )}

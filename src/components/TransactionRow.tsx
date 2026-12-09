@@ -5,11 +5,12 @@ import SplitEditor from "./SplitEditor"
 
 interface TransactionProps {
     transaction: Transaction
+    categoryName: string
     selected: boolean
     onToggle: (id: Transaction["transactionID"]) => void
 }
 
-const TransactionRow = ({ transaction, selected, onToggle }: TransactionProps) => {
+const TransactionRow = ({ transaction, categoryName, selected, onToggle }: TransactionProps) => {
     const [editable, setEditable] = useState(false)
     const [splitting, setSplitting] = useState(false)
 
@@ -45,7 +46,7 @@ const TransactionRow = ({ transaction, selected, onToggle }: TransactionProps) =
             </td>
             <td>{transaction.date.toLocaleDateString()}</td>
             <td>{transaction.payee}</td>
-            <td>{transaction.categoryID}</td>
+            <td>{categoryName}</td>
             <td>{transaction.memo}</td>
             {transaction.transactionType === "+" ? <td>{transaction.amount}</td> : <td></td>}
             {transaction.transactionType === "-" ? <td>{transaction.amount}</td> : <td></td>}
