@@ -1,12 +1,13 @@
+
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router";
 import { supabase } from "../lib/supabaseClient";
 import { Check, ExternalLink, SquarePen, X } from "lucide-react";
-import { Link } from "react-router";
 import "./ProfilePage.css";
 
 function ProfilePage() {
   const navigate = useNavigate();
+
   const [name, setName] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [editingEmail, setEditingEmail] = useState(false);
@@ -14,12 +15,15 @@ function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+
   useEffect(() => {
     const loadProfile = async () => {
       setLoading(true);
       let userLoaded = false;
+
       try {
         const { data, error } = await supabase.auth.getUser();
+
         if (error || !data.user) {
           const message = error?.message ?? "Not logged in.";
           setError(message);
@@ -29,6 +33,7 @@ function ProfilePage() {
 
         userLoaded = true;
         setEmail(data.user.email ?? null);
+
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
           .select("name")
@@ -43,15 +48,24 @@ function ProfilePage() {
           setName(profile.name);
         }
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Unable to load profile.";
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Unable to load profile.";
+
         setError(message);
-        if (!userLoaded) setAuthError(message);
+
+        if (!userLoaded) {
+          setAuthError(message);
+        }
       } finally {
         setLoading(false);
       }
     };
+
     loadProfile();
   }, []);
+
   return (
     <section className="profile-header">
       <header>
@@ -65,15 +79,22 @@ function ProfilePage() {
             {loading ? "Loading..." : error ? error : name ?? "No name set"}
           </dd>
         </div>
+
         <div className="profile-detail">
           <dt>Email</dt>
+
           <dd>
             {editingEmail ? (
               <form
                 className="profile-email-form"
-                onSubmit={(event) => { 
+                onSubmit={(event) => {
                   event.preventDefault();
-                  if (window.confirm("Are you sure you want to change your email?")) {
+
+                  if (
+                    window.confirm(
+                      "Are you sure you want to change your email?"
+                    )
+                  ) {
                     alert("Email change confirmed. Your email has been changed.");
                     setEditingEmail(false);
                   }
@@ -86,17 +107,33 @@ function ProfilePage() {
                   onChange={(event) => setNewEmail(event.target.value)}
                   required
                 />
-                <button type="submit" aria-label="Confirm email change" title="Confirm">
+
+                <button
+                  type="submit"
+                  aria-label="Confirm email change"
+                  title="Confirm"
+                >
                   <Check size={16} aria-hidden="true" />
                 </button>
-                <button type="button" aria-label="Cancel email change" title="Cancel" onClick={() => setEditingEmail(false)}>
+
+                <button
+                  type="button"
+                  aria-label="Cancel email change"
+                  title="Cancel"
+                  onClick={() => setEditingEmail(false)}
+                >
                   <X size={16} aria-hidden="true" />
                 </button>
               </form>
             ) : (
-              loading ? "Loading..." : authError ? authError : email ?? "No email set"
+              loading
+                ? "Loading..."
+                : authError
+                  ? authError
+                  : email ?? "No email set"
             )}
           </dd>
+
           {!editingEmail && (
             <button
               type="button"
@@ -112,52 +149,63 @@ function ProfilePage() {
             </button>
           )}
         </div>
+
         <div className="profile-detail">
           <dt>Change Password</dt>
-          <Link to="/profile/change-password" className="profile-icon-action" aria-label="Change Password">
+
+          <Link
+            to="/profile/change-password"
+            className="profile-icon-action"
+            aria-label="Change Password"
+          >
             <ExternalLink size={16} />
           </Link>
         </div>
       </dl>
+
       <dl className="profile-actions">
         <div className="profile-action">
-          <button type="button"
+          <button
+            type="button"
             onClick={() => {
-              const confirmed = window.confirm("Are you sure you want to logout?");
+              const confirmed = window.confirm(
+                "Are you sure you want to logout?"
+              );
 
               if (confirmed) {
-              alert("logout confirmed.");
-              supabase!.auth.signOut();
-              navigate("/");
-            } else {
-              alert("logout canceled.");
-            }
+                alert("logout confirmed.");
+                supabase!.auth.signOut();
+                navigate("/");
+              } else {
+                alert("logout canceled.");
+              }
             }}
           >
             Logout
           </button>
         </div>
+
         <div className="profile-action">
-          <button type="button"
+          <button
+            type="button"
             onClick={() => {
-              const confirmed = window.confirm("Are you sure you want to delete your account?");
+              const confirmed = window.confirm(
+                "Are you sure you want to delete your account?"
+              );
 
               if (confirmed) {
-              alert("account deletion confirmed.");
-            } else {
-              alert("account deletion canceled.");
-            }
+                alert("account deletion confirmed.");
+              } else {
+                alert("account deletion canceled.");
+              }
             }}
           >
             Delete Account
           </button>
         </div>
       </dl>
-
     </section>
   );
-};
-  );
-};
+}
 
 export default ProfilePage;
