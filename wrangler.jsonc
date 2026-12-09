@@ -19,8 +19,8 @@
   },
   "previews": {
     "vars": {
-      "SUPABASE_URL": "<REPLACE_ME>",
-      "SUPABASE_PUBLISHABLE_KEY": "<REPLACE_ME>"
+      "SUPABASE_URL": "https://fzeesekfnobuhjioprhy.supabase.co",
+      "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_COH2EpdSHwnTYMicCh5ALg_1YAlbz55"
     }
   }
 }
