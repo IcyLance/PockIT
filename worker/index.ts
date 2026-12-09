@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { createClient, SupabaseClient, type User } from "@supabase/supabase-js";
 import type { Category, CategoryTarget, Folder, Transaction } from "../src/ts/interfaces";
+import { fromTransaction } from "../src/ts/mappers"
 
 type Bindings = { SUPABASE_URL: string; SUPABASE_PUBLISHABLE_KEY: string };
 type Variables = { supabase: SupabaseClient, user: User };
@@ -40,9 +41,12 @@ app.get("/api/load-user", async (c) => {
     .eq("owner_id", userId)
     .maybeSingle();
 
-    //console.log(`error: ${budgetError}`)
 
   if (budgetError) return c.json({ error: "Failed to load budget" }, 500);;
+
+  const now = new Date();
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
   // Load budget data simultaneously
   const [
@@ -51,16 +55,22 @@ app.get("/api/load-user", async (c) => {
     folders,
     targets,
     transactions,
+    spending,
   ] = await Promise.all([
     supabase.from("accounts").select("*").eq("user_id", userId),
-    supabase.from("categories").select("*").eq("user_id", userId),
-    supabase.from("folders").select("*").eq("user_id", userId),
-    supabase.from("category-targets").select("*").eq("user_id", userId),
+    supabase.from("categories").select("id, budget_id, folder_id, name, color").eq("user_id", userId),
+    supabase.from("folders").select("id, budget_id, name").eq("user_id", userId),
+    supabase.from("category-targets").select("category_id, allocated_amount, period, does_repeat").eq("user_id", userId),
     supabase.from("transactions")
       .select("*")
       // .eq("user_id", userId)
       .order("date", { ascending: false })
       .limit(100),
+      supabase.rpc("category_spending", {
+        p_user_id: userId,
+        start_date: fmt(start),
+        end_date: fmt(now),
+      }),
   ]);
 
     // Check errors
@@ -69,7 +79,8 @@ app.get("/api/load-user", async (c) => {
     categories.error ||
     folders.error ||
     targets.error ||
-    transactions.error
+    transactions.error ||
+    spending.error
   ) {
     return c.json({ error: "Failed to load budget data" }, 500);
   }
@@ -81,13 +92,14 @@ app.get("/api/load-user", async (c) => {
     folders: folders.data,
     categoryTargets: targets.data,
     transactions: transactions.data,
+    categorySpending: spending.data,
   });
 });
 
 
 // ------ CATEGORY API REQUESTS --------
 
-// GET /api/categories
+// GET /api/categories 
 app.get("/api/:budgetID/categories", async (c) => {
   const budgetID = c.req.param('budgetID')
   const { data, error } = await c.get("supabase")
@@ -103,16 +115,18 @@ app.get("/api/:budgetID/categories", async (c) => {
   }
   return c.json(data);
 });
-
+ 
 // POST /api/categories
+// create a category
 app.post("/api/:budgetID/categories", async (c) => {
   const body = await c.req.json<{ name: string, folderID?: string | null;}>();
   if (!body.name) return c.json({ error: "name is required" }, 400);
-  const budgetID = c.req.param('budgetID')
-
+  const budgetID = c.req.param('budgetID');
+  const userId = c.get("user").id;
+ 
   const { data, error } = await c.get("supabase")
     .from("categories")
-    .insert({ name: body.name, budget_id: budgetID, folder_id: body.folderID })
+    .insert({ name: body.name, budget_id: budgetID, folder_id: body.folderID, user_id: userId })
     .select()
     .single()
     .overrideTypes<Category>();
@@ -121,25 +135,48 @@ app.post("/api/:budgetID/categories", async (c) => {
   return c.json(data, 201);
 });
 
-// DELETE /api/categories
-// deletes category & associated category target
-// NOTE: make sure we enable ON DELETE CASCADE on the foreign key categoryID for this to work as expected
-app.delete("/api/:budgetID/categories", async (c) => {
-  const body = await c.req.json<{ categoryID: string }>();
-  if (!body.categoryID) return c.json({ error: "Bad Request: Unable to delete category" }, 400);
-
+// PATCH req to update a category on budgetID
+app.patch("/api/:budgetID/categories", async (c) => {
+  const body = await c.req.json<{ categoryID: string, name: string, folderID?: string | null;}>();
+  if (!body.name) return c.json({ error: "name is required" }, 400);
+ 
   const { data, error } = await c.get("supabase")
     .from("categories")
-    .delete()
-    .eq('categoryID', body.categoryID)
+    .update({ name: body.name, folder_id: body.folderID })
+    .eq("id", body.categoryID)
+    .select()
+    .single()
+    .overrideTypes<Category>();
 
-  if (error) return c.json({ error: "Failed to delete category" }, 500);
+  if (error) return c.json({ error: "Failed to create category" }, 500);
+  return c.json(data, 200);
+});
+
+// DELETE /api/categories 
+// delete a category & associated category target
+app.delete("/api/categories/:id", async (c) => {
+  const id = c.req.param('id');
+  if (!id) return c.json({ error: "Bad Request: Unable to delete category" }, 400);
+
+  const { error: targetError } = await c.get("supabase")
+    .from("category-targets")
+    .delete()
+    .eq('category_id', id);
+
+  const { error : categoryError } = await c.get("supabase")
+    .from("categories")
+    .delete()
+    .eq('id', id);
+
+  if (categoryError) return c.json({ error: "Failed to delete category" }, 500);
+  if (targetError) return c.json({ error: "Failed to delete category target" }, 500);
+
   return c.json(204);
 });
 
 
 
-// -------  CATEGORY TARGET API REQUESTS  -----------
+
 app.post("/api/transactions", async (c) => {
   const body = await c.req.json<Transaction>();
   const userId = c.get("user").id;
@@ -157,7 +194,7 @@ app.post("/api/transactions", async (c) => {
       transaction_type: body.transactionType,
       date: body.date,
       is_locked: body.locked,
-      is_dupe: body.duplicate,
+      split_id: body.splitID,
       category_id: body.categoryID,
       memo: body.memo,
       user_id: userId,
@@ -170,6 +207,46 @@ app.post("/api/transactions", async (c) => {
     return c.json({ error: "Failed to create transaction" }, 500);
   }
   return c.json(data, 201);
+});
+
+
+// POST /api/transactions/replace
+// Atomically deletes `removeIDs` and inserts `rows` (used for editing/creating splits)
+app.post("/api/transactions/replace", async (c) => {
+  const body = await c.req.json<{ removeIDs: string[]; rows: Transaction[] }>();
+  const dbRows = body.rows.map(fromTransaction)
+
+  if (!Array.isArray(body.removeIDs) || !Array.isArray(body.rows) || body.rows.length === 0) {
+    return c.json({ error: "removeIDs and rows are required" }, 400);
+  }
+  if (dbRows.length > 50) {
+    return c.json({ error: "Too many lines" }, 400);
+  }
+
+  // Split invariants: multiple lines must share a split_id, account, payee and date
+  if (dbRows.length > 1) {
+    const [first] = dbRows;
+    const consistent = dbRows.every(
+      (r) =>
+        r.split_id &&
+        r.split_id === first.split_id &&
+        r.account_id === first.account_id &&
+        r.payee === first.payee &&
+        r.date === first.date
+    );
+    if (!consistent) return c.json({ error: "Split lines must share split, account, payee and date" }, 400);
+  }
+
+  const { error } = await c.get("supabase").rpc("replace_transactions", {
+    remove_ids: body.removeIDs,
+    new_rows: dbRows,
+  });
+
+  if (error) {
+    console.error("replace_transactions failed:", error);
+    return c.json({ error: "Failed to save transactions" }, 500);
+  }
+  return c.body(null, 204);
 });
 
 app.get("/api/transactions", async (c) => {
@@ -185,7 +262,7 @@ app.get("/api/transactions", async (c) => {
   return c.json(data);
 });
 
-
+// -------  CATEGORY TARGET API REQUESTS  -----------
 // GET /api/category-targets
 app.get("/api/category-targets", async (c) => {
   const { data, error } = await c.get("supabase")
@@ -202,14 +279,15 @@ app.get("/api/category-targets", async (c) => {
 });
 
 // POST /api/category-targets
-app.post("/api/categories-targets", async (c) => {
-  const body = await c.req.json<{ categoryID: String, target: string }>();
-  if (!body.target) return c.json({ error: "target field is required" }, 400);
+app.post("/api/category-targets", async (c) => {
+  const body = await c.req.json<{ categoryID: string, amount: number }>();
+  if (!body.amount) return c.json({ error: "target field is required" }, 400);
   if (!body.categoryID) return c.json({ error: "categoryID is required" }, 400);
+  const userId = c.get("user").id;
 
   const { data, error } = await c.get("supabase")
     .from("category-targets")
-    .insert({ categoryID: body.categoryID, target: Number(body.target) })
+    .insert({ category_id: body.categoryID, allocated_amount: body.amount, user_id: userId })
     .select()
     .single()
     .overrideTypes<CategoryTarget>();
@@ -218,12 +296,31 @@ app.post("/api/categories-targets", async (c) => {
   return c.json(data, 201);
 });
 
+// PATCH /api/category-targets
+app.patch("/api/category-targets", async (c) => {
+  const body = await c.req.json<{ categoryID: string, amount: number }>();
+  if (!body.amount) return c.json({ error: "target field is required" }, 400);
+  if (!body.categoryID) return c.json({ error: "categoryID is required" }, 400);
+  
+
+  const { data, error } = await c.get("supabase")
+    .from("category-targets")
+    .update({ allocated_amount: body.amount })
+    .eq("category_id", body.categoryID)
+    .select()
+    .single()
+    .overrideTypes<CategoryTarget>();
+
+  if (error) return c.json({ error: "Failed to create category targets" }, 500);
+  return c.json(data, 200);
+});
+
 // DELETE /api/category-targets
 app.delete("/api/category-targets", async (c) => {
   const body = await c.req.json<{ categoryID: string }>();
   if (!body.categoryID) return c.json({ error: "Bad Request: Unable to delete category target" }, 400);
 
-  const { data, error } = await c.get("supabase")
+  const { error } = await c.get("supabase")
     .from("categoryTargets")
     .delete()
     .eq('categoryID', body.categoryID)
@@ -251,13 +348,15 @@ app.get("/api/folders", async (c) => {
 });
 
 // POST /api/folders
-app.post("/api/folders", async (c) => {
+app.post("/api/:budgetID/folders", async (c) => {
   const body = await c.req.json<{ name: string }>();
+  const budgetID = c.req.param('budgetID');
   if (!body.name) return c.json({ error: "name is required" }, 400);
+  const userId = c.get("user").id;
 
   const { data, error } = await c.get("supabase")
     .from("folders")
-    .insert({ name: body.name })
+    .insert({ name: body.name, user_id: userId, budget_id: budgetID })
     .select()
     .single()
     .overrideTypes<Folder>();
@@ -266,19 +365,44 @@ app.post("/api/folders", async (c) => {
   return c.json(data, 201);
 });
 
-// DELETE /api/folders
-app.delete("/api/folders", async (c) => {
-  const body = await c.req.json<{ fikderID: string }>();
-  if (!body.fikderID) return c.json({ error: "Bad Request: Unable to delete folder" }, 400);
+// PATCH /api/folders
+app.patch("/api/folders", async (c) => {
+  const body = await c.req.json<{ name: string, folderID: string }>();
+  const budgetID = c.req.param('budgetID');
+  if (!body.name) return c.json({ error: "name is required" }, 400);
+  if (!body.folderID) return c.json({ error: "id is required" }, 400);
 
   const { data, error } = await c.get("supabase")
     .from("folders")
-    .delete()
-    .eq('folderID', body.fikderID)
+    .update({ name: body.name })
+    .eq("id", body.folderID)
+    .select()
+    .single()
+    .overrideTypes<Folder>();
 
-  if (error) return c.json({ error: "Failed to delete folder" }, 500);
+  if (error) return c.json({ error: "Failed to create folder" }, 500);
+  return c.json(data, 201);
+});
+
+// DELETE /api/folders/:id
+app.delete("/api/folders/:id", async (c) => {
+  const folderID = c.req.param("id");
+
+  const { error: categoryError } = await c.get("supabase")
+    .from("categories")
+    .update({ folder_id: null })
+    .eq('folder_id', folderID)
+
+  const { error: folderError } = await c.get("supabase")
+    .from("folders")
+    .delete()
+    .eq('id', folderID)
+
+  if (categoryError) return c.json({ error: "Failed to remove folder_id from associated categories" }, 500);
+  if (folderError) return c.json({ error: "Failed to delete folder" }, 500);
   return c.json(204);
 });
+
 
 
 // -------  OTHER API REQUESTS  ---------

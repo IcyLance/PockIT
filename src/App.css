@@ -22,12 +22,12 @@ table {
 }
 
 table, th, td{
-  border: 1px solid lightgrey;
+  border: 1px solid var(--border-color);
   border-collapse: collapse;
 }
 
 th {
-  background-color: rgb(191, 181, 175);
+  background-color: var(--border-color);
 }
 
 .hero {
@@ -200,12 +200,12 @@ main {
   min-width: 0;
   padding: 32px;
   box-sizing: border-box;
-  background: #f7f8fa;
-  color: #1f2937;
+  background: var(--page-background);
+  color: var(--text-color);
 }
 
 main > h1 {
   margin: 0 0 24px;
   font-size: 32px;
-  color: #1f2937;
+  color: var(--text-color);
 }

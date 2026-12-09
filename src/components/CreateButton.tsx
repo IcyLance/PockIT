@@ -1,14 +1,4 @@
-import type { CSSProperties, MouseEventHandler } from "react";
-
-const buttonStyle: CSSProperties = {
-  backgroundColor: "#000000",
-  color: "#ffffff",
-  border: "none",
-  borderRadius: "8px",
-  padding: "10px 16px",
-  fontSize: "16px",
-  cursor: "pointer",
-};
+import type { MouseEventHandler } from "react";
 
 type CreateButtonProps = {
   text: string;
@@ -17,7 +7,7 @@ type CreateButtonProps = {
 
 function CreateButton({ text, onClick }: CreateButtonProps) {
   return (
-    <button onClick={onClick} style={buttonStyle}>
+    <button type="button" className="workspace-button workspace-button-primary" onClick={onClick}>
       + {text}
     </button>
   );

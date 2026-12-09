@@ -16,21 +16,21 @@ type CategoryFormProps = {
   category?: Category & { target?: number; folder?: string };
 };
 
-type FolderOption = { value: string; label: string };
+type FolderOption = { folderID: string; label: string };
 
 function CategoryForm({ onSubmit, onCancel, category }: CategoryFormProps) {
   const isEditing = category !== undefined;
 
   const folders = useBudgetStore((s) => s.folders);
   const folderOptions = useMemo<FolderOption[]>(
-    () => folders.map((f) => ({ value: f.folderID, label: f.name })),
+    () => folders.map((f) => ({ folderID: f.folderID, label: f.name })),
     [folders],
   );
 
   const [name, setName] = useState(category?.name ?? "");
   const [target, setTarget] = useState(category?.target?.toString() ?? "");
   const [folder, setFolder] = useState<FolderOption | null>(
-    folderOptions.find((o) => o.value === category?.folder) ?? null,
+    folderOptions.find((o) => o.folderID === category?.folder) ?? null,
   );
 
   const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
@@ -51,12 +51,12 @@ function CategoryForm({ onSubmit, onCancel, category }: CategoryFormProps) {
     onSubmit({
       name: name.trim(),
       target: target === "" ? undefined : Number(target),
-      folder: folder?.label,
+      folder: folder?.folderID,
     });
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="workspace-form" onSubmit={handleSubmit}>
       <h2>{isEditing ? "Edit Category" : "Create Category"}</h2>
       <input
         name="categoryName"
@@ -76,19 +76,18 @@ function CategoryForm({ onSubmit, onCancel, category }: CategoryFormProps) {
         onChange={(e) => setTarget(e.target.value)}
       />
       <Select<FolderOption>
+        classNamePrefix="workspace-select"
         options={folderOptions}
         value={folder}
         onChange={(option) => setFolder(option)}
         placeholder="Select a folder"
         isClearable
       />
-      <div
-        style={{ display: "flex", gap: "8px", justifyContent: "space-between" }}
-      >
-        <button type="button" onClick={onCancel}>
+      <div className="workspace-form-actions">
+        <button type="button" className="workspace-button" onClick={onCancel}>
           Cancel
         </button>
-        <button type="submit">{isEditing ? "Save" : "Create"}</button>
+        <button type="submit" className="workspace-button workspace-button-primary">{isEditing ? "Save" : "Create"}</button>
       </div>
     </form>
   );

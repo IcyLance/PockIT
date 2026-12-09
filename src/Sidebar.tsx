@@ -4,22 +4,14 @@ import {
   LayoutDashboard,
   Wallet,
   ArrowLeftRight,
-  UserRound,
-  Settings,
   HelpCircle,
 } from "lucide-react";
 import { useBudgetStore } from "./ts/store";
 
 const navItems = [
-  { name: "Dashboard", path: "/", icon: LayoutDashboard },
+  { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { name: "Accounts", path: "/accounts", icon: Wallet },
-  { name: "Transactions", path: "/transactions", icon: ArrowLeftRight },
-];
-
-const bottomItems = [
-  { name: "Profile", path: "/profile", icon: UserRound },
-  { name: "Settings", path: "/settings", icon: Settings },
-  { name: "Help", path: "/help", icon: HelpCircle },
+  { name: "All Transactions", path: "/transactions", icon: ArrowLeftRight },
 ];
 
 const Sidebar = () => {
@@ -27,10 +19,6 @@ const Sidebar = () => {
 
   return (
     <aside className="sidebar">
-      <div className="sidebar-logo">
-        <h2>Pockit</h2>
-      </div>
-
       <nav className="sidebar-nav">
         <p className="nav-label">MENU</p>
 
@@ -41,7 +29,7 @@ const Sidebar = () => {
             <NavLink
               key={item.name}
               to={item.path}
-              end={item.path === "/"}
+              end={item.path === "/transactions"}
               className="nav-item"
             >
               <Icon size={20} />
@@ -66,16 +54,10 @@ const Sidebar = () => {
       </nav>
 
       <div className="sidebar-bottom">
-        {bottomItems.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <NavLink key={item.name} to={item.path} className="nav-item">
-              <Icon size={20} />
-              <span>{item.name}</span>
-            </NavLink>
-          );
-        })}
+        <NavLink to="/help" className="nav-item">
+          <HelpCircle size={20} />
+          <span>Help</span>
+        </NavLink>
       </div>
     </aside>
   );

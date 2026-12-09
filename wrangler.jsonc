@@ -15,6 +15,6 @@
   },
   "vars": {
     "SUPABASE_URL": "https://fzeesekfnobuhjioprhy.supabase.co",  // supabase vars for backend
-    "SUPABASE_ANON_KEY": "sb_publishable_COH2EpdSHwnTYMicCh5ALg_1YAlbz55"
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_COH2EpdSHwnTYMicCh5ALg_1YAlbz55"
   }
 }

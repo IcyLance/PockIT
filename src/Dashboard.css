@@ -1,16 +1,18 @@
 .dashboard {
   padding: 0;
-  color: #1f2937;
+  color: var(--text-color);
 }
 
 .dashboard h2 {
   margin: 0 0 8px;
-  color: #1f2937;
+  color: var(--text-color);
 }
 
-.dashboard-description {
-  margin: 0 0 24px;
-  color: #6b7280;
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
 }
 
 .add-category-button {
@@ -18,19 +20,19 @@
   margin-bottom: 20px;
   border: none;
   border-radius: 8px;
-  background: #7c3aed;
-  color: #ffffff;
+  background: var(--primary-background);
+  color: var(--primary-text);
   font: inherit;
   cursor: pointer;
 }
 
 .add-category-button:hover {
-  background: #6d28d9;
+  background: var(--primary-hover);
 }
 
 .add-category-button:focus-visible,
 .category-form input:focus-visible {
-  outline: 3px solid #7c3aed;
+  outline: 3px solid var(--focus-color);
   outline-offset: 3px;
 }
 
@@ -40,18 +42,18 @@
   max-width: 400px;
   margin-bottom: 24px;
   padding: 20px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface-background);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
 }
 
 .category-form input {
   min-width: 0;
   padding: 10px;
-  border: 1px solid #9ca3af;
+  border: 1px solid var(--border-color);
   border-radius: 6px;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--surface-background);
+  color: var(--text-color);
   font: inherit;
 }
 
@@ -60,7 +62,7 @@
 }
 
 .category-form [role="alert"] {
-  color: #b91c1c;
+  color: var(--danger-color);
 }
 
 .budget-summary {
@@ -71,14 +73,14 @@
 
 .budget-card {
   padding: 24px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface-background);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
 }
 
 .budget-card p {
   margin: 0 0 12px;
-  color: #6b7280;
+  color: var(--text-color);
 }
 
 .budget-card h3 {
@@ -89,8 +91,8 @@
 .budget-table-container {
   margin-top: 24px;
   overflow-x: auto;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface-background);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
 }
 
@@ -107,18 +109,18 @@
   text-align: left;
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--text-color);
 }
 
 .budget-table th,
 .budget-table td {
   padding: 18px 20px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .budget-table thead {
-  background: #f9fafb;
-  color: #6b7280;
+  background: var(--border-color);
+  color: var(--text-color);
 }
 
 .budget-table thead th {
@@ -145,29 +147,57 @@
   border: none;
   border-radius: 999px;
   overflow: hidden;
-  background: #e5e7eb;
-  accent-color: #7c3aed;
+  background: var(--border-color);
+  accent-color: var(--primary-background);
 }
 
 .budget-progress progress::-webkit-progress-bar {
-  background: #e5e7eb;
+  background: var(--border-color);
   border-radius: 999px;
 }
 
 .budget-progress progress::-webkit-progress-value {
-  background: #7c3aed;
+  background: var(--primary-background);
   border-radius: 999px;
 }
 
 .budget-progress progress::-moz-progress-bar {
-  background: #7c3aed;
+  background: var(--primary-background);
   border-radius: 999px;
 }
 
 .budget-progress span {
   min-width: 40px;
-  color: #6b7280;
+  color: var(--text-color);
   font-size: 13px;
+}
+
+.budget-actions-trigger {
+  color: var(--text-color);
+}
+
+.budget-actions-menu {
+  border-color: var(--border-color);
+  background: var(--surface-background);
+}
+
+.budget-actions-item {
+  color: var(--text-color);
+}
+
+.budget-actions-delete {
+  color: var(--danger-color);
+}
+
+.budget-actions-trigger:hover,
+.budget-actions-item:hover {
+  background: var(--hover-background);
+}
+
+.budget-actions-trigger:focus-visible,
+.budget-actions-item:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 3px;
 }
 
 @media (max-width: 700px) {

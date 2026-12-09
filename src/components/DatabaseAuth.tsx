@@ -29,7 +29,7 @@ export default function DatabaseAuth() {
     <form onSubmit={signIn}>
       <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required />
       <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" required />
-      <button type="submit">Sign in</button>
+      <button type="submit">Log in</button>
       {message && <p role="alert">{message}</p>}
     </form>
   );

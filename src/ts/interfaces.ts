@@ -8,7 +8,7 @@ export interface Transaction {
     transactionType: string,
     date: Date,
     locked: boolean,
-    duplicate: boolean
+    splitID: string | null
 }
 
 export interface Category {
@@ -17,6 +17,11 @@ export interface Category {
     folderID?: string,
     name: string,
     color?: string,
+}
+
+export interface CategorySpending {
+  categoryID: string;
+  amount: number;
 }
 
 export interface CategoryTarget {

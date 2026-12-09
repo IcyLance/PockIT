@@ -41,8 +41,8 @@ function Modal({ isOpen, onClose, children }: ModalProps) {
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: "white",
-          color: "black",
+          background: "var(--surface-background)",
+          color: "var(--text-color)",
           padding: "24px",
           borderRadius: "8px",
           maxWidth: "90vw",

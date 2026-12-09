@@ -6,6 +6,8 @@ import TransactionTable from "../components/TransactionTable";
 import { useEffect } from "react";
 import { useSession } from "../hooks/useSession";
 import { apiFetch } from "../lib/api";
+import "../Workspace.css";
+import "./TransactionPage.css";
 
 const TransactionPage = () => {
     const transactions = useBudgetStore((s) => s.transactions);
@@ -41,7 +43,7 @@ const TransactionPage = () => {
                     transactionType: t.transaction_type,
                     date: new Date(t.date),
                     locked: t.is_locked,
-                    duplicate: t.is_dupe,
+                    splitID: t.split_id,
                     categoryID: t.category_id,
                     memo: t.memo,
                 }));
