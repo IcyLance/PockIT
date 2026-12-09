@@ -1,3 +1,6 @@
+import { useRef, useState } from "react"
+import ConfirmationDialog from "./ConfirmationDialog"
+
 interface SelectionPopupProps {
     count: number
     onClose: () => void
@@ -5,6 +8,9 @@ interface SelectionPopupProps {
 }
 
 const SelectionPopup = ({ count, onClose, onDelete }: SelectionPopupProps) => {
+    const [confirmOpen, setConfirmOpen] = useState(false)
+    const deleteButtonRef = useRef<HTMLButtonElement>(null)
+
     if (count === 0) return null
 
     return (
@@ -18,9 +24,24 @@ const SelectionPopup = ({ count, onClose, onDelete }: SelectionPopupProps) => {
                 x
             </button>
             <span>{count} selected</span>
-            <button type="button" className="selection-popup-delete" onClick={onDelete}>
-                Delete 
+            <button ref={deleteButtonRef} type="button" className="selection-popup-delete" onClick={() => setConfirmOpen(true)}>
+                Delete
             </button>
+            {confirmOpen && (
+                <ConfirmationDialog
+                    title="Delete transactions?"
+                    description={`Remove ${count} selected ${count === 1 ? "transaction" : "transactions"} from this view? This does not yet delete them from the database.`}
+                    confirmLabel="Delete"
+                    onCancel={() => {
+                        setConfirmOpen(false)
+                        deleteButtonRef.current?.focus()
+                    }}
+                    onConfirm={() => {
+                        setConfirmOpen(false)
+                        onDelete()
+                    }}
+                />
+            )}
         </div>
     )
 }

@@ -1,0 +1,51 @@
+.confirmation-dialog {
+  width: min(400px, calc(90vw - 48px));
+  text-align: left;
+}
+
+.confirmation-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+}
+
+.confirmation-dialog p {
+  line-height: 1.5;
+}
+
+.confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.confirmation-actions button {
+  padding: 10px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface-background);
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.confirmation-actions button:hover {
+  background: var(--hover-background);
+}
+
+.confirmation-actions .confirmation-primary {
+  border-color: var(--primary-background);
+  background: var(--primary-background);
+  color: var(--primary-text);
+}
+
+.confirmation-actions .confirmation-primary:hover {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+}
+
+.confirmation-actions button:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 3px;
+}

@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { Check, ExternalLink, SquarePen, X } from "lucide-react";
 import { Link } from "react-router";
+import ConfirmationDialog from "../components/ConfirmationDialog";
 import "@styles/ProfilePage.css";
 
 function ProfilePage() {
-  const navigate = useNavigate();
   const [name, setName] = useState<string | null>(null);
   const [email, setEmail] = useState<string | null>(null);
   const [editingEmail, setEditingEmail] = useState(false);
@@ -14,6 +13,18 @@ function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteConfirmed, setDeleteConfirmed] = useState(false);
+  const [emailDialogOpen, setEmailDialogOpen] = useState(false);
+  const deleteButtonRef = useRef<HTMLButtonElement>(null);
+  const emailConfirmRef = useRef<HTMLButtonElement>(null);
+
+  function closeDeleteDialog() {
+    setDeleteDialogOpen(false);
+    setDeleteConfirmed(false);
+    deleteButtonRef.current?.focus();
+  }
+
   useEffect(() => {
     const loadProfile = async () => {
       setLoading(true);
@@ -73,10 +84,7 @@ function ProfilePage() {
                 className="profile-email-form"
                 onSubmit={(event) => { 
                   event.preventDefault();
-                  if (window.confirm("Are you sure you want to change your email?")) {
-                    alert("Email change confirmed. Your email has been changed.");
-                    setEditingEmail(false);
-                  }
+                  setEmailDialogOpen(true);
                 }}
               >
                 <input
@@ -86,7 +94,7 @@ function ProfilePage() {
                   onChange={(event) => setNewEmail(event.target.value)}
                   required
                 />
-                <button type="submit" aria-label="Confirm email change" title="Confirm">
+                <button ref={emailConfirmRef} type="submit" aria-label="Confirm email change" title="Confirm">
                   <Check size={16} aria-hidden="true" />
                 </button>
                 <button type="button" aria-label="Cancel email change" title="Cancel" onClick={() => setEditingEmail(false)}>
@@ -121,39 +129,42 @@ function ProfilePage() {
       </dl>
       <dl className="profile-actions">
         <div className="profile-action">
-          <button type="button"
-            onClick={() => {
-              const confirmed = window.confirm("Are you sure you want to logout?");
-
-              if (confirmed) {
-              alert("logout confirmed.");
-              supabase!.auth.signOut();
-              navigate("/");
-            } else {
-              alert("logout canceled.");
-            }
-            }}
-          >
-            Logout
-          </button>
-        </div>
-        <div className="profile-action">
-          <button type="button"
-            onClick={() => {
-              const confirmed = window.confirm("Are you sure you want to delete your account?");
-
-              if (confirmed) {
-              alert("account deletion confirmed.");
-            } else {
-              alert("account deletion canceled.");
-            }
-            }}
+          <button
+            ref={deleteButtonRef}
+            type="button"
+            onClick={() => setDeleteDialogOpen(true)}
           >
             Delete Account
           </button>
         </div>
       </dl>
 
+      {deleteDialogOpen && (
+        <ConfirmationDialog
+          title="Delete account?"
+          description={deleteConfirmed
+            ? "Account deletion is not available yet. Your account and data have not been deleted."
+            : "Account deletion is not available yet. Confirming will not delete your account or data."}
+          onCancel={closeDeleteDialog}
+          onConfirm={deleteConfirmed ? closeDeleteDialog : () => setDeleteConfirmed(true)}
+          showCancel={!deleteConfirmed}
+          confirmLabel={deleteConfirmed ? "Close" : "Confirm"}
+        />
+      )}
+      {emailDialogOpen && (
+        <ConfirmationDialog
+          title="Change email?"
+          description="Email changes are not available yet. Confirming will not change your email."
+          onCancel={() => {
+            setEmailDialogOpen(false);
+            emailConfirmRef.current?.focus();
+          }}
+          onConfirm={() => {
+            setEmailDialogOpen(false);
+            setEditingEmail(false);
+          }}
+        />
+      )}
     </section>
   );
 }
