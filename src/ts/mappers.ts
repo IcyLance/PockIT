@@ -31,7 +31,13 @@ export const toAccount = (r: any): Account => ({
   budgetID: r.budget_id,
   name: r.name,
   type: r.type,
-  balance: r.balance,
+  balance: r.starting_balance,
+});
+
+export const fromAccount = ( a: Omit<Account, "accountID" | "budgetID">) => ({
+  name: a.name,
+  type: a.type,
+  starting_balance: a.balance,
 });
 
 export const toCategory = (r: any): Category => ({
