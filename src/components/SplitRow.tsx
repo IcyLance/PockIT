@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { SquarePen } from "lucide-react"
 import type { Transaction } from "../ts/interfaces"
 import SplitEditor from "./SplitEditor"
 
@@ -17,18 +18,12 @@ const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps)
   const [editing, setEditing] = useState(false)
 
   if (editing) {
-    return <SplitEditor lines={lines} onDone={() => { setEditing(false); onToggle()}} />
+    return <SplitEditor lines={lines} onDone={() => { setEditing(false); if (selected) onToggle() }} />
   }
 
   return (
     <>
-      <tr onClick={() => {        
-        if(selected)
-            setEditing((d) => !d)
-        else
-            onToggle()
-        
-      }}>
+      <tr onClick={onToggle}>
         <td onClick={e => e.stopPropagation()}>
           <input type="checkbox" checked={selected} onChange={onToggle} />
         </td>
@@ -42,20 +37,25 @@ const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps)
         <td></td>
         <td>{net > 0 ? net : ""}</td>
         <td>{net < 0 ? net : ""}</td>
+        <td>
+          <button type="button" className="transaction-edit-button"
+            aria-label={`Edit split transaction for ${first.payee}`}
+            onClick={(event) => {
+              event.stopPropagation()
+              setEditing(true)
+            }}>
+            <SquarePen size={16} aria-hidden="true" /> Edit
+          </button>
+        </td>
       </tr>
       {open && lines.map(l => (
-        <tr key={l.transactionID} onClick={() => {        
-        if(selected)
-            setEditing((d) => !d)
-        else
-            onToggle()
-        
-      }}>
+        <tr key={l.transactionID} onClick={onToggle}>
           <td></td><td></td><td></td>
           <td>{getCategoryName(l.categoryID)}</td>
           <td>{l.memo}</td>
           <td>{l.transactionType === "+" ? l.amount : ""}</td>
           <td>{l.transactionType === "-" ? l.amount : ""}</td>
+          <td></td>
         </tr>
       ))}
     </>

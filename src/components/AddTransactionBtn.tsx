@@ -7,6 +7,8 @@ import SplitEditor from "./SplitEditor"
 
 interface AddTransacrionBtnProps {
     t?: Transaction
+    selected?: boolean
+    onToggle?: () => void
     onDone?: () => void
     onSplit?: () => void
 }
@@ -64,14 +66,14 @@ function successSubmit(t: Transaction, handleSave: (tx: Transaction) => void) {
     handleSave(t);
 }
 
-const AddTransacrionBtn = ({t, onDone, onSplit}: AddTransacrionBtnProps) => {
+const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: AddTransacrionBtnProps) => {
     const payeeInput = useRef<HTMLInputElement>(null)
     const amountInput = useRef<HTMLInputElement>(null)
     const typeInput = useRef("+")
     const dateInput = useRef<HTMLInputElement>(null)
     const memoInput = useRef<HTMLInputElement>(null)
-    const accInput = useRef<string>("")
-    const categoryInput = useRef<string>("")
+    const accInput = useRef<string>(t?.accountID ?? "")
+    const categoryInput = useRef<string>(t?.categoryID ?? "")
     const menuPortalTarget = typeof document === "undefined" ? undefined : document.body
 
     // only used in "add" mode: swaps the add row for a blank split editor
@@ -105,13 +107,11 @@ const AddTransacrionBtn = ({t, onDone, onSplit}: AddTransacrionBtnProps) => {
     }
 
     if(t){
-        accInput.current = t.accountID
-        categoryInput.current = t.categoryID
         return(
             <>
             <tr>
                 <td>
-                    <input type="checkbox" defaultChecked></input>
+                    <input type="checkbox" checked={selected} onChange={onToggle} aria-label="Select transaction"></input>
                 </td>
                 <td>
                     <input type="date" ref={dateInput} defaultValue={t.date.toISOString().split('T')[0]} ></input>
