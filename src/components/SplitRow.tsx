@@ -4,11 +4,12 @@ import SplitEditor from "./SplitEditor"
 
 interface SplitRowProps {
     lines: Transaction[],
+    getCategoryName: (id: string) => string,
     selected: boolean,
     onToggle: () => void
 }
 
-const SplitRow = ({ lines, selected, onToggle }: SplitRowProps) => {
+const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps) => {
   const [open, setOpen] = useState(false)
   const first = lines[0]
   const net = lines.reduce((s, l) => s + l.amount, 0)
@@ -51,7 +52,7 @@ const SplitRow = ({ lines, selected, onToggle }: SplitRowProps) => {
         
       }}>
           <td></td><td></td><td></td>
-          <td>{l.categoryID}</td>
+          <td>{getCategoryName(l.categoryID)}</td>
           <td>{l.memo}</td>
           <td>{l.transactionType === "+" ? l.amount : ""}</td>
           <td>{l.transactionType === "-" ? l.amount : ""}</td>

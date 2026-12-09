@@ -3,7 +3,8 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
-import "../Login.css";
+import SiteHeader from "../components/SiteHeader";
+import "./Login.css";
 
 export default function RegisterPage() {
   const { session, loading } = useSession();
@@ -50,7 +51,9 @@ export default function RegisterPage() {
   if (loading) return null;
 
   return (
-    <main className="login-page">
+    <div className="login-layout">
+      <SiteHeader />
+      <main className="login-page">
       <section className="login-card" aria-labelledby="register-title">
         <p className="login-brand">Pockit</p>
         <h1 id="register-title">Create your account</h1>
@@ -72,8 +75,11 @@ export default function RegisterPage() {
 
           {message && <p className="login-message" role="alert">{message}</p>}
         </form>
+        <p className="login-switch">
+          Already have an account? <Link to="/login">Sign in</Link>
+        </p>
       </section>
-      <p style={{color: "var(--text-color)"}}> Already have an account? <Link to="/login" style={{color: "var(--text-color)"}}>Sign in</Link></p>
-    </main>
+      </main>
+    </div>
   );
 }

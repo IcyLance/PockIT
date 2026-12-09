@@ -1,161 +1,216 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
-import { supabase } from "../lib/supabaseClient";
-import { Check, ExternalLink, SquarePen, X } from "lucide-react";
-import { Link } from "react-router";
+
+import { useRef, useState } from "react";
+import { User, Camera, Lock } from "lucide-react";
 import "./ProfilePage.css";
 
-function ProfilePage() {
-  const navigate = useNavigate();
-  const [name, setName] = useState<string | null>(null);
-  const [email, setEmail] = useState<string | null>(null);
-  const [editingEmail, setEditingEmail] = useState(false);
-  const [newEmail, setNewEmail] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
-  useEffect(() => {
-    const loadProfile = async () => {
-      setLoading(true);
-      let userLoaded = false;
-      try {
-        const { data, error } = await supabase.auth.getUser();
-        if (error || !data.user) {
-          const message = error?.message ?? "Not logged in.";
-          setError(message);
-          setAuthError(message);
-          return;
-        }
+const ProfilePage = () => {
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [photo, setPhoto] = useState("");
+  const [budgetAlerts, setBudgetAlerts] = useState(false);
+  const [weeklySummary, setWeeklySummary] = useState(false);
+  const [message, setMessage] = useState("");
 
-        userLoaded = true;
-        setEmail(data.user.email ?? null);
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("name")
-          .eq("user_id", data.user.id)
-          .maybeSingle();
+  const [savedProfile, setSavedProfile] = useState({
+    fullName: "",
+    email: "",
+    photo: "",
+    budgetAlerts: false,
+    weeklySummary: false,
+  });
 
-        if (profileError) {
-          setError(profileError.message);
-        } else if (!profile) {
-          setError("Profile not found.");
-        } else {
-          setName(profile.name);
-        }
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "Unable to load profile.";
-        setError(message);
-        if (!userLoaded) setAuthError(message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadProfile();
-  }, []);
+  const photoInput = useRef<HTMLInputElement>(null);
+
+  const handleSave = () => {
+    if (!fullName.trim() || !email.trim()) {
+      setMessage("Please enter your name and email.");
+      return;
+    }
+
+    setSavedProfile({
+      fullName,
+      email,
+      photo,
+      budgetAlerts,
+      weeklySummary,
+    });
+
+    setMessage("Changes saved for this session.");
+  };
+
+  const handleCancel = () => {
+    setFullName(savedProfile.fullName);
+    setEmail(savedProfile.email);
+    setPhoto(savedProfile.photo);
+    setBudgetAlerts(savedProfile.budgetAlerts);
+    setWeeklySummary(savedProfile.weeklySummary);
+    setMessage("");
+  };
+
   return (
-    <section className="profile-header">
-      <header>
+    <div className="profile-page">
+
+      <div className="profile-header">
         <h1>Profile</h1>
-      </header>
+        <p>Manage your personal information and preferences.</p>
+      </div>
 
-      <dl className="profile-details">
-        <div className="profile-detail">
-          <dt>Name</dt>
-          <dd>
-            {loading ? "Loading..." : error ? error : name ?? "No name set"}
-          </dd>
+      <div className="profile-card">
+
+        <div className="profile-section-title">
+          Account Details
         </div>
-        <div className="profile-detail">
-          <dt>Email</dt>
-          <dd>
-            {editingEmail ? (
-              <form
-                className="profile-email-form"
-                onSubmit={(event) => { 
-                  event.preventDefault();
-                  if (window.confirm("Are you sure you want to change your email?")) {
-                    alert("Email change confirmed. Your email has been changed.");
-                    setEditingEmail(false);
-                  }
-                }}
-              >
-                <input
-                  type="email"
-                  aria-label="New email"
-                  value={newEmail}
-                  onChange={(event) => setNewEmail(event.target.value)}
-                  required
-                />
-                <button type="submit" aria-label="Confirm email change" title="Confirm">
-                  <Check size={16} aria-hidden="true" />
-                </button>
-                <button type="button" aria-label="Cancel email change" title="Cancel" onClick={() => setEditingEmail(false)}>
-                  <X size={16} aria-hidden="true" />
-                </button>
-              </form>
-            ) : (
-              loading ? "Loading..." : authError ? authError : email ?? "No email set"
-            )}
-          </dd>
-          {!editingEmail && (
-            <button
-              type="button"
-              className="profile-icon-action"
-              aria-label="Change email"
-              disabled={loading || !!authError}
-              onClick={() => {
-                setNewEmail(email ?? "");
-                setEditingEmail(true);
+
+        <div className="profile-section">
+
+          <div className="profile-photo-row">
+
+            <div className="profile-avatar">
+              {photo ? (
+                <img src={photo} alt="Profile" />
+              ) : (
+                <User size={42} />
+              )}
+            </div>
+
+            <input
+              type="file"
+              accept="image/*"
+              ref={photoInput}
+              hidden
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+
+                if (file) {
+                  const reader = new FileReader();
+
+                  reader.onload = () => {
+                    setPhoto(String(reader.result));
+                  };
+
+                  reader.readAsDataURL(file);
+                }
               }}
+            />
+
+            <button
+              className="profile-secondary-btn"
+              onClick={() => photoInput.current?.click()}
             >
-              <SquarePen size={16} />
+              <Camera size={16} />
+              Change Photo
             </button>
+
+          </div>
+
+          <div className="profile-form-group">
+            <label htmlFor="profile-name">Full Name</label>
+
+            <input
+              id="profile-name"
+              type="text"
+              placeholder="Enter your full name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
+          </div>
+
+          <div className="profile-form-group">
+            <label htmlFor="profile-email">Email</label>
+
+            <input
+              id="profile-email"
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          <div className="profile-form-group">
+            <label>Password</label>
+
+            <button
+              className="profile-secondary-btn"
+              onClick={() =>
+                setMessage(
+                  "Password changes require Supabase authentication."
+                )
+              }
+            >
+              <Lock size={16} />
+              Change Password
+            </button>
+          </div>
+
+        </div>
+
+        <div className="profile-section-title">
+          Notifications
+        </div>
+
+        <div className="profile-section">
+
+          <label className="profile-notification">
+            <input
+              type="checkbox"
+              checked={budgetAlerts}
+              onChange={(e) =>
+                setBudgetAlerts(e.target.checked)
+              }
+            />
+
+            <div>
+              <strong>Budget limit alerts</strong>
+              <p>Receive alerts when approaching your budget limits.</p>
+            </div>
+          </label>
+
+          <label className="profile-notification">
+            <input
+              type="checkbox"
+              checked={weeklySummary}
+              onChange={(e) =>
+                setWeeklySummary(e.target.checked)
+              }
+            />
+
+            <div>
+              <strong>Weekly spending summary</strong>
+              <p>Receive a weekly overview of your spending.</p>
+            </div>
+          </label>
+
+          <div className="profile-actions">
+
+            <button
+              className="profile-save-btn"
+              onClick={handleSave}
+            >
+              Save Changes
+            </button>
+
+            <button
+              className="profile-secondary-btn"
+              onClick={handleCancel}
+            >
+              Cancel
+            </button>
+
+          </div>
+
+          {message && (
+            <p className="profile-message" role="status">
+              {message}
+            </p>
           )}
-        </div>
-        <div className="profile-detail">
-          <dt>Change Password</dt>
-          <Link to="/profile/change-password" className="profile-icon-action" aria-label="Change Password">
-            <ExternalLink size={16} />
-          </Link>
-        </div>
-      </dl>
-      <dl className="profile-actions">
-        <div className="profile-action">
-          <button type="button"
-            onClick={() => {
-              const confirmed = window.confirm("Are you sure you want to logout?");
 
-              if (confirmed) {
-              alert("logout confirmed.");
-              supabase!.auth.signOut();
-              navigate("/");
-            } else {
-              alert("logout canceled.");
-            }
-            }}
-          >
-            Logout
-          </button>
         </div>
-        <div className="profile-action">
-          <button type="button"
-            onClick={() => {
-              const confirmed = window.confirm("Are you sure you want to delete your account?");
 
-              if (confirmed) {
-              alert("account deletion confirmed.");
-            } else {
-              alert("account deletion canceled.");
-            }
-            }}
-          >
-            Delete Account
-          </button>
-        </div>
-      </dl>
+      </div>
 
-    </section>
+    </div>
   );
-}
+};
 
 export default ProfilePage;

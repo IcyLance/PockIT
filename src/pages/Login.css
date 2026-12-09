@@ -107,3 +107,25 @@
   color: var(--header-text);
   font-size: 0.9rem;
 }
+
+.login-switch {
+  margin: 24px 0 0;
+  color: var(--header-text);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.login-switch a {
+  color: var(--header-text);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.login-switch a:hover {
+  color: var(--border-color);
+}
+
+.login-switch a:focus-visible {
+  outline: 2px solid var(--header-text);
+  outline-offset: 3px;
+}
