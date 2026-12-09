@@ -1,33 +1,32 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Camera, Check, Lock, SquarePen, User, X } from "lucide-react";
 import { Link } from "react-router";
-import { supabase } from "../lib/supabaseClient";
+import { useProfile } from "../hooks/useProfile";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import "@styles/ProfilePage.css";
 
 function ProfilePage() {
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState<string | null>(null);
+  const { fullName, setFullName, savedFullName, setSavedFullName, email, loading, error, authError } = useProfile();
   const [photo, setPhoto] = useState("");
   const [budgetAlerts, setBudgetAlerts] = useState(false);
   const [weeklySummary, setWeeklySummary] = useState(false);
   const [savedProfile, setSavedProfile] = useState({
-    fullName: "",
     photo: "",
     budgetAlerts: false,
     weeklySummary: false,
   });
   const [message, setMessage] = useState("");
+  const [editingName, setEditingName] = useState(false);
+  const [newName, setNewName] = useState("");
   const [editingEmail, setEditingEmail] = useState(false);
   const [newEmail, setNewEmail] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteConfirmed, setDeleteConfirmed] = useState(false);
+  const [nameDialogOpen, setNameDialogOpen] = useState(false);
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
+  const nameConfirmRef = useRef<HTMLButtonElement>(null);
   const emailConfirmRef = useRef<HTMLButtonElement>(null);
 
   function closeDeleteDialog() {
@@ -36,58 +35,19 @@ function ProfilePage() {
     deleteButtonRef.current?.focus();
   }
 
-  useEffect(() => {
-    const loadProfile = async () => {
-      setLoading(true);
-      let userLoaded = false;
-      try {
-        const { data, error } = await supabase.auth.getUser();
-        if (error || !data.user) {
-          const message = error?.message ?? "Not logged in.";
-          setError(message);
-          setAuthError(message);
-          return;
-        }
-
-        userLoaded = true;
-        setEmail(data.user.email ?? null);
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("name")
-          .eq("user_id", data.user.id)
-          .maybeSingle();
-
-        if (profileError) {
-          setError(profileError.message);
-        } else if (!profile) {
-          setError("Profile not found.");
-        } else {
-          const name = profile.name ?? "";
-          setFullName(name);
-          setSavedProfile((saved) => ({ ...saved, fullName: name }));
-        }
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "Unable to load profile.";
-        setError(message);
-        if (!userLoaded) setAuthError(message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadProfile();
-  }, []);
-
   function handleSave() {
     if (!fullName.trim()) {
       setMessage("Please enter your name.");
       return;
     }
-    setSavedProfile({ fullName, photo, budgetAlerts, weeklySummary });
+    setSavedFullName(fullName);
+    setSavedProfile({ photo, budgetAlerts, weeklySummary });
     setMessage("Changes are kept only while this page is open. Notifications are not active yet.");
   }
 
   function handleCancel() {
-    setFullName(savedProfile.fullName);
+    setFullName(savedFullName);
+    setEditingName(false);
     setPhoto(savedProfile.photo);
     setBudgetAlerts(savedProfile.budgetAlerts);
     setWeeklySummary(savedProfile.weeklySummary);
@@ -131,26 +91,67 @@ function ProfilePage() {
           <div className="profile-form-group">
             <label htmlFor="profile-name">Full Name</label>
             {error && <p role="alert">{error}</p>}
-            <input
-              id="profile-name"
-              type="text"
-              placeholder={loading ? "Loading..." : "Enter your full name"}
-              value={fullName}
-              disabled={loading || !!authError}
-              onChange={(event) => setFullName(event.target.value)}
-            />
+            {editingName ? (
+              <form className="profile-edit-row" onSubmit={(event) => {
+                event.preventDefault();
+                if (!newName.trim()) {
+                  setMessage("Please enter your name.");
+                  return;
+                }
+                setMessage("");
+                setNameDialogOpen(true);
+              }}>
+                <input
+                  id="profile-name"
+                  type="text"
+                  autoFocus
+                  value={newName}
+                  onChange={(event) => setNewName(event.target.value)}
+                  required
+                />
+                <button ref={nameConfirmRef} type="submit" className="profile-icon-action" aria-label="Confirm name change" title="Confirm">
+                  <Check size={16} aria-hidden="true" />
+                </button>
+                <button type="button" className="profile-icon-action" aria-label="Cancel name change" title="Cancel" onClick={() => setEditingName(false)}>
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </form>
+            ) : (
+              <div className="profile-edit-row">
+                <input
+                  id="profile-name"
+                  type="text"
+                  placeholder={loading ? "Loading..." : "Enter your full name"}
+                  value={loading ? "" : fullName}
+                  disabled
+                />
+                <button
+                  type="button"
+                  className="profile-icon-action"
+                  aria-label="Change name"
+                  disabled={loading || !!authError}
+                  onClick={() => {
+                    setNewName(fullName);
+                    setEditingName(true);
+                  }}
+                >
+                  <SquarePen size={16} aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="profile-form-group">
-            <span className="profile-label">Email</span>
+            <label htmlFor="profile-email">Email</label>
             {editingEmail ? (
-              <form className="profile-email-form" onSubmit={(event) => {
+              <form className="profile-edit-row" onSubmit={(event) => {
                 event.preventDefault();
                 setEmailDialogOpen(true);
               }}>
                 <input
+                  id="profile-email"
                   type="email"
-                  aria-label="New email"
+                  autoFocus
                   value={newEmail}
                   onChange={(event) => setNewEmail(event.target.value)}
                   required
@@ -163,8 +164,13 @@ function ProfilePage() {
                 </button>
               </form>
             ) : (
-              <div className="profile-email">
-                <span>{loading ? "Loading..." : authError ? authError : email ?? "No email set"}</span>
+              <div className="profile-edit-row">
+                <input
+                  id="profile-email"
+                  type="text"
+                  value={loading ? "Loading..." : authError ? authError : email ?? "No email set"}
+                  disabled
+                />
                 <button
                   type="button"
                   className="profile-icon-action"
@@ -207,7 +213,7 @@ function ProfilePage() {
             </span>
           </label>
           <div className="profile-actions">
-            <button type="button" className="profile-save-btn" disabled={loading || !!authError} onClick={handleSave}>Save Changes</button>
+            <button type="button" className="profile-save-btn" disabled={loading || !!authError || editingName} onClick={handleSave}>Save Changes</button>
             <button type="button" className="profile-secondary-btn" onClick={handleCancel}>Cancel</button>
           </div>
           {message && <p className="profile-message" role="status">{message}</p>}
@@ -230,6 +236,21 @@ function ProfilePage() {
           onConfirm={deleteConfirmed ? closeDeleteDialog : () => setDeleteConfirmed(true)}
           showCancel={!deleteConfirmed}
           confirmLabel={deleteConfirmed ? "Close" : "Confirm"}
+        />
+      )}
+      {nameDialogOpen && (
+        <ConfirmationDialog
+          title="Change name?"
+          description="This change is only kept while this page is open and will not update your account."
+          onCancel={() => {
+            setNameDialogOpen(false);
+            nameConfirmRef.current?.focus();
+          }}
+          onConfirm={() => {
+            setFullName(newName.trim());
+            setNameDialogOpen(false);
+            setEditingName(false);
+          }}
         />
       )}
       {emailDialogOpen && (

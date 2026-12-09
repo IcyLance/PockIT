@@ -93,7 +93,6 @@ const AccountsPage = () => {
       <div className="accounts-header">
         <h1>Accounts</h1>
         <p>Manage your bank accounts and balances.</p>
-        <p>Account additions and removals are temporary and are not saved to the database.</p>
 
         <button
           className="create-account-btn"

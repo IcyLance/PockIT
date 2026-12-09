@@ -19,7 +19,7 @@
 /* Page Header */
 
 .profile-header {
-  text-align: center;
+  text-align: left;
   margin-bottom: 32px;
 }
 
@@ -40,7 +40,7 @@
 
 .profile-card {
   max-width: 850px;
-  margin: 0 auto;
+  margin: 0;
   background: var(--profile-card);
   border: 1px solid var(--profile-border);
   border-radius: 10px;
@@ -213,15 +213,24 @@
   font-size: 13px;
 }
 
-.profile-email,
-.profile-email-form {
+.profile-edit-row {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
 }
 
-.profile-email-form {
-  width: 100%;
+.profile-edit-row input {
+  min-width: 0;
+}
+
+.profile-edit-row input:disabled {
+  opacity: 1;
+  -webkit-text-fill-color: var(--profile-text);
+}
+
+.profile-edit-row button {
+  flex-shrink: 0;
 }
 
 .profile-icon-action {

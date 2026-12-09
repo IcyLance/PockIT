@@ -28,6 +28,13 @@ The palette and shared color roles are defined in `src/styles/index.css`. Change
 roles there to update the pages that use them. The login card, input, and
 button backgrounds have separate roles.
 
+## Profile details
+
+The profile page loads the signed-in user's email and profile name through
+`GET /api/profile`. The Worker authenticates the request and reads the name
+from the user's `profiles` row. Name edits remain local to the page and email
+changes are not implemented yet.
+
 ## Test database access
 
 With the development server running, open `/database-test`. Sign in with an existing Supabase email and password to test with that user's permissions; the Supabase client stores the session in the browser until you sign out. No password is stored in the application code.
