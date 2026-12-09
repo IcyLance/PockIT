@@ -85,6 +85,17 @@
   gap: 8px;
 }
 
+.database-test-actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.database-test-results {
+  overflow-x: auto;
+  margin: 0;
+}
+
 div.workspace-select__control {
   border-color: var(--border-color);
   border-radius: 6px;

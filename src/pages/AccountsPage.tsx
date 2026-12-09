@@ -3,17 +3,15 @@ import { useRef, useState } from "react";
 import { Link } from "react-router";
 import Select from "react-select";
 import Modal from "../components/Modal";
+import ConfirmationDialog from "../components/ConfirmationDialog";
 import type { Account } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
-import "./AccountsPage.css";
-import "../Workspace.css";
-
-function submitAccount(a: Account, addAccount: (a: Account) => void) {
-  addAccount(a);
-}
+import "@styles/Workspace.css";
+import "@styles/AccountsPage.css";
 
 const AccountsPage = () => {
   const [showModal, setShowModal] = useState(false);
+  const [accountToDelete, setAccountToDelete] = useState<Account | null>(null);
 
   const accounts = useBudgetStore((s) => s.accounts);
   const budgetID = useBudgetStore((s) => s.budgetID);
@@ -51,16 +49,6 @@ const AccountsPage = () => {
   const openModal = () => {
     accTypeInput.current = "";
     setShowModal(true);
-  };
-
-  const handleDelete = (account: Account) => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${account.name}"?`
-    );
-
-    if (confirmed) {
-      removeAccount(account.accountID);
-    }
   };
 
   const handleSave = () => {
@@ -187,7 +175,7 @@ const AccountsPage = () => {
 
                         <button
                           className="delete-account-btn"
-                          onClick={() => handleDelete(account)}
+                          onClick={() => setAccountToDelete(account)}
                         >
                           Delete
                         </button>
@@ -233,19 +221,21 @@ const AccountsPage = () => {
           </p>
 
           <div className="form-group">
-            <label>Account Name</label>
+            <label htmlFor="account-name">Account Name</label>
 
             <input
               type="text"
+              id="account-name"
               placeholder="e.g. Main Checking Account"
               ref={nameInput}
             />
           </div>
 
           <div className="form-group">
-            <label>Account Type</label>
+            <label htmlFor="account-type">Account Type</label>
 
             <Select
+              inputId="account-type"
               options={accTypeOptions}
               placeholder="Select account type..."
               onChange={(s) => {
@@ -257,10 +247,11 @@ const AccountsPage = () => {
           </div>
 
           <div className="form-group">
-            <label>Starting Balance</label>
+            <label htmlFor="account-balance">Starting Balance</label>
 
             <input
               type="number"
+              id="account-balance"
               step="0.01"
               placeholder="0.00"
               ref={balanceInput}
@@ -288,6 +279,18 @@ const AccountsPage = () => {
         </div>
       </Modal>
 
+      {accountToDelete && (
+        <ConfirmationDialog
+          title="Remove account?"
+          description={`Remove "${accountToDelete.name}" from this view? This is temporary and does not delete the account or its transactions from the database.`}
+          confirmLabel="Remove"
+          onCancel={() => setAccountToDelete(null)}
+          onConfirm={() => {
+            removeAccount(accountToDelete.accountID);
+            setAccountToDelete(null);
+          }}
+        />
+      )}
     </div>
   );
 };

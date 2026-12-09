@@ -1,13 +1,13 @@
 
 .accounts-page,
 .account-modal {
-  --account-bg: #ece2d0;
-  --account-card: #faf7f0;
-  --account-green: #237038;
-  --account-dark-green: #092e18;
-  --account-text: #382d1c;
+  --account-bg: var(--page-background);
+  --account-card: var(--surface-background);
+  --account-green: var(--primary-background);
+  --account-dark-green: var(--primary-hover);
+  --account-text: var(--text-color);
   --account-muted: #756b5d;
-  --account-border: #bfb5af;
+  --account-border: var(--border-color);
 }
 
 .accounts-page {
@@ -22,7 +22,7 @@
 /* Page Header */
 
 .accounts-header {
-  text-align: center;
+  text-align: left;
   margin-bottom: 32px;
 }
 
@@ -201,19 +201,19 @@
 }
 
 .delete-account-btn {
-  background: var(--account-card);
-  color: #b91c1c;
-  border: 1px solid #e5b8b8;
+  background: var(--account-border);
+  color: var(--account-text);
+  border: 1px solid var(--account-border);
   border-radius: 6px;
   padding: 8px 14px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.2s;
 }
 
 .delete-account-btn:hover {
-  background: #fce5e5;
+  background: var(--account-bg);
 }
 
 /* Empty Accounts */

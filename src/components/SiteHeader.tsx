@@ -3,13 +3,15 @@ import { LogOut, Menu, Settings, UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
-import "./SiteHeader.css";
+import ConfirmationDialog from "./ConfirmationDialog";
+import "@styles/SiteHeader.css";
 
 function SiteHeader() {
   const navigate = useNavigate();
   const { session, loading } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -35,8 +37,7 @@ function SiteHeader() {
   }, [menuOpen]);
 
   async function handleLogout() {
-    if (!window.confirm("Are you sure you want to logout?")) return;
-
+    setLogoutDialogOpen(false);
     setSigningOut(true);
     try {
       const { error } = await supabase.auth.signOut();
@@ -78,7 +79,10 @@ function SiteHeader() {
                 <Link to="/settings" className="site-menu-item" onClick={() => setMenuOpen(false)}>
                   <Settings size={18} aria-hidden="true" /> Settings
                 </Link>
-                <button type="button" className="site-menu-item" onClick={handleLogout} disabled={signingOut}>
+                <button type="button" className="site-menu-item" onClick={() => {
+                  setMenuOpen(false);
+                  setLogoutDialogOpen(true);
+                }} disabled={signingOut}>
                   <LogOut size={18} aria-hidden="true" /> {signingOut ? "Logging out..." : "Logout"}
                 </button>
               </nav>
@@ -90,6 +94,18 @@ function SiteHeader() {
           </button>
         ) : null}
       </div>
+      {logoutDialogOpen && (
+        <ConfirmationDialog
+          title="Log out?"
+          description="Are you sure you want to log out?"
+          confirmLabel="Log out"
+          onCancel={() => {
+            setLogoutDialogOpen(false);
+            menuButtonRef.current?.focus();
+          }}
+          onConfirm={handleLogout}
+        />
+      )}
     </header>
   );
 }

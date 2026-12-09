@@ -1,4 +1,4 @@
-import editIcon from "../assets/edit-button.png";
+import { SquarePen } from "lucide-react";
 
 interface EditButtonProps {
   onEdit: () => void;
@@ -9,7 +9,7 @@ interface EditButtonProps {
 export default function EditButton({
   onEdit,
   label = "Edit",
-  size = 24,
+  size = 18,
 }: EditButtonProps) {
   return (
     <button
@@ -17,14 +17,9 @@ export default function EditButton({
       onClick={onEdit}
       aria-label={label}
       title={label}
-      style={{
-        background: "none",
-        border: "none",
-        padding: 4,
-        cursor: "pointer",
-      }}
+      className="budget-icon-button"
     >
-      <img src={editIcon} alt="" width={size} height={size} />
+      <SquarePen size={size} aria-hidden="true" />
     </button>
   );
 }

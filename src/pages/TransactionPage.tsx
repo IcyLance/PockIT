@@ -6,8 +6,8 @@ import TransactionTable from "../components/TransactionTable";
 import { useEffect } from "react";
 import { useSession } from "../hooks/useSession";
 import { apiFetch } from "../lib/api";
-import "../Workspace.css";
-import "./TransactionPage.css";
+import "@styles/Workspace.css";
+import "@styles/TransactionPage.css";
 
 
 

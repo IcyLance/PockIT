@@ -3,6 +3,7 @@ import DatabaseAuth from "../components/DatabaseAuth";
 import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
 import { apiFetch } from "../lib/api";
+import "@styles/Workspace.css";
 
 type TestResult =
   | { status: "idle" }
@@ -59,23 +60,27 @@ function DatabaseTester() {
   }
 
   return (
-    <section style={{ padding: "1.5rem" }}>
-      <h1>Database tester</h1>
-      <DatabaseAuth/>
-      <p>Read up to five profiles using the current session.</p>
-      <button type="button" onClick={testRead} disabled={result.status === "loading"}>
-        {result.status === "loading" ? "Reading..." : "Read profiles"}
-      </button>
-      <button type="button" onClick={testWorker}>Test worker</button>
+    <section className="workspace-page">
+      <h1 className="workspace-title">Database tester</h1>
+      <p className="workspace-description">Read up to five profiles using the current session.</p>
+      <div className="workspace-card">
+        <DatabaseAuth/>
+        <div className="workspace-form-actions database-test-actions">
+          <button type="button" className="workspace-button workspace-button-primary" onClick={testRead} disabled={result.status === "loading"}>
+            {result.status === "loading" ? "Reading..." : "Read profiles"}
+          </button>
+          <button type="button" className="workspace-button" onClick={testWorker}>Test worker</button>
+        </div>
 
-      {result.status === "error" && <p role="alert">Read failed: {result.message}</p>}
-      {result.status === "complete" && (
-        <section aria-label="Profile read results">
-          <pre style={{ overflowX: "auto" }}>
-            {JSON.stringify(result.response, null, 2)}
-          </pre>
-        </section>
-      )}
+        {result.status === "error" && <p role="alert">Read failed: {result.message}</p>}
+        {result.status === "complete" && (
+          <section aria-label="Profile read results">
+            <pre className="database-test-results">
+              {JSON.stringify(result.response, null, 2)}
+            </pre>
+          </section>
+        )}
+      </div>
     </section>
   );
 }

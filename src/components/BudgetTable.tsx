@@ -91,9 +91,11 @@ function CategoryRow({ row, onEdit, onDelete }: CategoryRowProps) {
           "-"
         )}
       </td>
-      <td className="text-right">
-        <EditButton onEdit={() => onEdit(row)} />
-        <DeleteButton onDelete={() => onDelete(row.categoryID)} />
+      <td>
+        <div className="budget-row-actions">
+          <EditButton label={`Edit ${row.name}`} onEdit={() => onEdit(row)} />
+          <DeleteButton label={`Delete ${row.name}`} onDelete={() => onDelete(row.categoryID)} />
+        </div>
       </td>
     </tr>
   );
@@ -118,16 +120,21 @@ function FolderRow({
   return (
     <tr className="budget-folder-row">
       <td colSpan={COLUMN_COUNT}>
-        <button
-          type="button"
-          aria-expanded={!isCollapsed}
-          onClick={() => onToggle(folder.folderID)}
-        >
-          <span aria-hidden="true">{isCollapsed ? "▸" : "▾"}</span>{" "}
-          {folder.name}
-        </button>
-        <EditButton onEdit={() => onEdit(folder)} />
-        <DeleteButton onDelete={() => onDelete(folder.folderID)} />
+        <div className="budget-folder-content">
+          <button
+            type="button"
+            className="budget-folder-toggle"
+            aria-expanded={!isCollapsed}
+            onClick={() => onToggle(folder.folderID)}
+          >
+            <span aria-hidden="true">{isCollapsed ? "▸" : "▾"}</span>{" "}
+            {folder.name}
+          </button>
+          <div className="budget-row-actions">
+            <EditButton label={`Edit ${folder.name}`} onEdit={() => onEdit(folder)} />
+            <DeleteButton label={`Delete ${folder.name}`} onDelete={() => onDelete(folder.folderID)} />
+          </div>
+        </div>
       </td>
     </tr>
   );

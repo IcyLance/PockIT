@@ -26,6 +26,26 @@ app.use("/api/*", async (c, next) => {
   await next();
 });
 
+app.get("/api/profile", async (c) => {
+  const user = c.get("user");
+  const { data: profile, error } = await c.get("supabase")
+    .from("profiles")
+    .select("name")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Failed to load profile:", error.message);
+    return c.json({ error: "Failed to load profile" }, 500);
+  }
+
+  return c.json({
+    name: profile?.name ?? null,
+    email: user.email ?? null,
+    profileError: profile ? null : "Profile not found.",
+  });
+});
+
 
 // ------ Load User Data ----------
 app.get("/api/load-user", async (c) => {

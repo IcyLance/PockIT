@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
-import "./ChangePasswordPage.css";
+import ConfirmationDialog from "../components/ConfirmationDialog";
+import "@styles/ChangePasswordPage.css";
 
 function ChangePasswordPage() {
   const navigate = useNavigate();
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
     <section className="change-password-page">
@@ -21,21 +24,19 @@ function ChangePasswordPage() {
           <input type="password" id="confirm-password" name="confirm-password" />
         </div>
         <button type="button"
-          onClick={() => {
-            const confirmed = window.confirm("Are you sure you want to change your password?");
-
-            if (confirmed) {
-              alert("Password has been updated. You will be redirected...");
-              navigate("/profile");
-            } else {
-              alert("Canceled. You will be redirected...");
-              navigate("/profile");
-            }
-          }}
+          onClick={() => setConfirmOpen(true)}
         >
           Change Password
         </button>
       </form>
+      {confirmOpen && (
+        <ConfirmationDialog
+          title="Change password?"
+          description="Password changes are not available yet. Confirming will not change your password."
+          onCancel={() => navigate("/profile")}
+          onConfirm={() => navigate("/profile")}
+        />
+      )}
     </section>
   );
 }

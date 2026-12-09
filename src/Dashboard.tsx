@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "./Dashboard.css";
+import "@styles/Dashboard.css";
 
 const initialCategories = [
   { name: "Housing", assigned: 1200, spent: 1200 },

@@ -1,3 +1,6 @@
+import { useRef, useState } from "react"
+import ConfirmationDialog from "./ConfirmationDialog"
+
 interface SelectionPopupProps {
     count: number
     onClose: () => void
@@ -5,36 +8,40 @@ interface SelectionPopupProps {
 }
 
 const SelectionPopup = ({ count, onClose, onDelete }: SelectionPopupProps) => {
+    const [confirmOpen, setConfirmOpen] = useState(false)
+    const deleteButtonRef = useRef<HTMLButtonElement>(null)
+
     if (count === 0) return null
 
     return (
-        <div
-            role="status"
-            style={{
-                position: "fixed",
-                bottom: 16,
-                left: "50%",
-                transform: "translateX(-50%)",
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                padding: "10px 16px",
-                background: "var(--header-background)",
-                color: "var(--header-text)",
-                borderRadius: 8,
-                boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-                zIndex: 1000,
-            }}
-        >
+        <div role="status" className="selection-popup">
             <button
+                type="button"
+                className="selection-popup-close"
                 onClick={onClose}
                 aria-label="Clear selection"
-                style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: 18 }}
             >
                 x
             </button>
             <span>{count} selected</span>
-            <button onClick={onDelete}>Delete {count} transactions</button>
+            <button ref={deleteButtonRef} type="button" className="selection-popup-delete" onClick={() => setConfirmOpen(true)}>
+                Delete
+            </button>
+            {confirmOpen && (
+                <ConfirmationDialog
+                    title="Delete transactions?"
+                    description={`Remove ${count} selected ${count === 1 ? "transaction" : "transactions"} from this view? This does not yet delete them from the database.`}
+                    confirmLabel="Delete"
+                    onCancel={() => {
+                        setConfirmOpen(false)
+                        deleteButtonRef.current?.focus()
+                    }}
+                    onConfirm={() => {
+                        setConfirmOpen(false)
+                        onDelete()
+                    }}
+                />
+            )}
         </div>
     )
 }

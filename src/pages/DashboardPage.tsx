@@ -4,8 +4,8 @@ import BudgetSummary from "../components/BudgetSummary";
 import BudgetTable from "../components/BudgetTable";
 import CategoryDialog from "../components/CategoryDialog";
 import { useBudgetStore } from "../ts/store";
-import "../Dashboard.css";
-import "../Workspace.css";
+import "@styles/Dashboard.css";
+import "@styles/Workspace.css";
 import FolderForm from "../components/FolderForm";
 
 // TODO get accound summary data from backend

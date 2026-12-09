@@ -1,4 +1,4 @@
-import deleteIcon from "../assets/delete-button.png";
+import { Trash2 } from "lucide-react";
 
 interface DeleteButtonProps {
   onDelete: () => void;
@@ -9,7 +9,7 @@ interface DeleteButtonProps {
 export default function DeleteButton({
   onDelete,
   label = "Delete",
-  size = 24,
+  size = 18,
 }: DeleteButtonProps) {
   return (
     <button
@@ -17,14 +17,9 @@ export default function DeleteButton({
       onClick={onDelete}
       aria-label={label}
       title={label}
-      style={{
-        background: "none",
-        border: "none",
-        padding: 4,
-        cursor: "pointer",
-      }}
+      className="budget-icon-button budget-icon-button-delete"
     >
-      <img src={deleteIcon} alt="" width={size} height={size} />
+      <Trash2 size={size} aria-hidden="true" />
     </button>
   );
 }

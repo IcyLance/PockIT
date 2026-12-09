@@ -22,10 +22,18 @@ The client in `src/lib/supabaseClient.ts` is `null` until both values are set. O
 
 ## Colors
 
-The palette and shared color roles are defined in `src/index.css`. Change
+The stylesheets are in `src/styles` and are imported using the `@styles` alias.
+The palette and shared color roles are defined in `src/styles/index.css`. Change
 `--page-background`, `--header-background`, `--text-color`, or the other
 roles there to update the pages that use them. The login card, input, and
 button backgrounds have separate roles.
+
+## Profile details
+
+The profile page loads the signed-in user's email and profile name through
+`GET /api/profile`. The Worker authenticates the request and reads the name
+from the user's `profiles` row. Name edits remain local to the page and email
+changes are not implemented yet.
 
 ## Test database access
 

@@ -2,7 +2,7 @@ import { ArrowLeftRight, ChartPie, Wallet } from "lucide-react";
 import { Link, Navigate } from "react-router";
 import SiteHeader from "../components/SiteHeader";
 import { useSession } from "../hooks/useSession";
-import "./LandingPage.css";
+import "@styles/LandingPage.css";
 
 function LandingPage() {
   const { session, loading } = useSession();

@@ -1,7 +1,9 @@
+import "@styles/Workspace.css";
+
 function SettingsPage() {
   return (
-    <section>
-      <h1>Settings</h1>
+    <section className="workspace-page">
+      <h1 className="workspace-title">Settings</h1>
       {/* Add the signed-in user's settings here. */}
     </section>
   );

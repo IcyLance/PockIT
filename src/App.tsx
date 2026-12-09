@@ -1,4 +1,4 @@
-import "./App.css";
+import "@styles/App.css";
 import Layout from "./Layout";
 import { Routes, Route } from "react-router";
 import TransactionPage from "./pages/TransactionPage";

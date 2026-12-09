@@ -2,7 +2,7 @@ import { Navigate, Outlet } from "react-router";
 import Sidebar from "./Sidebar";
 import SiteHeader from "./components/SiteHeader";
 import { useSession } from "./hooks/useSession";
-import "./Layout.css";
+import "@styles/Layout.css";
 
 function Layout() {
   const { session, loading, signedOut } = useSession();
