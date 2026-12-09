@@ -16,5 +16,11 @@
   "vars": {
     "SUPABASE_URL": "https://fzeesekfnobuhjioprhy.supabase.co",  // supabase vars for backend
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_COH2EpdSHwnTYMicCh5ALg_1YAlbz55"
+  },
+  "previews": {
+    "vars": {
+      "SUPABASE_URL": "<REPLACE_ME>",
+      "SUPABASE_PUBLISHABLE_KEY": "<REPLACE_ME>"
+    }
   }
 }
