@@ -36,7 +36,7 @@ function buildBudgetRows(
   );
 
   const spendingByCategory = new Map(
-    spending.map((t) => [t.categoryID, t.amount]),
+    spending.map((t) => [t.categoryID, t.amount * -1]),
   );
 
   const rows: CategoryRowData[] = categories.map((c) => ({
@@ -68,7 +68,7 @@ type CategoryRowProps = {
 
 function CategoryRow({ row, onEdit, onDelete }: CategoryRowProps) {
   const percentage = row.target
-    ? Math.round((row.spent / row.target) * 100)
+    ? Math.max(0, Math.round((row.spent / row.target) * 100))
     : 0;
 
   return (
