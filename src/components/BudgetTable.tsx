@@ -68,7 +68,7 @@ type CategoryRowProps = {
 
 function CategoryRow({ row, onEdit, onDelete }: CategoryRowProps) {
   const percentage = row.target
-    ? Math.round((row.spent / row.target) * 100)
+    ? Math.max(0, Math.round((row.spent / row.target) * 100))
     : 0;
 
   return (
