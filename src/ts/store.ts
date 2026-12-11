@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { supabase, apiFetch } from "../lib/supabaseClient";
 import type { Transaction, Account, Category, CategorySpending, CategoryTarget, Folder } from "./interfaces";
-import { fromTransaction, toAccount, toCategory, toCategoryTarget, toCategorySpending, toFolder, toTransaction } from "./mappers";
+import { toAccount, toCategory, toCategoryTarget, toCategorySpending, toFolder, toTransaction } from "./mappers";
 
 type BudgetState = {
   budgetID: string;
