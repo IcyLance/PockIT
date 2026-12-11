@@ -281,6 +281,40 @@ app.get("/api/transactions", async (c) => {
   }
   return c.json(data);
 });
+// DELETE /api/transactions/:id
+app.delete("/api/transactions/:id", async (c) => {
+  const id = c.req.param("id");
+  const userId = c.get("user").id;
+
+  const { data, error } = await c.get("supabase")
+    .from("transactions")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select("id");
+
+  if (error) {
+    console.error("Delete transaction failed:", error.message);
+    return c.json({ error: "Failed to delete transaction" }, 500);
+  }
+  if (!data || data.length === 0) return c.json({ error: "Transaction not found" }, 404);
+
+  return c.body(null, 204);
+});
+
+app.post("/api/transactions/delete", async (c) => {
+  const { ids } = await c.req.json<{ ids: string[] }>();
+  if (!Array.isArray(ids) || ids.length === 0) return c.json({ error: "ids are required" }, 400);
+
+  const { error } = await c.get("supabase")
+    .from("transactions")
+    .delete()
+    .in("id", ids)
+    .eq("user_id", c.get("user").id);
+
+  if (error) return c.json({ error: "Failed to delete transactions" }, 500);
+  return c.body(null, 204);
+});
 
 // -------  CATEGORY TARGET API REQUESTS  -----------
 // GET /api/category-targets

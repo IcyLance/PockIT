@@ -30,7 +30,7 @@ const SelectionPopup = ({ count, onClose, onDelete }: SelectionPopupProps) => {
             {confirmOpen && (
                 <ConfirmationDialog
                     title="Delete transactions?"
-                    description={`Remove ${count} selected ${count === 1 ? "transaction" : "transactions"} from this view? This does not yet delete them from the database.`}
+                    description={`Remove ${count} selected ${count === 1 ? "transaction" : "transactions"} from this account?`}
                     confirmLabel="Delete"
                     onCancel={() => {
                         setConfirmOpen(false)
