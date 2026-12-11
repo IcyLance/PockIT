@@ -316,6 +316,80 @@ app.post("/api/transactions/delete", async (c) => {
   return c.body(null, 204);
 });
 
+// ------ PROFILE API REQUESTS --------
+
+// GET /api/profile
+app.get("/api/profile", async (c) => {
+  const { data, error } = await c.get("supabase")
+    .from("profiles")
+    .select("user_id, name, time_created")
+    .eq("user_id", c.get("user").id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Load profile failed:", error.message);
+    return c.json({ error: "Failed to load profile" }, 500);
+  }
+  if (!data) return c.json({ error: "Profile not found" }, 404);
+  return c.json(data);
+});
+
+// POST /api/profile
+app.post("/api/profile", async (c) => {
+  const body = await c.req.json<{ name: string }>();
+  if (!body.name?.trim()) return c.json({ error: "name is required" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("profiles")
+    .insert({ user_id: c.get("user").id, name: body.name.trim() })
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Create profile failed:", error.message);
+    // 23505 = unique violation: this user already has a profile
+    if (error.code === "23505") return c.json({ error: "Profile already exists" }, 409);
+    return c.json({ error: "Failed to create profile" }, 500);
+  }
+  return c.json(data, 201);
+});
+
+// PATCH /api/profile
+app.patch("/api/profile", async (c) => {
+  const body = await c.req.json<{ name: string }>();
+  if (!body.name?.trim()) return c.json({ error: "name is required" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("profiles")
+    .update({ name: body.name.trim() })
+    .eq("user_id", c.get("user").id)
+    .select()
+    .maybeSingle();
+
+  if (error) {
+    console.error("Update profile failed:", error.message);
+    return c.json({ error: "Failed to update profile" }, 500);
+  }
+  if (!data) return c.json({ error: "Profile not found" }, 404);
+  return c.json(data, 200);
+});
+
+// DELETE /api/profile
+app.delete("/api/profile", async (c) => {
+  const { data, error } = await c.get("supabase")
+    .from("profiles")
+    .delete()
+    .eq("user_id", c.get("user").id)
+    .select("user_id");
+
+  if (error) {
+    console.error("Delete profile failed:", error.message);
+    return c.json({ error: "Failed to delete profile" }, 500);
+  }
+  if (!data || data.length === 0) return c.json({ error: "Profile not found" }, 404);
+  return c.body(null, 204);
+});
+
 // -------  CATEGORY TARGET API REQUESTS  -----------
 // GET /api/category-targets
 app.get("/api/category-targets", async (c) => {
