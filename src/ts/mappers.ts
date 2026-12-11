@@ -1,3 +1,4 @@
+import { parse } from "date-fns";
 import type { Account, Category, CategorySpending, CategoryTarget, Folder, Transaction } from "./interfaces";
 
 export const toTransaction = (r: any): Transaction => ({
@@ -6,7 +7,7 @@ export const toTransaction = (r: any): Transaction => ({
   payee: r.payee,
   amount: r.amount,
   transactionType: r.transaction_type,
-  date: new Date(r.date),          // JSON has no Date type
+  date: parse(r.date, "yyyy-MM-dd", new Date()),          // JSON has no Date type
   locked: r.is_locked,
   splitID: r.split_id,
   categoryID: r.category_id,
@@ -26,12 +27,12 @@ export const fromTransaction = (t: Transaction) => ({
   split_id: t.splitID,
 });
 
-export const toAccount = (r: any): Account => ({
+export const toAccount = (r: any, balance?: number): Account => ({
   accountID: r.id,
   budgetID: r.budget_id,
   name: r.name,
   type: r.type,
-  balance: r.starting_balance,
+  balance: balance ?? Number(r.starting_balance ?? 0),
 });
 
 export const fromAccount = ( a: Omit<Account, "accountID" | "budgetID">) => ({

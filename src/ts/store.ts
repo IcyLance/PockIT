@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { apiFetch, supabase } from "../lib/supabaseClient";
 import type { Transaction, Account, Category, CategorySpending, CategoryTarget, Folder } from "./interfaces";
-import { fromTransaction, toAccount, toCategory, toCategoryTarget, toCategorySpending, toFolder, toTransaction } from "./mappers";
+import { toAccount, toCategory, toCategoryTarget, toCategorySpending, toFolder, toTransaction } from "./mappers";
 
 type BudgetState = {
   userId: string | null;
@@ -115,12 +115,16 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     if (!res.ok) throw new Error(await res.text());
 
     const data = await res.json();
+    const balances = new Map<string, number>(
+  (data.balances ?? []).map((b: any) => [b.account_id, Number(b.balance)])
+  );
+
 
     requireCurrentScope(scope);
     set({
       loadStatus: "ready",
       budgetID: data.budgetID,
-      accounts: data.accounts.map(toAccount),
+      accounts: data.accounts.map((r: any) => toAccount(r, balances.get(r.id))),
       categories: data.categories.map(toCategory),
       folders: data.folders.map(toFolder),
       categoryTargets: data.categoryTargets.map(toCategoryTarget),

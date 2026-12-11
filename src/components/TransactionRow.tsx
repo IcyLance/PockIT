@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { SquarePen } from "lucide-react"
+import { Icon, Lock, SquarePen } from "lucide-react"
+import { format } from "date-fns"
 import type { Transaction } from "../ts/interfaces"
 import AddTransacrionBtn from "./AddTransactionBtn"
 import SplitEditor from "./SplitEditor"
@@ -27,6 +28,9 @@ const TransactionRow = ({ transaction, categoryName, selected, onToggle }: Trans
             />
         )
     }
+    if(transaction.locked){
+        onToggle = () => {}
+    }
     return (
         editable ? <AddTransacrionBtn t={transaction} selected={selected}
         onToggle={() => onToggle(transaction.transactionID)} onSplit={() => setSplitting(true)} onDone={() => {
@@ -35,27 +39,27 @@ const TransactionRow = ({ transaction, categoryName, selected, onToggle }: Trans
         }}/> :
         <tr onClick={() => onToggle(transaction.transactionID)}>
             <td onClick={(e) => e.stopPropagation()}>
-                <input
+                {transaction.locked ? <Lock size={20}/> : <input
                     type="checkbox"
                     checked={selected}
                     onChange={() => onToggle(transaction.transactionID)}
-                />
+                />}
             </td>
-            <td>{transaction.date.toLocaleDateString()}</td>
+            <td>{format(transaction.date, "MM/dd/yyyy")}</td>
             <td>{transaction.payee}</td>
             <td>{categoryName}</td>
             <td>{transaction.memo}</td>
             {transaction.transactionType === "+" ? <td>{transaction.amount}</td> : <td></td>}
             {transaction.transactionType === "-" ? <td>{transaction.amount}</td> : <td></td>}
             <td>
-                <button type="button" className="transaction-edit-button"
+                {!transaction.locked && <button type="button" className="transaction-edit-button"
                     aria-label={`Edit transaction for ${transaction.payee}`}
                     onClick={(event) => {
                         event.stopPropagation()
                         setEditable(true)
                     }}>
                     <SquarePen size={16} aria-hidden="true" /> Edit
-                </button>
+                </button>}
             </td>
         </tr>
     )

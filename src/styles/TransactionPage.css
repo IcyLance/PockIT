@@ -19,6 +19,8 @@
   padding: 12px;
   border: 0;
   border-bottom: 1px solid var(--border-color);
+  min-width: 0;
+  /* overflow:auto */
 }
 
 .transactions-table th {

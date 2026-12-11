@@ -4,6 +4,7 @@ import type { StylesConfig } from "react-select"
 import { useBudgetStore } from "../ts/store"
 import type { Transaction } from "../ts/interfaces"
 import SplitEditor from "./SplitEditor"
+import { useParams } from "react-router"
 
 interface AddTransacrionBtnProps {
     t?: Transaction
@@ -16,7 +17,30 @@ interface AddTransacrionBtnProps {
 type SelectOption = { value: string; label: string }
 
 const selectStyles: StylesConfig<SelectOption, false> = {
-    menuPortal: (base) => ({ ...base, zIndex: 1100 }),
+    container: (base) => ({
+        ...base,
+        width: "50%",
+        minWidth: 0,
+    }),
+    control: (base) => ({
+        ...base,
+        width: "50%",
+        minWidth: 0,
+    }),
+    valueContainer: (base) => ({
+        ...base,
+        overflow: "hidden",
+    }),
+    singleValue: (base) => ({
+        ...base,
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+    }),
+    menuPortal: (base) => ({
+        ...base,
+        zIndex: 1100,
+    }),
 }
 
 function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: RefObject<HTMLInputElement | null>, typeInput: RefObject<string>, dateInput: RefObject<HTMLInputElement | null>, memoInput: RefObject<HTMLInputElement | null>, accInput: RefObject<string>, categoryInput: RefObject<string>, handleSave: (tx: Transaction) => void): void {
@@ -67,12 +91,14 @@ function successSubmit(t: Transaction, handleSave: (tx: Transaction) => void) {
 }
 
 const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: AddTransacrionBtnProps) => {
+    const { id } = useParams();
+    
     const payeeInput = useRef<HTMLInputElement>(null)
     const amountInput = useRef<HTMLInputElement>(null)
     const typeInput = useRef("+")
     const dateInput = useRef<HTMLInputElement>(null)
     const memoInput = useRef<HTMLInputElement>(null)
-    const accInput = useRef<string>(t?.accountID ?? "")
+    const accInput = useRef<string>(id ? id : (t?.accountID ?? ""))
     const categoryInput = useRef<string>(t?.categoryID ?? "")
     const menuPortalTarget = typeof document === "undefined" ? undefined : document.body
 
@@ -130,7 +156,7 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
                 </td>
 
                 <td>
-                    <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" defaultValue={accountOptions.find((o) => o.value === t.accountID) ?? null} options={accountOptions}  placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>
+                    {!id && <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" defaultValue={accountOptions.find((o) => o.value === t.accountID) ?? null} options={accountOptions}  placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>}
                 </td>
 
                 <td>
@@ -166,7 +192,7 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
             </td>
 
             <td>
-                <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={accountOptions} placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>
+                {!id && <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={accountOptions} placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>}
             </td>
 
             <td>

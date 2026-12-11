@@ -55,6 +55,7 @@ app.get("/api/load-user", async (c) => {
     targets,
     transactions,
     spending,
+    balances,
   ] = await Promise.all([
     supabase.from("accounts").select("*").eq("user_id", userId),
     supabase.from("categories").select("id, budget_id, folder_id, name, color").eq("user_id", userId),
@@ -70,6 +71,7 @@ app.get("/api/load-user", async (c) => {
         start_date: fmt(start),
         end_date: fmt(now),
       }),
+    supabase.from("account_balances").select("account_id, balance"),
   ]);
 
     // Check errors
@@ -79,8 +81,10 @@ app.get("/api/load-user", async (c) => {
     folders.error ||
     targets.error ||
     transactions.error ||
-    spending.error
+    spending.error ||
+    balances.error
   ) {
+    console.log(balances.error)
     return c.json({ error: "Failed to load budget data" }, 500);
   }
 
@@ -92,6 +96,7 @@ app.get("/api/load-user", async (c) => {
     categoryTargets: targets.data,
     transactions: transactions.data,
     categorySpending: spending.data,
+    balances: balances.data
   });
 });
 
