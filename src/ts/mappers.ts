@@ -27,12 +27,12 @@ export const fromTransaction = (t: Transaction) => ({
   split_id: t.splitID,
 });
 
-export const toAccount = (r: any): Account => ({
+export const toAccount = (r: any, balance?: number): Account => ({
   accountID: r.id,
   budgetID: r.budget_id,
   name: r.name,
   type: r.type,
-  balance: r.starting_balance,
+  balance: balance ?? Number(r.starting_balance ?? 0),
 });
 
 export const fromAccount = ( a: Omit<Account, "accountID" | "budgetID">) => ({
