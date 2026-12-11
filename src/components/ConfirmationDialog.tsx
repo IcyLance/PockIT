@@ -9,6 +9,7 @@ type ConfirmationDialogProps = {
   onConfirm: () => void;
   confirmLabel?: string;
   showCancel?: boolean;
+  busy?: boolean;
 };
 
 function ConfirmationDialog({
@@ -18,16 +19,18 @@ function ConfirmationDialog({
   onConfirm,
   confirmLabel = "Confirm",
   showCancel = true,
+  busy = false,
 }: ConfirmationDialogProps) {
   const titleId = useId();
   const descriptionId = useId();
 
   return (
-    <Modal isOpen onClose={onCancel}>
+    <Modal isOpen onClose={() => { if (!busy) onCancel(); }}>
       <div
         className="confirmation-dialog"
         role="dialog"
         aria-modal="true"
+        aria-busy={busy}
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         onKeyDown={(event) => {
@@ -47,8 +50,8 @@ function ConfirmationDialog({
         <h2 id={titleId}>{title}</h2>
         <p id={descriptionId}>{description}</p>
         <div className="confirmation-actions">
-          {showCancel && <button type="button" onClick={onCancel} autoFocus>Cancel</button>}
-          <button type="button" className="confirmation-primary" onClick={onConfirm} autoFocus={!showCancel}>
+          {showCancel && <button type="button" onClick={onCancel} disabled={busy} autoFocus>Cancel</button>}
+          <button type="button" className="confirmation-primary" onClick={onConfirm} disabled={busy} autoFocus={!showCancel}>
             {confirmLabel}
           </button>
         </div>

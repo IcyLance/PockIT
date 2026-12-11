@@ -31,9 +31,9 @@ button backgrounds have separate roles.
 ## Profile details
 
 Signup saves the username in Supabase Auth user metadata; sign-in still uses
-email. The profile page loads it through `GET /api/profile`, falling back to
-the `name` in the user's `profiles` row for existing users. Username edits
-remain local to the page and email changes are not implemented yet.
+email. The profile page loads the username from the `name` in the user's
+`profiles` row through `GET /api/profile`. Confirmed username edits are saved
+to that row; email changes are not implemented yet.
 
 ## Test database access
 

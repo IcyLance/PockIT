@@ -26,28 +26,6 @@ app.use("/api/*", async (c, next) => {
   await next();
 });
 
-app.get("/api/profile", async (c) => {
-  const user = c.get("user");
-  const username = user.user_metadata?.username;
-  const { data: profile, error } = await c.get("supabase")
-    .from("profiles")
-    .select("name")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Failed to load profile:", error.message);
-    return c.json({ error: "Failed to load profile" }, 500);
-  }
-
-  return c.json({
-    name: typeof username === "string" && username.trim() ? username.trim() : profile?.name ?? null,
-    email: user.email ?? null,
-    profileError: profile ? null : "Profile not found.",
-  });
-});
-
-
 // ------ Load User Data ----------
 app.get("/api/load-user", async (c) => {
   const supabase = c.get("supabase");
@@ -321,18 +299,23 @@ app.post("/api/transactions/delete", async (c) => {
 
 // GET /api/profile
 app.get("/api/profile", async (c) => {
-  const { data, error } = await c.get("supabase")
+  const user = c.get("user");
+  const { data: profile, error } = await c.get("supabase")
     .from("profiles")
-    .select("user_id, name, time_created")
-    .eq("user_id", c.get("user").id)
+    .select("name")
+    .eq("user_id", user.id)
     .maybeSingle();
 
   if (error) {
-    console.error("Load profile failed:", error.message);
+    console.error("Failed to load profile:", error.message);
     return c.json({ error: "Failed to load profile" }, 500);
   }
-  if (!data) return c.json({ error: "Profile not found" }, 404);
-  return c.json(data);
+
+  return c.json({
+    name: profile?.name ?? null,
+    email: user.email ?? null,
+    profileError: profile ? null : "Profile not found.",
+  });
 });
 
 // POST /api/profile

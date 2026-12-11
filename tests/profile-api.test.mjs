@@ -50,7 +50,7 @@ test("profile returns the authenticated user's email and profile name", async ()
   });
 });
 
-test("profile displays the signup username in preference to the existing profile name", async () => {
+test("profile uses the saved profile name instead of the signup username", async () => {
   globalThis.fetch = async (input) => {
     const url = new URL(input instanceof Request ? input.url : input);
     return url.pathname === "/auth/v1/user"
@@ -63,13 +63,13 @@ test("profile displays the signup username in preference to the existing profile
   }, env);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    name: "NewUser",
+    name: "Old Name",
     email: "person@example.test",
     profileError: null,
   });
 });
 
-test("profile displays the signup username even if the profile row is missing", async () => {
+test("profile reports a missing row even when signup metadata has a username", async () => {
   globalThis.fetch = async (input) => {
     const url = new URL(input instanceof Request ? input.url : input);
     return url.pathname === "/auth/v1/user"
@@ -81,25 +81,29 @@ test("profile displays the signup username even if the profile row is missing", 
     headers: { Authorization: "Bearer token" },
   }, env);
   assert.deepEqual(await response.json(), {
-    name: "NewUser",
+    name: null,
     email: "person@example.test",
     profileError: "Profile not found.",
   });
 });
 
-test("profile falls back to the existing name for an empty username", async () => {
+test("profile returns a null name rather than falling back to signup metadata", async () => {
   globalThis.fetch = async (input) => {
     const url = new URL(input instanceof Request ? input.url : input);
     return url.pathname === "/auth/v1/user"
-      ? Response.json({ id: "signed-in-user", email: "person@example.test", user_metadata: { username: "   " } })
-      : Response.json([{ name: "Existing Name" }]);
+      ? Response.json({ id: "signed-in-user", email: "person@example.test", user_metadata: { username: "NewUser" } })
+      : Response.json([{ name: null }]);
   };
 
   const response = await app.request("/api/profile", {
     headers: { Authorization: "Bearer token" },
   }, env);
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).name, "Existing Name");
+  assert.deepEqual(await response.json(), {
+    name: null,
+    email: "person@example.test",
+    profileError: null,
+  });
 });
 
 test("profile reports a missing profile without losing the account email", async () => {
@@ -134,4 +138,66 @@ test("profile reports a database failure", async () => {
   }, env);
   assert.equal(response.status, 500);
   assert.deepEqual(await response.json(), { error: "Failed to load profile" });
+});
+
+test("updating a username saves the trimmed name for the authenticated user", async () => {
+  let savedName = "Old Name";
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    if (url.pathname === "/auth/v1/user") {
+      return Response.json({ id: "signed-in-user", email: "person@example.test", user_metadata: { username: "Old Name" } });
+    }
+    assert.equal(url.pathname, "/rest/v1/profiles");
+    assert.equal(url.searchParams.get("user_id"), "eq.signed-in-user");
+    if (init?.method === "PATCH") {
+      assert.deepEqual(JSON.parse(init.body), { name: "New Name" });
+      savedName = "New Name";
+      return Response.json([{ user_id: "signed-in-user", name: savedName }]);
+    }
+    return Response.json([{ name: savedName }]);
+  };
+  const options = {
+    method: "PATCH",
+    headers: { Authorization: "Bearer token", "Content-Type": "application/json" },
+    body: JSON.stringify({ name: " New Name " }),
+  };
+  const response = await app.request("/api/profile", options, env);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).name, "New Name");
+  const reload = await app.request("/api/profile", { headers: { Authorization: "Bearer token" } }, env);
+  assert.equal((await reload.json()).name, "New Name");
+});
+
+test("updating a username requires authentication and rejects a blank name", async () => {
+  const options = {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "   " }),
+  };
+  assert.equal((await app.request("/api/profile", options, env)).status, 401);
+  globalThis.fetch = async () => Response.json({ id: "signed-in-user" });
+  const response = await app.request("/api/profile", {
+    ...options,
+    headers: { ...options.headers, Authorization: "Bearer token" },
+  }, env);
+  assert.equal(response.status, 400);
+});
+
+test("updating a username reports missing profiles and database failures", async () => {
+  let failure = false;
+  globalThis.fetch = async (input) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    if (url.pathname === "/auth/v1/user") return Response.json({ id: "signed-in-user" });
+    return failure
+      ? Response.json({ message: "Database unavailable" }, { status: 500 })
+      : Response.json([]);
+  };
+  const options = {
+    method: "PATCH",
+    headers: { Authorization: "Bearer token", "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "New Name" }),
+  };
+  assert.equal((await app.request("/api/profile", options, env)).status, 404);
+  failure = true;
+  assert.equal((await app.request("/api/profile", options, env)).status, 500);
 });

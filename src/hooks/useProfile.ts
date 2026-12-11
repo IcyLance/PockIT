@@ -16,6 +16,28 @@ function isProfile(value: unknown): value is Profile {
     && (value.profileError === null || typeof value.profileError === "string");
 }
 
+export async function updateProfileName(userId: string, name: string): Promise<string> {
+  const response = await apiFetch("/api/profile", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: name.trim() }),
+  }, userId);
+
+  if (!response.ok) {
+    throw new Error(response.status === 404
+      ? "Your profile was not found."
+      : `Unable to update username (HTTP ${response.status}).`);
+  }
+
+  const profile: unknown = await response.json();
+  if (!profile || typeof profile !== "object"
+    || !("user_id" in profile) || profile.user_id !== userId
+    || !("name" in profile) || typeof profile.name !== "string" || !profile.name.trim()) {
+    throw new Error("The updated profile response was invalid.");
+  }
+  return profile.name;
+}
+
 export function useProfile() {
   const { session, loading: sessionLoading } = useSession();
   const userId = session?.user.id;
@@ -64,6 +86,7 @@ export function useProfile() {
 
   const current = result?.userId === userId ? result : null;
   return {
+    userId,
     fullName,
     setFullName,
     savedFullName,

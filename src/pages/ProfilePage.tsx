@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import { Camera, Check, Lock, SquarePen, User, X } from "lucide-react";
 import { Link } from "react-router";
-import { useProfile } from "../hooks/useProfile";
+import { updateProfileName, useProfile } from "../hooks/useProfile";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import "@styles/Workspace.css";
 import "@styles/ProfilePage.css";
 
 function ProfilePage() {
-  const { fullName, setFullName, savedFullName, setSavedFullName, email, loading, error, authError } = useProfile();
+  const { userId, fullName, setFullName, savedFullName, setSavedFullName, email, loading, error, authError } = useProfile();
   const [photo, setPhoto] = useState("");
   const [budgetAlerts, setBudgetAlerts] = useState(false);
   const [weeklySummary, setWeeklySummary] = useState(false);
@@ -19,6 +19,8 @@ function ProfilePage() {
   const [message, setMessage] = useState("");
   const [editingName, setEditingName] = useState(false);
   const [newName, setNewName] = useState("");
+  const [nameError, setNameError] = useState("");
+  const [savingName, setSavingName] = useState(false);
   const [editingEmail, setEditingEmail] = useState(false);
   const [newEmail, setNewEmail] = useState("");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -29,6 +31,7 @@ function ProfilePage() {
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
   const nameConfirmRef = useRef<HTMLButtonElement>(null);
   const emailConfirmRef = useRef<HTMLButtonElement>(null);
+  const savingNameRef = useRef(false);
 
   function closeDeleteDialog() {
     setDeleteDialogOpen(false);
@@ -49,10 +52,38 @@ function ProfilePage() {
   function handleCancel() {
     setFullName(savedFullName);
     setEditingName(false);
+    setNameError("");
     setPhoto(savedProfile.photo);
     setBudgetAlerts(savedProfile.budgetAlerts);
     setWeeklySummary(savedProfile.weeklySummary);
     setMessage("");
+  }
+
+  async function handleNameConfirm() {
+    if (savingNameRef.current) return;
+    if (!userId) {
+      setNameError("Please sign in to change your username.");
+      setNameDialogOpen(false);
+      return;
+    }
+
+    savingNameRef.current = true;
+    setSavingName(true);
+    setNameError("");
+    try {
+      const savedName = await updateProfileName(userId, newName);
+      setFullName(savedName);
+      setSavedFullName(savedName);
+      setEditingName(false);
+      setNameDialogOpen(false);
+      setMessage("Username updated.");
+    } catch (error) {
+      setNameError(error instanceof Error ? error.message : "Unable to update username.");
+      setNameDialogOpen(false);
+    } finally {
+      savingNameRef.current = false;
+      setSavingName(false);
+    }
   }
 
   return (
@@ -92,6 +123,7 @@ function ProfilePage() {
           <div className="profile-form-group">
             <label htmlFor="profile-name">Username</label>
             {error && <p role="alert">{error}</p>}
+            {nameError && <p role="alert">{nameError}</p>}
             {editingName ? (
               <form className="profile-edit-row" onSubmit={(event) => {
                 event.preventDefault();
@@ -100,6 +132,7 @@ function ProfilePage() {
                   return;
                 }
                 setMessage("");
+                setNameError("");
                 setNameDialogOpen(true);
               }}>
                 <input
@@ -113,7 +146,10 @@ function ProfilePage() {
                 <button ref={nameConfirmRef} type="submit" className="profile-icon-action" aria-label="Confirm username change" title="Confirm">
                   <Check size={16} aria-hidden="true" />
                 </button>
-                <button type="button" className="profile-icon-action" aria-label="Cancel username change" title="Cancel" onClick={() => setEditingName(false)}>
+                <button type="button" className="profile-icon-action" aria-label="Cancel username change" title="Cancel" onClick={() => {
+                  setEditingName(false);
+                  setNameError("");
+                }}>
                   <X size={16} aria-hidden="true" />
                 </button>
               </form>
@@ -133,6 +169,7 @@ function ProfilePage() {
                   disabled={loading || !!authError}
                   onClick={() => {
                     setNewName(fullName);
+                    setNameError("");
                     setEditingName(true);
                   }}
                 >
@@ -242,16 +279,14 @@ function ProfilePage() {
       {nameDialogOpen && (
         <ConfirmationDialog
           title="Change username?"
-          description="This change is only kept while this page is open and will not update your account."
+          description="Your new username will be saved to your profile."
+          busy={savingName}
+          confirmLabel={savingName ? "Saving..." : "Confirm"}
           onCancel={() => {
             setNameDialogOpen(false);
             nameConfirmRef.current?.focus();
           }}
-          onConfirm={() => {
-            setFullName(newName.trim());
-            setNameDialogOpen(false);
-            setEditingName(false);
-          }}
+          onConfirm={() => void handleNameConfirm()}
         />
       )}
       {emailDialogOpen && (
