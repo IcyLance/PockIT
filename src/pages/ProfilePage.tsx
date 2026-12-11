@@ -3,6 +3,7 @@ import { Camera, Check, Lock, SquarePen, User, X } from "lucide-react";
 import { Link } from "react-router";
 import { useProfile } from "../hooks/useProfile";
 import ConfirmationDialog from "../components/ConfirmationDialog";
+import "@styles/Workspace.css";
 import "@styles/ProfilePage.css";
 
 function ProfilePage() {
@@ -55,10 +56,10 @@ function ProfilePage() {
   }
 
   return (
-    <section className="profile-page">
+    <section className="workspace-page profile-page">
       <header className="profile-header">
-        <h1>Profile</h1>
-        <p>Manage your personal information and preferences.</p>
+        <h1 className="workspace-title">Profile</h1>
+        <p className="workspace-description">Manage your personal information and preferences.</p>
       </header>
 
       <div className="profile-card">

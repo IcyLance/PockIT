@@ -13,7 +13,6 @@
 .accounts-page {
   width: 100%;
   min-height: 100%;
-  padding: 25px 40px 40px;
   box-sizing: border-box;
   background: var(--account-bg);
   color: var(--account-text);
@@ -23,20 +22,7 @@
 
 .accounts-header {
   text-align: left;
-  margin-bottom: 32px;
-}
-
-.accounts-header h1 {
-  font-size: 26px;
-  font-weight: 600;
-  color: var(--account-text);
-  margin: 0 0 8px;
-}
-
-.accounts-header p {
-  color: var(--account-muted);
-  font-size: 16px;
-  margin: 0 0 25px;
+  margin-bottom: 24px;
 }
 
 /* Buttons */
@@ -49,8 +35,7 @@
   border-radius: 6px;
   padding: 11px 18px;
   cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
+  font: inherit;
   transition: background 0.2s;
 }
 
@@ -63,32 +48,7 @@
 /* Summary Cards */
 
 .accounts-summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
   margin-bottom: 24px;
-}
-
-.account-summary-card {
-  background: var(--account-card);
-  border: 1px solid var(--account-border);
-  border-radius: 10px;
-  padding: 25px 15px;
-  text-align: center;
-}
-
-.account-summary-card p {
-  color: var(--account-muted);
-  font-size: 17px;
-  margin: 0 0 10px;
-}
-
-.account-summary-card h2 {
-  color: var(--account-text);
-  font-size: 28px;
-  font-weight: 700;
-  margin: 0;
-  overflow-wrap: anywhere;
 }
 
 /* Accounts Table */
@@ -96,7 +56,7 @@
 .accounts-table-container {
   background: var(--account-card);
   border: 1px solid var(--account-border);
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
 }
 
@@ -115,32 +75,32 @@
 
 .accounts-table {
   width: 100%;
+  border: 0;
   border-collapse: collapse;
   text-align: left;
+  font-size: 15px;
 }
 
 .accounts-table thead {
   background: var(--account-border);
 }
 
+.accounts-table th,
+.accounts-table td {
+  padding: 18px 20px;
+  border: 0;
+  border-bottom: 1px solid var(--account-border);
+}
+
 .accounts-table th {
+  background: var(--account-border);
   color: var(--account-text);
-  font-size: 14px;
   font-weight: 500;
-  padding: 20px;
-  border-right: 1px solid #d5cec8;
   white-space: nowrap;
 }
 
-.accounts-table th:last-child {
-  border-right: none;
-}
-
 .accounts-table td {
-  padding: 20px;
-  font-size: 14px;
   color: var(--account-text);
-  border-bottom: 1px solid #ded5c7;
   vertical-align: middle;
 }
 
@@ -149,7 +109,7 @@
 }
 
 .accounts-table tbody tr:hover {
-  background: #f0e9dc;
+  background: var(--hover-background);
 }
 
 .account-name {
@@ -167,7 +127,7 @@
   color: var(--account-dark-green);
   padding: 6px 10px;
   border-radius: 6px;
-  font-size: 12px;
+  font: inherit;
   white-space: nowrap;
 }
 
@@ -187,7 +147,7 @@
   border: 1px solid var(--account-green);
   border-radius: 6px;
   padding: 9px 12px;
-  font-size: 12px;
+  font: inherit;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -206,7 +166,7 @@
   border: 1px solid var(--account-border);
   border-radius: 6px;
   padding: 8px 14px;
-  font-size: 13px;
+  font: inherit;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s;
@@ -214,6 +174,13 @@
 
 .delete-account-btn:hover {
   background: var(--account-bg);
+}
+
+.accounts-page button:focus-visible,
+.accounts-page a:focus-visible,
+.account-modal button:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 3px;
 }
 
 /* Empty Accounts */
@@ -278,7 +245,7 @@
   border: 1px solid var(--account-border);
   border-radius: 6px;
   outline: none;
-  font-size: 14px;
+  font: inherit;
   box-sizing: border-box;
   width: 100%;
   background: var(--account-card);
@@ -344,6 +311,7 @@
   padding: 11px 18px;
   cursor: pointer;
   color: var(--account-card);
+  font: inherit;
   transition: background 0.2s;
 }
 
@@ -355,22 +323,9 @@
 /* Responsive Layout */
 
 @media (max-width: 800px) {
-  .accounts-page {
-    padding: 20px;
-  }
-
   .accounts-table th,
   .accounts-table td {
     padding: 14px;
   }
 
-  .account-summary-card h2 {
-    font-size: 22px;
-  }
-}
-
-@media (max-width: 600px) {
-  .accounts-summary {
-    grid-template-columns: 1fr;
-  }
 }

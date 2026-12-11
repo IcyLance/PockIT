@@ -65,29 +65,6 @@
   color: var(--danger-color);
 }
 
-.budget-summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.budget-card {
-  padding: 24px;
-  background: var(--surface-background);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-}
-
-.budget-card p {
-  margin: 0 0 12px;
-  color: var(--text-color);
-}
-
-.budget-card h3 {
-  margin: 0;
-  font-size: 28px;
-}
-
 .budget-table-container {
   margin-top: 24px;
   overflow-x: auto;
@@ -251,10 +228,4 @@
 .budget-actions-item:focus-visible {
   outline: 3px solid var(--focus-color);
   outline-offset: 3px;
-}
-
-@media (max-width: 700px) {
-  .budget-summary {
-    grid-template-columns: 1fr;
-  }
 }

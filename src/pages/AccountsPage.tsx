@@ -88,11 +88,11 @@ const AccountsPage = () => {
   };
 
   return (
-    <div className="accounts-page">
+    <div className="workspace-page accounts-page">
 
       <div className="accounts-header">
-        <h1>Accounts</h1>
-        <p>Manage your bank accounts and balances.</p>
+        <h1 className="workspace-title">Accounts</h1>
+        <p className="workspace-description">Manage your bank accounts and balances.</p>
 
         <button
           className="create-account-btn"
@@ -102,19 +102,19 @@ const AccountsPage = () => {
         </button>
       </div>
 
-      <div className="accounts-summary">
+      <div className="workspace-summary accounts-summary">
 
-        <div className="account-summary-card">
+        <div className="workspace-summary-card">
           <p>Total Assets</p>
           <h2>{formatCurrency(totalAssets)}</h2>
         </div>
 
-        <div className="account-summary-card">
+        <div className="workspace-summary-card">
           <p>Total Debt</p>
           <h2>{formatCurrency(totalDebt)}</h2>
         </div>
 
-        <div className="account-summary-card">
+        <div className="workspace-summary-card">
           <p>Net Worth</p>
           <h2>{formatCurrency(netWorth)}</h2>
         </div>

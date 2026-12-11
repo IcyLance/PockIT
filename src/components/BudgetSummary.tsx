@@ -10,9 +10,9 @@ function BudgetSummary({ assigned, spent }: BudgetSummaryProps) {
   ];
 
   return (
-    <div className="budget-summary">
+    <div className="workspace-summary">
       {cards.map((card) => (
-        <div className="budget-card" key={card.label}>
+        <div className="workspace-summary-card" key={card.label}>
           <p>{card.label}</p>
           <h3>{formatMoney(card.value)}</h3>
         </div>

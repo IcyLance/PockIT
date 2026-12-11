@@ -24,6 +24,42 @@
   background: var(--surface-background);
 }
 
+.workspace-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.workspace-summary-card {
+  min-width: 0;
+  padding: 24px;
+  background: var(--surface-background);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.workspace-summary-card p {
+  margin: 0 0 12px;
+  color: var(--text-color);
+}
+
+.workspace-summary-card :is(h2, h3) {
+  margin: 0;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: inherit;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .workspace-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
 .workspace-button {
   padding: 10px 16px;
   border: 1px solid var(--border-color);
