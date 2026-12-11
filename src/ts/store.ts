@@ -22,8 +22,8 @@ type BudgetState = {
   
   addTransaction: (tx: Transaction) => void;
   updateTransaction: (id: Transaction["transactionID"], changes: Partial<Transaction>) => void;
-  removeTransaction: (id: Transaction["transactionID"]) => void;
-  removeTransactions: (ids: Transaction["transactionID"][]) => void;
+  removeTransaction: (id: Transaction["transactionID"]) => Promise<void>;
+  removeTransactions: (ids: Transaction["transactionID"][]) => Promise<void>;
   replaceTransactions: (removeIDs: Transaction["transactionID"][], add: Transaction[]) => Promise<void>;
 
   addCategory: (cat: Omit<Category, "categoryID" | "budgetID">) => Promise<Category>;
@@ -240,19 +240,41 @@ replaceTransactions: async (removeIDs: Transaction["transactionID"][], add: Tran
     set((s) => ({ categoryTargets: [...s.categoryTargets, created] }));
     return created;
   },
-  removeTransaction: (id) =>
-    set((s) => ({
-      transactions: s.transactions.filter((t) => t.transactionID !== id),
-    })),
+  removeTransaction: async (id) => {
+  const prev = get().transactions;
+  // optimistic: remove from the UI right away
+  set((s) => ({
+    transactions: s.transactions.filter((t) => t.transactionID !== id),
+  }));
 
-  // for the popup: delete everything selected in one update
-  removeTransactions: (ids) =>
-    set((s) => {
-      const idSet = new Set(ids);
-      return {
-        transactions: s.transactions.filter((t) => !idSet.has(t.transactionID)),
-      };
-    }),
+  try {
+    const res = await apiFetch(`/api/transactions/${id}`, { method: "DELETE" });
+    if (!res.ok) throw new Error(await res.text());
+    // 204 has no body, so don't call res.json()
+  } catch (err) {
+    console.error(err);
+    set({ transactions: prev }); // roll back
+    alert("Couldn't delete the transaction.");
+  }
+},
+
+removeTransactions: async (ids) => {
+  const prev = get().transactions;
+  const idSet = new Set(ids);
+  set((s) => ({ transactions: s.transactions.filter((t) => !idSet.has(t.transactionID)) }));
+
+  try {
+    const res = await apiFetch("/api/transactions/delete", {
+      method: "POST",
+      body: JSON.stringify({ ids }),
+    });
+    if (!res.ok) throw new Error(await res.text());
+  } catch (err) {
+    console.error(err);
+    set({ transactions: prev });
+    alert("Couldn't delete the transactions.");
+  }
+},
 
     updateTransaction: (id, changes) =>
   set((s) => ({
