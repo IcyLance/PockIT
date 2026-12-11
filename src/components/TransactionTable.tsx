@@ -5,6 +5,7 @@ import SelectionPopup from "./SelectionPopup";
 import AddTransacrionBtn from "./AddTransactionBtn";
 import { useBudgetStore } from "../ts/store";
 import SplitRow from "./SplitRow";
+import { Check } from "lucide-react";
 
 interface TransactionTableProps {
   transactions: Transaction[];
@@ -76,10 +77,10 @@ const TransactionTable = ({ transactions }: TransactionTableProps) => {
   return (
     <>
       <div className="transactions-table-container">
-        <table className="transactions-table">
+        <table className="transactions-table" style={{width: "100%", borderCollapse: "collapse"}}>
           <thead>
             <tr>
-              <th></th>
+              <th style={{width: "30px"}}><Check size={20}/></th>
               <th>Date</th>
               <th>Payee</th>
               <th>Category</th>
