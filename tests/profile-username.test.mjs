@@ -5,6 +5,7 @@ import { createServer } from "vite";
 
 let server;
 let updateProfileName;
+let updateProfileEmail;
 
 before(async () => {
   server = await createServer({
@@ -18,16 +19,18 @@ before(async () => {
       },
       load(id) {
         if (id === "\0test-profile-fetch") {
-          return "export const apiFetch = (...args) => globalThis.__profileTestFetch(...args); export const supabase = {};";
+          return "export const apiFetch = (...args) => globalThis.__profileTestFetch(...args); export const supabase = { auth: { getSession: () => globalThis.__profileTestGetSession(), updateUser: (...args) => globalThis.__profileTestUpdateUser(...args) } };";
         }
       },
     }],
   });
-  ({ updateProfileName } = await server.ssrLoadModule(path.resolve("src", "hooks", "useProfile.ts")));
+  ({ updateProfileName, updateProfileEmail } = await server.ssrLoadModule(path.resolve("src", "hooks", "useProfile.ts")));
 });
 
 after(async () => {
   delete globalThis.__profileTestFetch;
+  delete globalThis.__profileTestGetSession;
+  delete globalThis.__profileTestUpdateUser;
   if (server) await server.close();
 });
 
@@ -52,4 +55,45 @@ test("username update reports failed or invalid responses without claiming succe
   await assert.rejects(updateProfileName("user-a", "New Name"), /response was invalid/i);
   globalThis.__profileTestFetch = async () => { throw new Error("Network unavailable"); };
   await assert.rejects(updateProfileName("user-a", "New Name"), /Network unavailable/);
+});
+
+test("email update uses the current user's session and returns the saved address", async () => {
+  globalThis.__profileTestGetSession = async () => ({
+    data: { session: { user: { id: "user-a" } } },
+    error: null,
+  });
+  globalThis.__profileTestUpdateUser = async (attributes) => {
+    assert.deepEqual(attributes, { email: "new@example.test" });
+    return { data: { user: { id: "user-a", email: "new@example.test" } }, error: null };
+  };
+  assert.equal(await updateProfileEmail("user-a", " new@example.test "), "new@example.test");
+});
+
+test("email update rejects a different or missing initial session", async () => {
+  let called = false;
+  globalThis.__profileTestUpdateUser = async () => { called = true; };
+  globalThis.__profileTestGetSession = async () => ({ data: { session: null }, error: null });
+  await assert.rejects(updateProfileEmail("user-a", "new@example.test"), /sign in/i);
+  globalThis.__profileTestGetSession = async () => ({ data: { session: { user: { id: "user-b" } } }, error: null });
+  await assert.rejects(updateProfileEmail("user-a", "new@example.test"), /user changed/i);
+  assert.equal(called, false);
+});
+
+test("email update reports errors or an unapplied change instead of claiming success", async () => {
+  globalThis.__profileTestGetSession = async () => ({
+    data: { session: { user: { id: "user-a" } } },
+    error: null,
+  });
+  globalThis.__profileTestUpdateUser = async () => ({ data: { user: null }, error: new Error("Email already in use") });
+  await assert.rejects(updateProfileEmail("user-a", "new@example.test"), /Email already in use/);
+  globalThis.__profileTestUpdateUser = async () => ({
+    data: { user: { id: "user-a", email: "old@example.test" } },
+    error: null,
+  });
+  await assert.rejects(updateProfileEmail("user-a", "new@example.test"), /has not been applied/);
+  globalThis.__profileTestUpdateUser = async () => ({
+    data: { user: { id: "user-b", email: "new@example.test" } },
+    error: null,
+  });
+  await assert.rejects(updateProfileEmail("user-a", "new@example.test"), /user changed/i);
 });

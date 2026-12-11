@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { apiFetch } from "../lib/supabaseClient";
+import { apiFetch, supabase } from "../lib/supabaseClient";
 import { useSession } from "./useSession";
 
 type Profile = {
@@ -36,6 +36,22 @@ export async function updateProfileName(userId: string, name: string): Promise<s
     throw new Error("The updated profile response was invalid.");
   }
   return profile.name;
+}
+
+export async function updateProfileEmail(userId: string, email: string): Promise<string> {
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!session) throw new Error("Please sign in to change your email.");
+  if (session.user.id !== userId) throw new Error("The authenticated user changed.");
+
+  const requestedEmail = email.trim();
+  const { data, error } = await supabase.auth.updateUser({ email: requestedEmail });
+  if (error) throw error;
+  if (data.user?.id !== userId) throw new Error("The authenticated user changed.");
+  if (!data.user.email || data.user.email.toLowerCase() !== requestedEmail.toLowerCase()) {
+    throw new Error("The email change was requested but has not been applied. Check your authentication settings.");
+  }
+  return data.user.email;
 }
 
 export function useProfile() {
@@ -85,6 +101,13 @@ export function useProfile() {
   }, [userId]);
 
   const current = result?.userId === userId ? result : null;
+  function setEmail(id: string, email: string) {
+    setResult((previous) => {
+      if (!previous || previous.userId !== id || !previous.profile) return previous;
+      return { ...previous, profile: { ...previous.profile, email } };
+    });
+  }
+
   return {
     userId,
     fullName,
@@ -92,6 +115,7 @@ export function useProfile() {
     savedFullName,
     setSavedFullName,
     email: current?.profile?.email ?? null,
+    setEmail,
     loading: sessionLoading || (!!userId && !current),
     error: current?.profile?.profileError ?? current?.error ?? (!userId && !sessionLoading ? "Not logged in." : null),
     authError: current?.error ?? (!userId && !sessionLoading ? "Not logged in." : null),

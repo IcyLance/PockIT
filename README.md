@@ -33,7 +33,7 @@ button backgrounds have separate roles.
 Signup saves the username in Supabase Auth user metadata; sign-in still uses
 email. The profile page loads the username from the `name` in the user's
 `profiles` row through `GET /api/profile`. Confirmed username edits are saved
-to that row; email changes are not implemented yet.
+to that row. Email changes are handled by Supabase Auth.
 
 ## Test database access
 
@@ -83,3 +83,8 @@ export default function Accounts() {
 ```
 
 Then import and render the component from `App.tsx`. The current schema includes `profiles`, `budgets`, `budget-members`, `accounts`, `folders`, `categories`, `category-targets`, `transactions`, and `alerts`. Start with one table and add related queries as the feature needs them. Apart from the development tester, table queries are not yet connected to the app UI.
+
+## Planned changes
+
+- Add email verification later; it is deferred for now due to current
+  Supabase free-account restrictions. (would also need email change verification)

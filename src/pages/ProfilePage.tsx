@@ -1,13 +1,13 @@
 import { useRef, useState } from "react";
 import { Camera, Check, Lock, SquarePen, User, X } from "lucide-react";
 import { Link } from "react-router";
-import { updateProfileName, useProfile } from "../hooks/useProfile";
+import { updateProfileEmail, updateProfileName, useProfile } from "../hooks/useProfile";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import "@styles/Workspace.css";
 import "@styles/ProfilePage.css";
 
 function ProfilePage() {
-  const { userId, fullName, setFullName, savedFullName, setSavedFullName, email, loading, error, authError } = useProfile();
+  const { userId, fullName, setFullName, savedFullName, setSavedFullName, email, setEmail, loading, error, authError } = useProfile();
   const [photo, setPhoto] = useState("");
   const [budgetAlerts, setBudgetAlerts] = useState(false);
   const [weeklySummary, setWeeklySummary] = useState(false);
@@ -23,6 +23,8 @@ function ProfilePage() {
   const [savingName, setSavingName] = useState(false);
   const [editingEmail, setEditingEmail] = useState(false);
   const [newEmail, setNewEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [savingEmail, setSavingEmail] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteConfirmed, setDeleteConfirmed] = useState(false);
   const [nameDialogOpen, setNameDialogOpen] = useState(false);
@@ -32,6 +34,7 @@ function ProfilePage() {
   const nameConfirmRef = useRef<HTMLButtonElement>(null);
   const emailConfirmRef = useRef<HTMLButtonElement>(null);
   const savingNameRef = useRef(false);
+  const savingEmailRef = useRef(false);
 
   function closeDeleteDialog() {
     setDeleteDialogOpen(false);
@@ -83,6 +86,32 @@ function ProfilePage() {
     } finally {
       savingNameRef.current = false;
       setSavingName(false);
+    }
+  }
+
+  async function handleEmailConfirm() {
+    if (savingEmailRef.current) return;
+    if (!userId) {
+      setEmailError("Please sign in to change your email.");
+      setEmailDialogOpen(false);
+      return;
+    }
+
+    savingEmailRef.current = true;
+    setSavingEmail(true);
+    setEmailError("");
+    try {
+      const savedEmail = await updateProfileEmail(userId, newEmail);
+      setEmail(userId, savedEmail);
+      setEditingEmail(false);
+      setEmailDialogOpen(false);
+      setMessage("Email updated.");
+    } catch (error) {
+      setEmailError(error instanceof Error ? error.message : "Unable to update email.");
+      setEmailDialogOpen(false);
+    } finally {
+      savingEmailRef.current = false;
+      setSavingEmail(false);
     }
   }
 
@@ -181,9 +210,12 @@ function ProfilePage() {
 
           <div className="profile-form-group">
             <label htmlFor="profile-email">Email</label>
+            {emailError && <p role="alert">{emailError}</p>}
             {editingEmail ? (
               <form className="profile-edit-row" onSubmit={(event) => {
                 event.preventDefault();
+                setMessage("");
+                setEmailError("");
                 setEmailDialogOpen(true);
               }}>
                 <input
@@ -197,7 +229,10 @@ function ProfilePage() {
                 <button ref={emailConfirmRef} type="submit" className="profile-icon-action" aria-label="Confirm email change" title="Confirm">
                   <Check size={16} aria-hidden="true" />
                 </button>
-                <button type="button" className="profile-icon-action" aria-label="Cancel email change" title="Cancel" onClick={() => setEditingEmail(false)}>
+                <button type="button" className="profile-icon-action" aria-label="Cancel email change" title="Cancel" onClick={() => {
+                  setEditingEmail(false);
+                  setEmailError("");
+                }}>
                   <X size={16} aria-hidden="true" />
                 </button>
               </form>
@@ -216,6 +251,7 @@ function ProfilePage() {
                   disabled={loading || !!authError}
                   onClick={() => {
                     setNewEmail(email ?? "");
+                    setEmailError("");
                     setEditingEmail(true);
                   }}
                 >
@@ -292,15 +328,14 @@ function ProfilePage() {
       {emailDialogOpen && (
         <ConfirmationDialog
           title="Change email?"
-          description="Email changes are not available yet. Confirming will not change your email."
+          description="Your new email will be saved to your account."
+          busy={savingEmail}
+          confirmLabel={savingEmail ? "Saving..." : "Confirm"}
           onCancel={() => {
             setEmailDialogOpen(false);
             emailConfirmRef.current?.focus();
           }}
-          onConfirm={() => {
-            setEmailDialogOpen(false);
-            setEditingEmail(false);
-          }}
+          onConfirm={() => void handleEmailConfirm()}
         />
       )}
     </section>
