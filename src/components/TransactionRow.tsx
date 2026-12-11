@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { SquarePen } from "lucide-react"
+import { format } from "date-fns"
 import type { Transaction } from "../ts/interfaces"
 import AddTransacrionBtn from "./AddTransactionBtn"
 import SplitEditor from "./SplitEditor"
@@ -41,7 +42,7 @@ const TransactionRow = ({ transaction, categoryName, selected, onToggle }: Trans
                     onChange={() => onToggle(transaction.transactionID)}
                 />
             </td>
-            <td>{transaction.date.toLocaleDateString()}</td>
+            <td>{format(transaction.date, "MM/dd/yyyy")}</td>
             <td>{transaction.payee}</td>
             <td>{categoryName}</td>
             <td>{transaction.memo}</td>
