@@ -3,12 +3,13 @@ import { useBudgetStore } from "../ts/store";
 import { useParams } from "react-router";
 import type { Transaction } from "../ts/interfaces";
 import TransactionTable from "../components/TransactionTable";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSession } from "../hooks/useSession";
 import { apiFetch } from "../lib/api";
 import "@styles/Workspace.css";
 import "@styles/TransactionPage.css";
 import { parse } from "date-fns";
+import ConfirmationDialog from "../components/ConfirmationDialog";
 
 
 
@@ -17,6 +18,11 @@ const TransactionPage = () => {
     const transactions = useBudgetStore((s) => s.transactions);
     const { id } = useParams();
     const { session, loading } = useSession();
+    const [confirmOpen, setConfirmOpen] = useState(false)
+    const accounts = useBudgetStore((s) => s.accounts);
+    const replaceTransactions = useBudgetStore((s) => s.replaceTransactions)
+
+    
 
     const accountTransactions = useMemo(() => {
         const list = id ? transactions.filter((t) => t.accountID === id) : transactions;
@@ -73,7 +79,26 @@ const TransactionPage = () => {
         <section className="workspace-page">
             <h1 className="workspace-title">Transactions</h1>
             <p className="workspace-description">View and manage your transactions.</p>
+            {id && <button onClick={() => {
+                setConfirmOpen(true)
+            }}>Reconcile</button>}
             <TransactionTable key={id} transactions={accountTransactions}/>
+            {confirmOpen && (
+                <ConfirmationDialog
+                    title="Reconcile account?"
+                    description={`Is your account balance $${accounts.find((a) => a.accountID == id )?.balance}?`}
+                    confirmLabel="Reconcile"
+                    onCancel={() => {
+                        setConfirmOpen(false)
+                    }}
+                    onConfirm={() => {
+                        setConfirmOpen(false)
+                        const replaceIDs = accountTransactions.map((t) => t.transactionID)
+                        const withLock = accountTransactions.map((t): Transaction => ({...t, locked: true}))
+                        replaceTransactions(replaceIDs, withLock)
+                    }}
+                />
+            )}
         </section>
     )
     
