@@ -27,9 +27,15 @@ export default function RegisterPage() {
     }
 
     const form = new FormData(event.currentTarget);
+    const username = String(form.get("username") ?? "").trim();
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
     const confirm = String(form.get("confirm") ?? "");
+
+    if (!username) {
+      setMessage("Please enter a username.");
+      return;
+    }
 
     if (password !== confirm) {
       setMessage("Passwords don't match.");
@@ -37,14 +43,23 @@ export default function RegisterPage() {
     }
 
     setIsSubmitting(true);
-    const { data, error } = await supabase.auth.signUp({ email, password });
-    setIsSubmitting(false);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { username } },
+      });
 
-    if (error) {
-      setMessage(error.message);
-    } else if (!data.session) {
-      // email confirmation is on: no session until they click the link
-      setMessage("Check your email to confirm your account, then sign in.");
+      if (error) {
+        setMessage(error.message);
+      } else if (!data.session) {
+        // email confirmation is on: no session until they click the link
+        setMessage("Check your email to confirm your account, then sign in.");
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to create account.");
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -60,6 +75,9 @@ export default function RegisterPage() {
         <p className="login-intro">Sign up to start managing your budget.</p>
 
         <form className="login-form" onSubmit={handleSubmit}>
+          <label htmlFor="register-username">Username</label>
+          <input id="register-username" name="username" type="text" autoComplete="username" placeholder="Choose a username" required />
+
           <label htmlFor="register-email">Email</label>
           <input id="register-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
 

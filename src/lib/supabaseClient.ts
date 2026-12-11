@@ -24,13 +24,17 @@ export async function loginTestUser() {
 // function to add supabase session token to api request
 export async function apiFetch(
   url: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  expectedUserId?: string,
 ) {
   const { data: { session }, error } =
     await supabase.auth.getSession();
 
   if (error || !session) {
     throw new Error("Not authenticated");
+  }
+  if (expectedUserId && session.user.id !== expectedUserId) {
+    throw new Error("The authenticated user changed");
   }
 
   return fetch(url, {

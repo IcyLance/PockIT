@@ -9,7 +9,7 @@ let server;
 let app;
 
 before(async () => {
-  server = await createServer({ server: { middlewareMode: true }, appType: "custom" });
+  server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: "custom" });
   ({ default: app } = await server.ssrLoadModule(path.resolve("worker", "index.ts")));
 });
 
@@ -48,6 +48,58 @@ test("profile returns the authenticated user's email and profile name", async ()
     email: "person@example.test",
     profileError: null,
   });
+});
+
+test("profile displays the signup username in preference to the existing profile name", async () => {
+  globalThis.fetch = async (input) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    return url.pathname === "/auth/v1/user"
+      ? Response.json({ id: "signed-in-user", email: "person@example.test", user_metadata: { username: " NewUser " } })
+      : Response.json([{ name: "Old Name" }]);
+  };
+
+  const response = await app.request("/api/profile", {
+    headers: { Authorization: "Bearer token" },
+  }, env);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    name: "NewUser",
+    email: "person@example.test",
+    profileError: null,
+  });
+});
+
+test("profile displays the signup username even if the profile row is missing", async () => {
+  globalThis.fetch = async (input) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    return url.pathname === "/auth/v1/user"
+      ? Response.json({ id: "signed-in-user", email: "person@example.test", user_metadata: { username: "NewUser" } })
+      : Response.json([]);
+  };
+
+  const response = await app.request("/api/profile", {
+    headers: { Authorization: "Bearer token" },
+  }, env);
+  assert.deepEqual(await response.json(), {
+    name: "NewUser",
+    email: "person@example.test",
+    profileError: "Profile not found.",
+  });
+});
+
+test("profile falls back to the existing name for an empty username", async () => {
+  globalThis.fetch = async (input) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    return url.pathname === "/auth/v1/user"
+      ? Response.json({ id: "signed-in-user", email: "person@example.test", user_metadata: { username: "   " } })
+      : Response.json([{ name: "Existing Name" }]);
+  };
+
+  const response = await app.request("/api/profile", {
+    headers: { Authorization: "Bearer token" },
+  }, env);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).name, "Existing Name");
 });
 
 test("profile reports a missing profile without losing the account email", async () => {

@@ -38,7 +38,7 @@ function ProfilePage() {
 
   function handleSave() {
     if (!fullName.trim()) {
-      setMessage("Please enter your name.");
+      setMessage("Please enter your username.");
       return;
     }
     setSavedFullName(fullName);
@@ -90,13 +90,13 @@ function ProfilePage() {
           </div>
 
           <div className="profile-form-group">
-            <label htmlFor="profile-name">Full Name</label>
+            <label htmlFor="profile-name">Username</label>
             {error && <p role="alert">{error}</p>}
             {editingName ? (
               <form className="profile-edit-row" onSubmit={(event) => {
                 event.preventDefault();
                 if (!newName.trim()) {
-                  setMessage("Please enter your name.");
+                  setMessage("Please enter your username.");
                   return;
                 }
                 setMessage("");
@@ -110,10 +110,10 @@ function ProfilePage() {
                   onChange={(event) => setNewName(event.target.value)}
                   required
                 />
-                <button ref={nameConfirmRef} type="submit" className="profile-icon-action" aria-label="Confirm name change" title="Confirm">
+                <button ref={nameConfirmRef} type="submit" className="profile-icon-action" aria-label="Confirm username change" title="Confirm">
                   <Check size={16} aria-hidden="true" />
                 </button>
-                <button type="button" className="profile-icon-action" aria-label="Cancel name change" title="Cancel" onClick={() => setEditingName(false)}>
+                <button type="button" className="profile-icon-action" aria-label="Cancel username change" title="Cancel" onClick={() => setEditingName(false)}>
                   <X size={16} aria-hidden="true" />
                 </button>
               </form>
@@ -122,14 +122,14 @@ function ProfilePage() {
                 <input
                   id="profile-name"
                   type="text"
-                  placeholder={loading ? "Loading..." : "Enter your full name"}
+                  placeholder={loading ? "Loading..." : "Enter your username"}
                   value={loading ? "" : fullName}
                   disabled
                 />
                 <button
                   type="button"
                   className="profile-icon-action"
-                  aria-label="Change name"
+                  aria-label="Change username"
                   disabled={loading || !!authError}
                   onClick={() => {
                     setNewName(fullName);
@@ -241,7 +241,7 @@ function ProfilePage() {
       )}
       {nameDialogOpen && (
         <ConfirmationDialog
-          title="Change name?"
+          title="Change username?"
           description="This change is only kept while this page is open and will not update your account."
           onCancel={() => {
             setNameDialogOpen(false);

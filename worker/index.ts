@@ -28,6 +28,7 @@ app.use("/api/*", async (c, next) => {
 
 app.get("/api/profile", async (c) => {
   const user = c.get("user");
+  const username = user.user_metadata?.username;
   const { data: profile, error } = await c.get("supabase")
     .from("profiles")
     .select("name")
@@ -40,7 +41,7 @@ app.get("/api/profile", async (c) => {
   }
 
   return c.json({
-    name: profile?.name ?? null,
+    name: typeof username === "string" && username.trim() ? username.trim() : profile?.name ?? null,
     email: user.email ?? null,
     profileError: profile ? null : "Profile not found.",
   });

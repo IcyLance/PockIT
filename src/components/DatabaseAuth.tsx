@@ -2,14 +2,12 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
-import { useBudgetStore } from "../ts/store";
 
 export default function DatabaseAuth() {
   const { session } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
-  const loadUserData = useBudgetStore((state) => state.loadUserData);
 
   async function signIn(e: FormEvent) {
     e.preventDefault();
@@ -17,7 +15,6 @@ export default function DatabaseAuth() {
     setMessage(error ? error.message : "");
     if (!error){
       setPassword("")
-      loadUserData()
     }
   }
 

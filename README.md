@@ -30,10 +30,10 @@ button backgrounds have separate roles.
 
 ## Profile details
 
-The profile page loads the signed-in user's email and profile name through
-`GET /api/profile`. The Worker authenticates the request and reads the name
-from the user's `profiles` row. Name edits remain local to the page and email
-changes are not implemented yet.
+Signup saves the username in Supabase Auth user metadata; sign-in still uses
+email. The profile page loads it through `GET /api/profile`, falling back to
+the `name` in the user's `profiles` row for existing users. Username edits
+remain local to the page and email changes are not implemented yet.
 
 ## Test database access
 

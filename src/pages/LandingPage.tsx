@@ -21,7 +21,7 @@ function LandingPage() {
             Keep your budget, accounts, and transactions together so you can
             see where your money is going.
           </p>
-          <Link to="/login" className="landing-cta">Get started</Link>
+          <Link to="/register" className="landing-cta">Get started</Link>
         </div>
 
         <div className="landing-preview" aria-label="Example budget dashboard">

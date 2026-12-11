@@ -4,7 +4,6 @@ import { Link, useNavigate } from "react-router";
 import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
 import "@styles/Login.css";
-import { useBudgetStore } from "../ts/store";
 import SiteHeader from "../components/SiteHeader";
 
 export default function Login() {
@@ -12,12 +11,10 @@ export default function Login() {
   const navigate = useNavigate();
   const [message, setMessage] = useState("");
   const [isSigningIn, setIsSigningIn] = useState(false);
-  const loadUserData = useBudgetStore((state) => state.loadUserData);
 
   // Once a session exists (fresh login or already signed in), leave this page
   useEffect(() => {
     if (session){
-      loadUserData()
       navigate("/dashboard", { replace: true });
     }
   }, [session, navigate]);

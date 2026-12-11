@@ -1,3 +1,14 @@
+.app-layout:has(.dashboard) {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.app-layout:has(.dashboard) .app-layout-body > main {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
 .dashboard {
   padding: 0;
   color: var(--text-color);
@@ -75,11 +86,29 @@
 
 .budget-table {
   width: 100%;
-  min-width: 650px;
+  min-width: 900px;
   border: 0;
   border-collapse: collapse;
+  table-layout: fixed;
   text-align: left;
   font-size: 15px;
+}
+
+.budget-column-name {
+  width: 28%;
+}
+
+.budget-column-amount {
+  width: 12%;
+}
+
+.budget-column-remaining,
+.budget-column-actions {
+  width: 14%;
+}
+
+.budget-column-progress {
+  width: 20%;
 }
 
 .budget-table caption {
@@ -95,6 +124,7 @@
   padding: 18px 20px;
   border: 0;
   border-bottom: 1px solid var(--border-color);
+  overflow-wrap: anywhere;
 }
 
 .budget-table thead {
@@ -111,6 +141,10 @@
   font-weight: 600;
 }
 
+.budget-table tbody th.budget-category-name {
+  padding-left: 84px;
+}
+
 .budget-table tbody:last-of-type tr:last-child > * {
   border-bottom: none;
 }
@@ -119,15 +153,10 @@
   background: var(--hover-background);
 }
 
-.budget-folder-content,
 .budget-row-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.budget-folder-content {
-  justify-content: space-between;
 }
 
 .budget-folder-toggle,
@@ -146,8 +175,24 @@
 
 .budget-folder-toggle {
   gap: 8px;
+  max-width: 100%;
   font-weight: 600;
   text-align: left;
+}
+
+.budget-folder-chevron {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.budget-folder-toggle[aria-expanded="true"] .budget-folder-chevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .budget-folder-chevron {
+    transition: none;
+  }
 }
 
 .budget-folder-toggle:hover,
@@ -156,6 +201,19 @@
 }
 
 .budget-icon-button-delete {
+  color: var(--danger-color);
+}
+
+.budget-icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.budget-delete-status {
+  padding: 12px 20px;
+}
+
+.budget-delete-status[role="alert"] {
   color: var(--danger-color);
 }
 
@@ -172,7 +230,9 @@
 }
 
 .budget-progress progress {
+  flex: 1 1 120px;
   width: 120px;
+  min-width: 24px;
   height: 8px;
   border: none;
   border-radius: 999px;
@@ -197,9 +257,26 @@
 }
 
 .budget-progress span {
-  min-width: 40px;
+  min-width: 0;
   color: var(--text-color);
   font-size: 13px;
+}
+
+.budget-overspent,
+.budget-progress-over span {
+  color: var(--danger-color);
+}
+
+.budget-progress-over progress {
+  accent-color: var(--danger-color);
+}
+
+.budget-progress-over progress::-webkit-progress-value {
+  background: var(--danger-color);
+}
+
+.budget-progress-over progress::-moz-progress-bar {
+  background: var(--danger-color);
 }
 
 .budget-actions-trigger {

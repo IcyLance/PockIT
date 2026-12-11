@@ -33,7 +33,7 @@ export function useProfile() {
 
     async function loadProfile(id: string) {
       try {
-        const response = await apiFetch("/api/profile");
+        const response = await apiFetch("/api/profile", {}, id);
         if (!response.ok) {
           throw new Error(response.status === 401
             ? "Not authenticated."

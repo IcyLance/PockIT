@@ -5,7 +5,7 @@ import TransactionPage from "./pages/TransactionPage";
 import AccountsPage from "./pages/AccountsPage";
 import DashboardPage from "./pages/DashboardPage";
 import { useEffect } from "react";
-import { useBudgetStore } from "./ts/store";
+import { subscribeToBudgetSession } from "./ts/store";
 import ProfilePage from "./pages/ProfilePage";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
 import HelpPage from "./pages/HelpPage";
@@ -20,11 +20,7 @@ function NotFound() {
 }
 
 function App() {
-  const loadUserData = useBudgetStore((state) => state.loadUserData);
-
-  useEffect(() => {
-    loadUserData();
-  }, [loadUserData]);
+  useEffect(subscribeToBudgetSession, []);
 
   return (
     <Routes>
