@@ -19,7 +19,13 @@ function Layout() {
       <SiteHeader />
       <div className="app-layout-body">
         {userId !== session.user.id || loadStatus === "idle" || loadStatus === "loading" ? (
-          <main className="workspace-page"><p role="status">Loading your budget...</p></main>
+          <main className="budget-loading">
+            <div className="budget-loading-card" role="status">
+              <span className="budget-loading-spinner" aria-hidden="true" />
+              <h1>Loading your budget...</h1>
+              <p>Getting your accounts and categories ready.</p>
+            </div>
+          </main>
         ) : (
           <>
             <Sidebar />

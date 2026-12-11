@@ -203,6 +203,8 @@ test("protected content is hidden while the session and budget owner differ", as
       createElement(Route, { element: createElement(Layout) },
         createElement(Route, { path: "/dashboard", element: createElement("p", null, "Protected content") })))));
   assert.match(markup, /Loading your budget/);
+  assert.match(markup, /role="status"/);
+  assert.match(markup, /Getting your accounts and categories ready/);
   assert.doesNotMatch(markup, /Account A|Protected content/);
 });
 

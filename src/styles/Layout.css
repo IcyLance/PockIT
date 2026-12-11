@@ -13,3 +13,55 @@
   flex: 1;
   min-height: 0;
 }
+
+.budget-loading {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.budget-loading-card {
+  box-sizing: border-box;
+  width: min(100%, 420px);
+  padding: clamp(24px, 6vw, 40px);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: var(--surface-background);
+  box-shadow: var(--shadow);
+  color: var(--text-color);
+  text-align: center;
+}
+
+.budget-loading-card h1 {
+  margin: 20px 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.budget-loading-card p {
+  font-size: 0.9rem;
+}
+
+.budget-loading-spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--border-color);
+  border-top-color: var(--primary-background);
+  border-radius: 50%;
+  animation: budget-loading-spin 0.9s linear infinite;
+}
+
+@keyframes budget-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .budget-loading-spinner {
+    animation: none;
+  }
+}
