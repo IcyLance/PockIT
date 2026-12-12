@@ -3,7 +3,7 @@ import { createClient, SupabaseClient, type User } from "@supabase/supabase-js";
 import type { Category, CategoryTarget, Folder, Transaction } from "../src/ts/interfaces";
 import { fromTransaction } from "../src/ts/mappers"
 
-type Bindings = { SUPABASE_URL: string; SUPABASE_PUBLISHABLE_KEY: string };
+type Bindings = { SUPABASE_URL: string; SUPABASE_PUBLISHABLE_KEY: string; SUPABASE_SECRET_KEY?: string };
 type Variables = { supabase: SupabaseClient, user: User };
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
@@ -363,19 +363,20 @@ app.patch("/api/profile", async (c) => {
   return c.json(data, 200);
 });
 
-// DELETE /api/profile
-app.delete("/api/profile", async (c) => {
-  const { data, error } = await c.get("supabase")
-    .from("profiles")
-    .delete()
-    .eq("user_id", c.get("user").id)
-    .select("user_id");
-
-  if (error) {
-    console.error("Delete profile failed:", error.message);
-    return c.json({ error: "Failed to delete profile" }, 500);
+// DELETE /api/account
+app.delete("/api/account", async (c) => {
+  if (!c.env.SUPABASE_SECRET_KEY) {
+    console.error("Account deletion is not configured: missing SUPABASE_SECRET_KEY");
+    return c.json({ error: "Account deletion is not configured." }, 500);
   }
-  if (!data || data.length === 0) return c.json({ error: "Profile not found" }, 404);
+  const admin = createClient(c.env.SUPABASE_URL, c.env.SUPABASE_SECRET_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { error } = await admin.auth.admin.deleteUser(c.get("user").id);
+  if (error) {
+    console.error("Account deletion failed:", error.message);
+    return c.json({ error: "Unable to delete account. Please try again." }, 500);
+  }
   return c.body(null, 204);
 });
 

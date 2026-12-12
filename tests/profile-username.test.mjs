@@ -6,6 +6,7 @@ import { createServer } from "vite";
 let server;
 let updateProfileName;
 let updateProfileEmail;
+let deleteAccount;
 
 before(async () => {
   server = await createServer({
@@ -24,7 +25,7 @@ before(async () => {
       },
     }],
   });
-  ({ updateProfileName, updateProfileEmail } = await server.ssrLoadModule(path.resolve("src", "hooks", "useProfile.ts")));
+  ({ updateProfileName, updateProfileEmail, deleteAccount } = await server.ssrLoadModule(path.resolve("src", "hooks", "useProfile.ts")));
 });
 
 after(async () => {
@@ -84,6 +85,7 @@ test("email update reports errors or an unapplied change instead of claiming suc
     data: { session: { user: { id: "user-a" } } },
     error: null,
   });
+
   globalThis.__profileTestUpdateUser = async () => ({ data: { user: null }, error: new Error("Email already in use") });
   await assert.rejects(updateProfileEmail("user-a", "new@example.test"), /Email already in use/);
   globalThis.__profileTestUpdateUser = async () => ({
@@ -96,4 +98,20 @@ test("email update reports errors or an unapplied change instead of claiming suc
     error: null,
   });
   await assert.rejects(updateProfileEmail("user-a", "new@example.test"), /user changed/i);
+});
+
+test("account deletion sends a request for the expected session and requires the deletion response", async () => {
+  globalThis.__profileTestFetch = async (url, options, userId) => {
+    assert.equal(url, "/api/account");
+    assert.equal(options.method, "DELETE");
+    assert.equal(userId, "user-a");
+    return new Response(null, { status: 204 });
+  };
+  await deleteAccount("user-a");
+  globalThis.__profileTestFetch = async () => new Response("<html>Not an API response</html>", { status: 200 });
+  await assert.rejects(deleteAccount("user-a"), /unable to delete/i);
+  globalThis.__profileTestFetch = async () => new Response(null, { status: 401 });
+  await assert.rejects(deleteAccount("user-a"), /sign in again/i);
+  globalThis.__profileTestFetch = async () => new Response(null, { status: 500 });
+  await assert.rejects(deleteAccount("user-a"), /unable to delete/i);
 });

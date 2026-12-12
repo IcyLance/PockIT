@@ -35,6 +35,23 @@ email. The profile page loads the username from the `name` in the user's
 `profiles` row through `GET /api/profile`. Confirmed username edits are saved
 to that row. Email changes are handled by Supabase Auth.
 
+Account deletion uses `DELETE /api/account` in the Worker. It verifies the
+session and deletes only that Auth user; the database must have the configured
+delete cascades for profiles and related data. Verify those relationships and
+any Supabase Storage objects before relying on deletion. Remove any direct
+profile DELETE permission that would let clients delete the profile without
+deleting the Auth user.
+
+For local Worker development, put `SUPABASE_SECRET_KEY=your-secret-key` in
+`.dev.vars` in the project root. That file is ignored by Git. Use the same
+Supabase project as the browser client, preferably a dedicated test project.
+Run the app through Wrangler (for example, `npm run preview`); `npm run dev`
+starts Vite alone and does not provide the Worker API.
+
+For deployment, add `SUPABASE_SECRET_KEY` as a Cloudflare Worker secret under
+Settings > Variables and Secrets. Never put it in `wrangler.jsonc`, a `VITE_`
+variable, frontend code, Git, or logs. This key bypasses Row Level Security.
+
 ## Test database access
 
 With the development server running, open `/database-test`. Sign in with an existing Supabase email and password to test with that user's permissions; the Supabase client stores the session in the browser until you sign out. No password is stored in the application code.

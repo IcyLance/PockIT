@@ -201,3 +201,55 @@ test("updating a username reports missing profiles and database failures", async
   failure = true;
   assert.equal((await app.request("/api/profile", options, env)).status, 500);
 });
+
+test("account deletion requires authentication and targets only the authenticated user", async () => {
+  const accountEnv = { ...env, SUPABASE_SECRET_KEY: "test-secret" };
+  const signedInUserId = "e86afb69-7804-449b-befb-fb30a8da1807";
+  const options = {
+    method: "DELETE",
+    headers: { Authorization: "Bearer user-token", "Content-Type": "application/json" },
+    body: JSON.stringify({ userId: "another-user" }),
+  };
+  assert.equal((await app.request("/api/account", { method: "DELETE" }, accountEnv)).status, 401);
+  const adminRequests = [];
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    if (url.pathname === "/auth/v1/user") return Response.json({ id: signedInUserId });
+    adminRequests.push({ path: url.pathname, method: init?.method });
+    assert.equal(new Headers(init.headers).get("apikey"), "test-secret");
+    return Response.json({ id: signedInUserId });
+  };
+  const response = await app.request("/api/account?userId=another-user", options, accountEnv);
+  assert.equal(response.status, 204);
+  assert.deepEqual(adminRequests, [
+    { path: `/auth/v1/admin/users/${signedInUserId}`, method: "GET" },
+    { path: `/auth/v1/admin/users/${signedInUserId}`, method: "DELETE" },
+  ]);
+});
+
+test("account deletion fails explicitly when the secret or admin deletion fails", async () => {
+  const options = { method: "DELETE", headers: { Authorization: "Bearer token" } };
+  let adminCalled = false;
+  globalThis.fetch = async (input) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    if (url.pathname === "/auth/v1/user") return Response.json({ id: "e86afb69-7804-449b-befb-fb30a8da1807" });
+    adminCalled = true;
+    return Response.json({ message: "Deletion failed" }, { status: 500 });
+  };
+  const notConfigured = await app.request("/api/account", options, env);
+  assert.equal(notConfigured.status, 500);
+  assert.equal(adminCalled, false);
+  const failed = await app.request("/api/account", options, { ...env, SUPABASE_SECRET_KEY: "test-secret" });
+  assert.equal(failed.status, 500);
+  assert.equal(adminCalled, true);
+  assert.deepEqual(await failed.json(), { error: "Unable to delete account. Please try again." });
+});
+
+test("the old profile-only deletion route is no longer available", async () => {
+  globalThis.fetch = async () => Response.json({ id: "signed-in-user" });
+  const response = await app.request("/api/profile", {
+    method: "DELETE",
+    headers: { Authorization: "Bearer token" },
+  }, env);
+  assert.equal(response.status, 404);
+});

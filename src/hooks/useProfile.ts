@@ -54,6 +54,15 @@ export async function updateProfileEmail(userId: string, email: string): Promise
   return data.user.email;
 }
 
+export async function deleteAccount(userId: string): Promise<void> {
+  const response = await apiFetch("/api/account", { method: "DELETE" }, userId);
+  if (response.status !== 204) {
+    throw new Error(response.status === 401
+      ? "Please sign in again to delete your account."
+      : "Unable to delete account. Please try again.");
+  }
+}
+
 export function useProfile() {
   const { session, loading: sessionLoading } = useSession();
   const userId = session?.user.id;

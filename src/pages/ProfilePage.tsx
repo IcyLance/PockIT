@@ -1,12 +1,14 @@
 import { useRef, useState } from "react";
 import { Camera, Check, Lock, SquarePen, User, X } from "lucide-react";
-import { Link } from "react-router";
-import { updateProfileEmail, updateProfileName, useProfile } from "../hooks/useProfile";
+import { Link, useNavigate } from "react-router";
+import { deleteAccount, updateProfileEmail, updateProfileName, useProfile } from "../hooks/useProfile";
+import { supabase } from "../lib/supabaseClient";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import "@styles/Workspace.css";
 import "@styles/ProfilePage.css";
 
 function ProfilePage() {
+  const navigate = useNavigate();
   const { userId, fullName, setFullName, savedFullName, setSavedFullName, email, setEmail, loading, error, authError } = useProfile();
   const [photo, setPhoto] = useState("");
   const [budgetAlerts, setBudgetAlerts] = useState(false);
@@ -27,6 +29,8 @@ function ProfilePage() {
   const [savingEmail, setSavingEmail] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteConfirmed, setDeleteConfirmed] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [nameDialogOpen, setNameDialogOpen] = useState(false);
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
@@ -35,11 +39,51 @@ function ProfilePage() {
   const emailConfirmRef = useRef<HTMLButtonElement>(null);
   const savingNameRef = useRef(false);
   const savingEmailRef = useRef(false);
+  const deletingAccountRef = useRef(false);
 
   function closeDeleteDialog() {
     setDeleteDialogOpen(false);
     setDeleteConfirmed(false);
     deleteButtonRef.current?.focus();
+  }
+
+  async function handleDeleteAccount() {
+    if (deletingAccountRef.current) return;
+    if (!userId) {
+      setDeleteError("Please sign in to delete your account.");
+      closeDeleteDialog();
+      return;
+    }
+
+    deletingAccountRef.current = true;
+    setDeletingAccount(true);
+    setDeleteError("");
+    try {
+      await deleteAccount(userId);
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : "Unable to delete account.");
+      closeDeleteDialog();
+      deletingAccountRef.current = false;
+      setDeletingAccount(false);
+      return;
+    }
+
+    try {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      if (session && session.user.id !== userId) return;
+      if (session) {
+        const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+        if (signOutError) throw signOutError;
+      }
+      navigate("/", { replace: true });
+    } catch {
+      alert("Your account was deleted, but clearing your local session failed. Please sign out.");
+      navigate("/", { replace: true });
+    } finally {
+      deletingAccountRef.current = false;
+      setDeletingAccount(false);
+    }
   }
 
   function handleSave() {
@@ -294,7 +338,11 @@ function ProfilePage() {
         </div>
 
         <div className="profile-section profile-delete">
-          <button ref={deleteButtonRef} type="button" onClick={() => setDeleteDialogOpen(true)}>
+          {deleteError && <p role="alert">{deleteError}</p>}
+          <button ref={deleteButtonRef} type="button" disabled={loading || !userId} onClick={() => {
+            setDeleteError("");
+            setDeleteDialogOpen(true);
+          }}>
             Delete Account
           </button>
         </div>
@@ -304,12 +352,12 @@ function ProfilePage() {
         <ConfirmationDialog
           title="Delete account?"
           description={deleteConfirmed
-            ? "Account deletion is not available yet. Your account and data have not been deleted."
-            : "Account deletion is not available yet. Confirming will not delete your account or data."}
+            ? "This permanently deletes your account and its data. This cannot be undone."
+            : "Are you sure you want to delete your account and its data?"}
           onCancel={closeDeleteDialog}
-          onConfirm={deleteConfirmed ? closeDeleteDialog : () => setDeleteConfirmed(true)}
-          showCancel={!deleteConfirmed}
-          confirmLabel={deleteConfirmed ? "Close" : "Confirm"}
+          onConfirm={deleteConfirmed ? () => void handleDeleteAccount() : () => setDeleteConfirmed(true)}
+          busy={deletingAccount}
+          confirmLabel={deletingAccount ? "Deleting..." : deleteConfirmed ? "Delete account" : "Continue"}
         />
       )}
       {nameDialogOpen && (
