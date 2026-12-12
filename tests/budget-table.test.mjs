@@ -7,6 +7,7 @@ import { createServer } from "vite";
 
 let server;
 let BudgetTable;
+let SelectionPopup;
 
 before(async () => {
   server = await createServer({
@@ -24,10 +25,21 @@ before(async () => {
     }],
   });
   ({ default: BudgetTable } = await server.ssrLoadModule(path.resolve("src", "components", "BudgetTable.tsx")));
+  ({ default: SelectionPopup } = await server.ssrLoadModule(path.resolve("src", "components", "SelectionPopup.tsx")));
 });
 
 after(async () => {
   if (server) await server.close();
+});
+
+test("selected transactions have an accessible delete button", () => {
+  const markup = renderToStaticMarkup(createElement(SelectionPopup, {
+    count: 2,
+    onClose: () => {},
+    onDelete: () => {},
+  }));
+  assert.match(markup, /aria-label="Delete selected transactions"/);
+  assert.match(markup, />Delete<\/button>/);
 });
 
 function renderTable(categories, folders, targets = [], spending = []) {
