@@ -173,7 +173,7 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
         <>
         <tr>
             <td>
-                <input type="checkbox" defaultChecked></input>
+                {/* <input type="checkbox" defaultChecked></input> */}
             </td>
             <td>
                 <input type="date" ref={dateInput} ></input>
