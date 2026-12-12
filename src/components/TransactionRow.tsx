@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Icon, Lock, SquarePen } from "lucide-react"
+import { Lock, SquarePen } from "lucide-react"
 import { format } from "date-fns"
 import type { Transaction } from "../ts/interfaces"
 import AddTransacrionBtn from "./AddTransactionBtn"

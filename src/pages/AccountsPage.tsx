@@ -14,7 +14,6 @@ const AccountsPage = () => {
   const [accountToDelete, setAccountToDelete] = useState<Account | null>(null);
 
   const accounts = useBudgetStore((s) => s.accounts);
-  const budgetID = useBudgetStore((s) => s.budgetID);
   const addAccount = useBudgetStore((s) => s.addAccount);
   const removeAccount = useBudgetStore((s) => s.removeAccount);
 

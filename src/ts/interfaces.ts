@@ -45,8 +45,8 @@ export interface Folder {
     name: string
 }
 
-interface Alert {
-    alertID: string,
-    categoryID: string,
-    thresholdPercent: number
-}
+// interface Alert {
+//     alertID: string,
+//     categoryID: string,
+//     thresholdPercent: number
+// }
