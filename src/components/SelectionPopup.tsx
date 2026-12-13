@@ -24,7 +24,13 @@ const SelectionPopup = ({ count, onClose, onDelete }: SelectionPopupProps) => {
                 x
             </button>
             <span>{count} selected</span>
-            <button ref={deleteButtonRef} type="button" className="selection-popup-delete" onClick={() => setConfirmOpen(true)}>
+            <button
+                ref={deleteButtonRef}
+                type="button"
+                className="selection-popup-delete"
+                aria-label={`Delete selected ${count === 1 ? "transaction" : "transactions"}`}
+                onClick={() => setConfirmOpen(true)}
+            >
                 Delete
             </button>
             {confirmOpen && (

@@ -148,8 +148,7 @@
   gap: 8px;
 }
 
-.budget-folder-toggle,
-.budget-icon-button {
+.budget-folder-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -184,18 +183,8 @@
   }
 }
 
-.budget-folder-toggle:hover,
-.budget-icon-button:hover {
+.budget-folder-toggle:hover {
   background: var(--border-color);
-}
-
-.budget-icon-button-delete {
-  color: var(--danger-color);
-}
-
-.budget-icon-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
 }
 
 .budget-delete-status {
@@ -206,8 +195,7 @@
   color: var(--danger-color);
 }
 
-.budget-folder-toggle:focus-visible,
-.budget-icon-button:focus-visible {
+.budget-folder-toggle:focus-visible {
   outline: 3px solid var(--focus-color);
   outline-offset: 3px;
 }

@@ -4,6 +4,8 @@ import { Link } from "react-router";
 import Select from "react-select";
 import Modal from "../components/Modal";
 import ConfirmationDialog from "../components/ConfirmationDialog";
+import CreateButton from "../components/CreateButton";
+import DeleteButton from "../components/DeleteButton";
 import type { Account } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import "@styles/Workspace.css";
@@ -91,12 +93,7 @@ const AccountsPage = () => {
         <h1 className="workspace-title">Accounts</h1>
         <p className="workspace-description">Manage your bank accounts and balances.</p>
 
-        <button
-          className="create-account-btn"
-          onClick={openModal}
-        >
-          + Create New Bank Account
-        </button>
+        <CreateButton text="Create New Bank Account" onClick={openModal} />
       </div>
 
       <div className="workspace-summary accounts-summary">
@@ -170,12 +167,10 @@ const AccountsPage = () => {
                           View Transactions
                         </Link>
 
-                        <button
-                          className="delete-account-btn"
-                          onClick={() => setAccountToDelete(account)}
-                        >
-                          Delete
-                        </button>
+                        <DeleteButton
+                          label={`Delete ${account.name}`}
+                          onDelete={() => setAccountToDelete(account)}
+                        />
 
                       </div>
                     </td>
@@ -193,7 +188,7 @@ const AccountsPage = () => {
               <p>Create your first bank account to get started.</p>
 
               <button
-                className="create-account-btn"
+                className="workspace-button workspace-button-primary"
                 onClick={openModal}
               >
                 Create Account
@@ -258,14 +253,14 @@ const AccountsPage = () => {
           <div className="modal-actions">
 
             <button
-              className="cancel-btn"
+              className="workspace-button"
               onClick={() => setShowModal(false)}
             >
               Cancel
             </button>
 
             <button
-              className="save-account-btn"
+              className="workspace-button workspace-button-primary"
               onClick={handleSave}
             >
               Save Account
@@ -278,9 +273,9 @@ const AccountsPage = () => {
 
       {accountToDelete && (
         <ConfirmationDialog
-          title="Remove account?"
-          description={`Remove "${accountToDelete.name}" from this view? This is temporary and does not delete the account or its transactions from the database.`}
-          confirmLabel="Remove"
+          title="Delete bank account?"
+          description={`Permanently delete "${accountToDelete.name}" and its transactions? This cannot be undone.`}
+          confirmLabel="Delete"
           onCancel={() => setAccountToDelete(null)}
           onConfirm={() => {
             removeAccount(accountToDelete.accountID);
