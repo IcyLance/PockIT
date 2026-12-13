@@ -49,7 +49,7 @@
   accent-color: var(--primary-background);
 }
 
-.transactions-table td > button {
+.transactions-table td > button:not(.budget-icon-button) {
   margin: 2px;
   padding: 8px 12px;
   border: 1px solid var(--border-color);
@@ -60,14 +60,8 @@
   cursor: pointer;
 }
 
-.transactions-table td > button:hover {
+.transactions-table td > button:not(.budget-icon-button):hover {
   background: var(--hover-background);
-}
-
-.transactions-table td > .transaction-edit-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .transactions-table td > input:focus-visible,
