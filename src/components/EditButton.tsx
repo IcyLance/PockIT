@@ -1,7 +1,8 @@
 import { SquarePen } from "lucide-react";
+import type { MouseEventHandler } from "react";
 
 interface EditButtonProps {
-  onEdit: () => void;
+  onEdit: MouseEventHandler<HTMLButtonElement>;
   label?: string;
   size?: number;
 }

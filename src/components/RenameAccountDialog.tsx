@@ -48,7 +48,7 @@ function RenameAccountDialog({ isOpen, onClose, account }: Props) {
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       {account && (
-        <form onSubmit={handleSubmit}>
+        <form className="workspace-form" onSubmit={handleSubmit}>
           <h2>Rename account</h2>
           <label htmlFor="account-name">Name</label>
           <input
@@ -59,9 +59,11 @@ function RenameAccountDialog({ isOpen, onClose, account }: Props) {
             required
           />
           {error && <p role="alert">{error}</p>}
-          <div>
-            <button type="button" onClick={onClose}>Cancel</button>
-            <button type="submit" disabled={busy}>
+          <div className="workspace-form-actions">
+            <button type="button" className="workspace-button" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className="workspace-button workspace-button-primary" disabled={busy}>
               {busy ? "Saving…" : "Save"}
             </button>
           </div>

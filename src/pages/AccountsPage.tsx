@@ -170,12 +170,16 @@ const AccountsPage = () => {
                         >
                           View Transactions
                         </Link>
+                        
+                        <EditButton 
+                          label={`Rename ${account.name}`} 
+                          onEdit={() => setRenaming(account)}
+                        />
 
                         <DeleteButton
                           label={`Delete ${account.name}`}
                           onDelete={() => setAccountToDelete(account)}
                         />
-                        <EditButton label={`Rename ${account.name}`} onEdit={() => setRenaming(account)}/>
 
                       </div>
                     </td>
