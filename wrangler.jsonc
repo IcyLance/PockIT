@@ -14,6 +14,13 @@
     "enabled": true
   },
   "vars": {
-    "SUPABASE_URL": "https://YOUR-PROJECT.supabase.co"  //need to update this at some point
+    "SUPABASE_URL": "https://fzeesekfnobuhjioprhy.supabase.co",  // supabase vars for backend
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_COH2EpdSHwnTYMicCh5ALg_1YAlbz55"
+  },
+  "previews": {
+    "vars": {
+      "SUPABASE_URL": "https://fzeesekfnobuhjioprhy.supabase.co",
+      "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_COH2EpdSHwnTYMicCh5ALg_1YAlbz55"
+    }
   }
 }

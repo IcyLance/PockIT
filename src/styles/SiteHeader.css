@@ -1,0 +1,103 @@
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 24px 32px 24px 0;
+  background: var(--header-background);
+  color: var(--header-text);
+}
+
+.site-header .pockit-logo {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.site-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.site-nav {
+  position: relative;
+}
+
+.site-login {
+  padding: 8px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--header-text);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.site-menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--header-text);
+  cursor: pointer;
+}
+
+.site-login:hover,
+.site-menu-button:hover {
+  background: var(--header-hover);
+}
+
+.site-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1;
+  min-width: 180px;
+  padding: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--page-background);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.site-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.site-menu-item:hover {
+  background: var(--border-color);
+}
+
+.site-menu-item:disabled {
+  cursor: wait;
+}
+
+.site-menu-item:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 3px;
+}
+
+.site-menu-button:focus-visible,
+.site-login:focus-visible {
+  outline: 3px solid var(--header-text);
+  outline-offset: 3px;
+}

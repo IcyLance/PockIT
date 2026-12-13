@@ -1,0 +1,131 @@
+#root:has(> .login-layout) {
+  border-inline: 0;
+}
+
+.login-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.login-page {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  padding: 24px;
+  background: var(--page-background);
+  color: var(--header-text);
+  text-align: left;
+  color-scheme: light;
+}
+
+.login-card {
+  box-sizing: border-box;
+  width: min(100%, 420px);
+  padding: clamp(24px, 6vw, 36px);
+  border: 1px solid var(--header-background);
+  border-radius: 20px;
+  background: var(--header-background);
+  box-shadow: 0 12px 32px #172b2610;
+}
+
+.login-brand {
+  margin: 0 0 24px;
+  color: var(--header-text);
+  font-weight: 700;
+}
+
+.login-card .pockit-logo {
+  margin: 0 0 24px;
+}
+
+.login-card h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.login-intro {
+  margin: 8px 0 26px;
+  color: var(--header-text);
+}
+
+.login-form {
+  display: grid;
+  gap: 8px;
+}
+
+.login-form label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.login-form input,
+.login-form button {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.login-form input {
+  margin-bottom: 8px;
+  border: 1px solid var(--text-color);
+  background: var(--login-input-background);
+  color: var(--text-color);
+}
+
+.login-form input::placeholder {
+  color: var(--text-color);
+  opacity: 0.5;
+}
+
+.login-form button {
+  margin-top: 8px;
+  border: 1px solid var(--header-text);
+  background: var(--login-button-background);
+  color: var(--header-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.login-form button:hover {
+  background: var(--primary-hover);
+}
+
+.login-form :focus-visible {
+  outline: 2px solid var(--header-text);
+  outline-offset: 3px;
+}
+
+.login-message {
+  margin: 4px 0 0;
+  color: var(--header-text);
+  font-size: 0.9rem;
+}
+
+.login-switch {
+  margin: 24px 0 0;
+  color: var(--header-text);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.login-switch a {
+  color: var(--header-text);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.login-switch a:hover {
+  color: var(--border-color);
+}
+
+.login-switch a:focus-visible {
+  outline: 2px solid var(--header-text);
+  outline-offset: 3px;
+}

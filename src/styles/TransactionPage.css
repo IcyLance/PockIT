@@ -1,0 +1,136 @@
+.transactions-table-container {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface-background);
+}
+
+.transactions-table {
+  width: 100%;
+  min-width: 1040px;
+  border: 0;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 15px;
+}
+
+.transactions-table th,
+.transactions-table td {
+  padding: 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border-color);
+  min-width: 0;
+  /* overflow:auto */
+}
+
+.transactions-table th {
+  background: var(--hover-background);
+  color: var(--text-color);
+  font-weight: 500;
+}
+
+.transactions-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.transactions-table td > input:not([type="checkbox"]) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 110px;
+  padding: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--surface-background);
+  color: var(--text-color);
+  font: inherit;
+}
+
+.transactions-table input[type="checkbox"] {
+  accent-color: var(--primary-background);
+}
+
+.transactions-table td > button {
+  margin: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--surface-background);
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.transactions-table td > button:hover {
+  background: var(--hover-background);
+}
+
+.transactions-table td > .transaction-edit-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.transactions-table td > input:focus-visible,
+.transactions-table td > button:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 3px;
+}
+
+.transactions-table td .workspace-select__control {
+  min-width: 180px;
+}
+
+.selection-popup {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-sizing: border-box;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--header-background);
+  color: var(--header-text);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+
+.selection-popup button {
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.selection-popup-close {
+  background: transparent;
+  color: var(--header-text);
+}
+
+.selection-popup-close:hover {
+  background: var(--header-hover);
+}
+
+.selection-popup-delete {
+  border-color: var(--border-color);
+  background: var(--border-color);
+  color: var(--text-color);
+  font-weight: 600;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.selection-popup-delete:hover {
+  border-color: var(--surface-background);
+  background: var(--surface-background);
+}
+
+.selection-popup button:focus-visible {
+  outline: 2px solid var(--header-text);
+  outline-offset: 3px;
+}

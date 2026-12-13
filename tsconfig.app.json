@@ -15,6 +15,9 @@
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
+    "paths": {
+      "@styles/*": ["./src/styles/*"]
+    },
 
     /* Linting */
     "noUnusedLocals": true,
