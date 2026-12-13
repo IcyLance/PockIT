@@ -16,11 +16,16 @@ function Dashboard() {
   const categorySpending = useBudgetStore((s) => s.categorySpending);
   const categoryTargets = useBudgetStore((s) => s.categoryTargets);
   const folders = useBudgetStore((s) => s.folders);
+  const transactions = useBudgetStore((s) => s.transactions);
 
   const totalSpent = useMemo(
-    () => categorySpending.reduce((sum, c) => sum + c.amount, 0),
-    [categorySpending],
-  );
+  () =>
+    transactions.reduce(
+      (sum, t) => (t.categoryID ? sum + Number(t.amount) : sum),
+      0,
+    ),
+  [transactions],
+);
 
   const totalAllocated = useMemo(
     () => categoryTargets.reduce((sum, t) => sum + t.amount, 0),
@@ -59,7 +64,7 @@ function Dashboard() {
         <BudgetSummary assigned={totalAllocated} spent={totalSpent * -1} />
         <BudgetTable
           categories={categories}
-          spending={categorySpending}
+          spending={transactions}
           targets={categoryTargets}
           folders={folders}
         />

@@ -6,6 +6,7 @@ import type {
   CategorySpending,
   CategoryTarget,
   Folder,
+  Transaction,
 } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import EditButton from "./EditButton";
@@ -21,7 +22,7 @@ export type CategoryRowData = Category & { target?: number; spent: number };
 
 type BudgetTableProps = {
   categories: Category[];
-  spending: CategorySpending[];
+  spending: Transaction[];
   targets: CategoryTarget[];
   folders: Folder[];
 };
@@ -30,16 +31,20 @@ type BudgetTableProps = {
 function buildBudgetRows(
   categories: Category[],
   targets: CategoryTarget[],
-  spending: CategorySpending[],
+  spending: Transaction[],
   folders: Folder[],
 ) {
   const targetByCategory = new Map(
     targets.map((t) => [t.categoryID, t.amount]),
   );
 
-  const spendingByCategory = new Map(
-    spending.map((t) => [t.categoryID, t.amount * -1]),
-  );
+  const spendingByCategory = new Map<string, number>();
+  for (const t of spending) {
+    spendingByCategory.set(
+      t.categoryID,
+      (spendingByCategory.get(t.categoryID) ?? 0) - Number(t.amount),
+    );
+  }
 
   const rows: CategoryRowData[] = categories.map((c) => ({
     ...c,
