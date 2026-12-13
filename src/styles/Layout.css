@@ -5,13 +5,20 @@
 .app-layout {
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
+  height: 100dvh;
+  min-height: 0;
 }
 
 .app-layout-body {
   display: flex;
   flex: 1;
   min-height: 0;
+}
+
+.app-layout-body > main {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 .budget-loading {

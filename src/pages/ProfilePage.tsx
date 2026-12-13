@@ -1,13 +1,15 @@
 import { useRef, useState } from "react";
 import { Camera, Check, Lock, SquarePen, User, X } from "lucide-react";
-import { Link } from "react-router";
-import { useProfile } from "../hooks/useProfile";
+import { Link, useNavigate } from "react-router";
+import { deleteAccount, updateProfileEmail, updateProfileName, useProfile } from "../hooks/useProfile";
+import { supabase } from "../lib/supabaseClient";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import "@styles/Workspace.css";
 import "@styles/ProfilePage.css";
 
 function ProfilePage() {
-  const { fullName, setFullName, savedFullName, setSavedFullName, email, loading, error, authError } = useProfile();
+  const navigate = useNavigate();
+  const { userId, fullName, setFullName, savedFullName, setSavedFullName, email, setEmail, loading, error, authError } = useProfile();
   const [photo, setPhoto] = useState("");
   const [budgetAlerts, setBudgetAlerts] = useState(false);
   const [weeklySummary, setWeeklySummary] = useState(false);
@@ -19,21 +21,69 @@ function ProfilePage() {
   const [message, setMessage] = useState("");
   const [editingName, setEditingName] = useState(false);
   const [newName, setNewName] = useState("");
+  const [nameError, setNameError] = useState("");
+  const [savingName, setSavingName] = useState(false);
   const [editingEmail, setEditingEmail] = useState(false);
   const [newEmail, setNewEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [savingEmail, setSavingEmail] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteConfirmed, setDeleteConfirmed] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const [nameDialogOpen, setNameDialogOpen] = useState(false);
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
   const nameConfirmRef = useRef<HTMLButtonElement>(null);
   const emailConfirmRef = useRef<HTMLButtonElement>(null);
+  const savingNameRef = useRef(false);
+  const savingEmailRef = useRef(false);
+  const deletingAccountRef = useRef(false);
 
   function closeDeleteDialog() {
     setDeleteDialogOpen(false);
     setDeleteConfirmed(false);
     deleteButtonRef.current?.focus();
+  }
+
+  async function handleDeleteAccount() {
+    if (deletingAccountRef.current) return;
+    if (!userId) {
+      setDeleteError("Please sign in to delete your account.");
+      closeDeleteDialog();
+      return;
+    }
+
+    deletingAccountRef.current = true;
+    setDeletingAccount(true);
+    setDeleteError("");
+    try {
+      await deleteAccount(userId);
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : "Unable to delete account.");
+      closeDeleteDialog();
+      deletingAccountRef.current = false;
+      setDeletingAccount(false);
+      return;
+    }
+
+    try {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      if (session && session.user.id !== userId) return;
+      if (session) {
+        const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+        if (signOutError) throw signOutError;
+      }
+      navigate("/", { replace: true });
+    } catch {
+      alert("Your account was deleted, but clearing your local session failed. Please sign out.");
+      navigate("/", { replace: true });
+    } finally {
+      deletingAccountRef.current = false;
+      setDeletingAccount(false);
+    }
   }
 
   function handleSave() {
@@ -49,10 +99,64 @@ function ProfilePage() {
   function handleCancel() {
     setFullName(savedFullName);
     setEditingName(false);
+    setNameError("");
     setPhoto(savedProfile.photo);
     setBudgetAlerts(savedProfile.budgetAlerts);
     setWeeklySummary(savedProfile.weeklySummary);
     setMessage("");
+  }
+
+  async function handleNameConfirm() {
+    if (savingNameRef.current) return;
+    if (!userId) {
+      setNameError("Please sign in to change your username.");
+      setNameDialogOpen(false);
+      return;
+    }
+
+    savingNameRef.current = true;
+    setSavingName(true);
+    setNameError("");
+    try {
+      const savedName = await updateProfileName(userId, newName);
+      setFullName(savedName);
+      setSavedFullName(savedName);
+      setEditingName(false);
+      setNameDialogOpen(false);
+      setMessage("Username updated.");
+    } catch (error) {
+      setNameError(error instanceof Error ? error.message : "Unable to update username.");
+      setNameDialogOpen(false);
+    } finally {
+      savingNameRef.current = false;
+      setSavingName(false);
+    }
+  }
+
+  async function handleEmailConfirm() {
+    if (savingEmailRef.current) return;
+    if (!userId) {
+      setEmailError("Please sign in to change your email.");
+      setEmailDialogOpen(false);
+      return;
+    }
+
+    savingEmailRef.current = true;
+    setSavingEmail(true);
+    setEmailError("");
+    try {
+      const savedEmail = await updateProfileEmail(userId, newEmail);
+      setEmail(userId, savedEmail);
+      setEditingEmail(false);
+      setEmailDialogOpen(false);
+      setMessage("Email updated.");
+    } catch (error) {
+      setEmailError(error instanceof Error ? error.message : "Unable to update email.");
+      setEmailDialogOpen(false);
+    } finally {
+      savingEmailRef.current = false;
+      setSavingEmail(false);
+    }
   }
 
   return (
@@ -92,6 +196,7 @@ function ProfilePage() {
           <div className="profile-form-group">
             <label htmlFor="profile-name">Username</label>
             {error && <p role="alert">{error}</p>}
+            {nameError && <p role="alert">{nameError}</p>}
             {editingName ? (
               <form className="profile-edit-row" onSubmit={(event) => {
                 event.preventDefault();
@@ -100,6 +205,7 @@ function ProfilePage() {
                   return;
                 }
                 setMessage("");
+                setNameError("");
                 setNameDialogOpen(true);
               }}>
                 <input
@@ -113,7 +219,10 @@ function ProfilePage() {
                 <button ref={nameConfirmRef} type="submit" className="profile-icon-action" aria-label="Confirm username change" title="Confirm">
                   <Check size={16} aria-hidden="true" />
                 </button>
-                <button type="button" className="profile-icon-action" aria-label="Cancel username change" title="Cancel" onClick={() => setEditingName(false)}>
+                <button type="button" className="profile-icon-action" aria-label="Cancel username change" title="Cancel" onClick={() => {
+                  setEditingName(false);
+                  setNameError("");
+                }}>
                   <X size={16} aria-hidden="true" />
                 </button>
               </form>
@@ -133,6 +242,7 @@ function ProfilePage() {
                   disabled={loading || !!authError}
                   onClick={() => {
                     setNewName(fullName);
+                    setNameError("");
                     setEditingName(true);
                   }}
                 >
@@ -144,9 +254,12 @@ function ProfilePage() {
 
           <div className="profile-form-group">
             <label htmlFor="profile-email">Email</label>
+            {emailError && <p role="alert">{emailError}</p>}
             {editingEmail ? (
               <form className="profile-edit-row" onSubmit={(event) => {
                 event.preventDefault();
+                setMessage("");
+                setEmailError("");
                 setEmailDialogOpen(true);
               }}>
                 <input
@@ -160,7 +273,10 @@ function ProfilePage() {
                 <button ref={emailConfirmRef} type="submit" className="profile-icon-action" aria-label="Confirm email change" title="Confirm">
                   <Check size={16} aria-hidden="true" />
                 </button>
-                <button type="button" className="profile-icon-action" aria-label="Cancel email change" title="Cancel" onClick={() => setEditingEmail(false)}>
+                <button type="button" className="profile-icon-action" aria-label="Cancel email change" title="Cancel" onClick={() => {
+                  setEditingEmail(false);
+                  setEmailError("");
+                }}>
                   <X size={16} aria-hidden="true" />
                 </button>
               </form>
@@ -179,6 +295,7 @@ function ProfilePage() {
                   disabled={loading || !!authError}
                   onClick={() => {
                     setNewEmail(email ?? "");
+                    setEmailError("");
                     setEditingEmail(true);
                   }}
                 >
@@ -221,7 +338,11 @@ function ProfilePage() {
         </div>
 
         <div className="profile-section profile-delete">
-          <button ref={deleteButtonRef} type="button" onClick={() => setDeleteDialogOpen(true)}>
+          {deleteError && <p role="alert">{deleteError}</p>}
+          <button ref={deleteButtonRef} type="button" disabled={loading || !userId} onClick={() => {
+            setDeleteError("");
+            setDeleteDialogOpen(true);
+          }}>
             Delete Account
           </button>
         </div>
@@ -231,41 +352,38 @@ function ProfilePage() {
         <ConfirmationDialog
           title="Delete account?"
           description={deleteConfirmed
-            ? "Account deletion is not available yet. Your account and data have not been deleted."
-            : "Account deletion is not available yet. Confirming will not delete your account or data."}
+            ? "This permanently deletes your account and its data. This cannot be undone."
+            : "Are you sure you want to delete your account and its data?"}
           onCancel={closeDeleteDialog}
-          onConfirm={deleteConfirmed ? closeDeleteDialog : () => setDeleteConfirmed(true)}
-          showCancel={!deleteConfirmed}
-          confirmLabel={deleteConfirmed ? "Close" : "Confirm"}
+          onConfirm={deleteConfirmed ? () => void handleDeleteAccount() : () => setDeleteConfirmed(true)}
+          busy={deletingAccount}
+          confirmLabel={deletingAccount ? "Deleting..." : deleteConfirmed ? "Delete account" : "Continue"}
         />
       )}
       {nameDialogOpen && (
         <ConfirmationDialog
           title="Change username?"
-          description="This change is only kept while this page is open and will not update your account."
+          description="Your new username will be saved to your profile."
+          busy={savingName}
+          confirmLabel={savingName ? "Saving..." : "Confirm"}
           onCancel={() => {
             setNameDialogOpen(false);
             nameConfirmRef.current?.focus();
           }}
-          onConfirm={() => {
-            setFullName(newName.trim());
-            setNameDialogOpen(false);
-            setEditingName(false);
-          }}
+          onConfirm={() => void handleNameConfirm()}
         />
       )}
       {emailDialogOpen && (
         <ConfirmationDialog
           title="Change email?"
-          description="Email changes are not available yet. Confirming will not change your email."
+          description="Your new email will be saved to your account."
+          busy={savingEmail}
+          confirmLabel={savingEmail ? "Saving..." : "Confirm"}
           onCancel={() => {
             setEmailDialogOpen(false);
             emailConfirmRef.current?.focus();
           }}
-          onConfirm={() => {
-            setEmailDialogOpen(false);
-            setEditingEmail(false);
-          }}
+          onConfirm={() => void handleEmailConfirm()}
         />
       )}
     </section>

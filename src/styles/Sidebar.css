@@ -2,6 +2,7 @@
 .sidebar {
   width: var(--sidebar-width);
   flex-shrink: 0;
+  min-height: max-content;
   background: var(--header-background);
   color: var(--header-text);
   display: flex;

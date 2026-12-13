@@ -1,14 +1,3 @@
-.app-layout:has(.dashboard) {
-  height: 100dvh;
-  min-height: 0;
-}
-
-.app-layout:has(.dashboard) .app-layout-body > main {
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-}
-
 .dashboard {
   padding: 0;
   color: var(--text-color);
