@@ -7,11 +7,14 @@ import { useBudgetStore } from "../ts/store";
 import "@styles/Dashboard.css";
 import "@styles/Workspace.css";
 import FolderForm from "../components/FolderForm";
+import TransferDialog from "../components/TransferDialog";
 
 // TODO get accound summary data from backend
 function Dashboard() {
   const [isCategoryFormOpen, setIsCategoryFormOpen] = useState(false);
   const [isFolderFormOpen, setIsFolderFormOpen] = useState(false);
+  const [isTransferOpen, setIsTransferOpen] = useState(false);
+
   const categories = useBudgetStore((s) => s.categories);
   const categorySpending = useBudgetStore((s) => s.categorySpending);
   const categoryTargets = useBudgetStore((s) => s.categoryTargets);
@@ -46,6 +49,12 @@ function Dashboard() {
             setIsFolderFormOpen(true);
           }}
         />
+        <CreateButton 
+        text="Transfer" 
+        onClick={() => {
+          setIsTransferOpen(true)
+          }} 
+        />
       </div>
       <div>
         <FolderForm
@@ -55,6 +64,10 @@ function Dashboard() {
         <CategoryDialog
           isOpen={isCategoryFormOpen}
           onClose={() => setIsCategoryFormOpen(false)}
+        />
+        <TransferDialog 
+          isOpen={isTransferOpen} 
+          onClose={() => setIsTransferOpen(false)} 
         />
         <BudgetSummary assigned={totalAllocated} spent={totalSpent * -1} />
         <BudgetTable
