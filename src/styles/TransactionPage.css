@@ -128,3 +128,7 @@
   outline: 2px solid var(--header-text);
   outline-offset: 3px;
 }
+
+.reconcile-button{
+  margin-bottom: 24px;
+}
