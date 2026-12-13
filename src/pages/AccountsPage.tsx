@@ -10,10 +10,15 @@ import type { Account } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import "@styles/Workspace.css";
 import "@styles/AccountsPage.css";
+import { SquarePen } from "lucide-react";
+import EditButton from "../components/EditButton";
+import RenameAccountDialog from "../components/RenameAccountDialog";
 
 const AccountsPage = () => {
   const [showModal, setShowModal] = useState(false);
   const [accountToDelete, setAccountToDelete] = useState<Account | null>(null);
+  const [renaming, setRenaming] = useState<Account | null>(null);
+
 
   const accounts = useBudgetStore((s) => s.accounts);
   const addAccount = useBudgetStore((s) => s.addAccount);
@@ -171,6 +176,7 @@ const AccountsPage = () => {
                           label={`Delete ${account.name}`}
                           onDelete={() => setAccountToDelete(account)}
                         />
+                        <EditButton label={`Rename ${account.name}`} onEdit={() => setRenaming(account)}/>
 
                       </div>
                     </td>
@@ -283,6 +289,12 @@ const AccountsPage = () => {
           }}
         />
       )}
+      <RenameAccountDialog
+        key={renaming?.accountID ?? "none"}
+        isOpen={renaming !== null}
+        account={renaming}
+        onClose={() => setRenaming(null)}
+      />
     </div>
   );
 };

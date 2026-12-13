@@ -19,6 +19,7 @@ type BudgetState = {
 
   addAccount: (input: Omit<Account, "accountID" | "budgetID">) => Promise<Account>;
   removeAccount: (id: Account["accountID"]) => Promise<void>;
+  renameAccount: (id: Account["accountID"], name: string) => Promise<void>;
   
   addTransaction: (tx: Transaction) => void;
   updateTransaction: (id: Transaction["transactionID"], changes: Partial<Transaction>) => void;
@@ -169,6 +170,25 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     }));
 
   },
+
+  renameAccount: async (id, name) => {
+  const scope = currentScope();
+  const res = await apiFetch(`/api/accounts/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ name }),
+  }, scope.userId);
+  if (!res.ok) throw new Error(await res.text());
+
+  const updated = await res.json();
+  requireCurrentScope(scope);
+
+  // only take the name from the response: the row has no computed balance
+  set((s) => ({
+    accounts: s.accounts.map((a) =>
+      a.accountID === id ? { ...a, name: updated.name } : a
+    ),
+  }));
+},
   addTransaction: async (t: Transaction) => {
   const scope = currentScope();
   // drop the fake Math.random() id; the database generates the real one
