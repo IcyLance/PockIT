@@ -10,7 +10,6 @@ import type { Account } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import "@styles/Workspace.css";
 import "@styles/AccountsPage.css";
-import { SquarePen } from "lucide-react";
 import EditButton from "../components/EditButton";
 import RenameAccountDialog from "../components/RenameAccountDialog";
 
