@@ -121,7 +121,10 @@ function Dashboard() {
           </button>
         </form>
       )}
-
+      <div className="budget-card">
+          <p>RTA</p>
+          <h3>{formatMoney(assigned)}</h3>
+        </div>
       <div className="budget-summary">
         <div className="budget-card">
           <p>Assigned</p>
