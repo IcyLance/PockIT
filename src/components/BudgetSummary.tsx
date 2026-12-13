@@ -1,9 +1,17 @@
 import { formatMoney } from "../lib/format";
+import { useBudgetStore } from "../ts/store";
 
 type BudgetSummaryProps = { assigned: number; spent: number };
 
 function BudgetSummary({ assigned, spent }: BudgetSummaryProps) {
+  const accounts = useBudgetStore((s) => s.accounts);
+
+  const acctTotal = accounts.reduce(
+    (total, acct) => total + acct.balance,
+    0
+  );
   const cards = [
+    { label: "Ready to Assign", value: acctTotal - assigned},
     { label: "Assigned", value: assigned },
     { label: "Spent", value: spent },
     { label: "Remaining", value: assigned - spent },
