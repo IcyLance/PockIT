@@ -2,6 +2,7 @@ import { useState } from "react"
 import { SquarePen } from "lucide-react"
 import type { Transaction } from "../ts/interfaces"
 import SplitEditor from "./SplitEditor"
+import currency from "currency.js"
 
 interface SplitRowProps {
     lines: Transaction[],
@@ -14,6 +15,7 @@ const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps)
   const [open, setOpen] = useState(false)
   const first = lines[0]
   const net = lines.reduce((s, l) => s + l.amount, 0)
+  const netFormat = currency(net).format()
 
   const [editing, setEditing] = useState(false)
 
@@ -35,8 +37,8 @@ const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps)
 
         }}>Split ({lines.length})</td>
         <td></td>
-        <td>{net > 0 ? net : ""}</td>
-        <td>{net < 0 ? net : ""}</td>
+        <td>{net > 0 ? netFormat : ""}</td>
+        <td>{net < 0 ? netFormat : ""}</td>
         <td>
           <button type="button" className="transaction-edit-button"
             aria-label={`Edit split transaction for ${first.payee}`}
@@ -53,8 +55,8 @@ const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps)
           <td></td><td></td><td></td>
           <td>{getCategoryName(l.categoryID)}</td>
           <td>{l.memo}</td>
-          <td>{l.transactionType === "+" ? l.amount : ""}</td>
-          <td>{l.transactionType === "-" ? l.amount : ""}</td>
+          <td>{l.transactionType === "+" ? currency(l.amount).format() : ""}</td>
+          <td>{l.transactionType === "-" ? currency(l.amount).format() : ""}</td>
           <td></td>
         </tr>
       ))}

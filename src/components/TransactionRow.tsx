@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Icon, Lock, SquarePen } from "lucide-react"
 import { format } from "date-fns"
+import currency from "currency.js"
 import type { Transaction } from "../ts/interfaces"
 import AddTransacrionBtn from "./AddTransactionBtn"
 import SplitEditor from "./SplitEditor"
@@ -15,6 +16,8 @@ interface TransactionProps {
 const TransactionRow = ({ transaction, categoryName, selected, onToggle }: TransactionProps) => {
     const [editable, setEditable] = useState(false)
     const [splitting, setSplitting] = useState(false)
+
+    const transactionAmount = currency(transaction.amount).format()
 
     if (splitting) {
         return (
@@ -49,8 +52,8 @@ const TransactionRow = ({ transaction, categoryName, selected, onToggle }: Trans
             <td>{transaction.payee}</td>
             <td>{categoryName}</td>
             <td>{transaction.memo}</td>
-            {transaction.transactionType === "+" ? <td>{transaction.amount}</td> : <td></td>}
-            {transaction.transactionType === "-" ? <td>{transaction.amount}</td> : <td></td>}
+            {transaction.transactionType === "+" ? <td>{transactionAmount}</td> : <td></td>}
+            {transaction.transactionType === "-" ? <td>{transactionAmount}</td> : <td></td>}
             <td>
                 {!transaction.locked && <button type="button" className="transaction-edit-button"
                     aria-label={`Edit transaction for ${transaction.payee}`}
