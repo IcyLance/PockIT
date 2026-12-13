@@ -34,16 +34,16 @@ function buildBudgetRows(
   spending: Transaction[],
   folders: Folder[],
 ) {
+  const DEFAULT_CATEGORY_KEY = "uncategorized";
+
   const targetByCategory = new Map(
     targets.map((t) => [t.categoryID, t.amount]),
   );
 
   const spendingByCategory = new Map<string, number>();
   for (const t of spending) {
-    spendingByCategory.set(
-      t.categoryID,
-      (spendingByCategory.get(t.categoryID) ?? 0) - Number(t.amount),
-    );
+    const key = t.categoryID || DEFAULT_CATEGORY_KEY;
+    spendingByCategory.set(key, (spendingByCategory.get(key) ?? 0) - Number(t.amount));
   }
 
   const rows: CategoryRowData[] = categories.map((c) => ({
@@ -63,7 +63,9 @@ function buildBudgetRows(
     (r) => !r.folderID || !folderIDs.has(r.folderID),
   );
 
-  return { grouped, uncategorized };
+  const defaultCategorySpent = spendingByCategory.get(DEFAULT_CATEGORY_KEY) ?? 0;
+
+  return { grouped, uncategorized, defaultCategorySpent };
 }
 
 // ---- Category Row Component ----
@@ -217,7 +219,7 @@ function BudgetTable({
   const deletingRef = useRef(false);
   const deleteTriggerRef = useRef<HTMLElement | null>(null);
 
-  const { grouped, uncategorized } = useMemo(
+  const { grouped, uncategorized, defaultCategorySpent } = useMemo(
     () => buildBudgetRows(categories, targets, spending, folders),
     [categories, targets, spending, folders],
   );
@@ -341,14 +343,16 @@ function BudgetTable({
             <BudgetAmounts name="No folder" {...sumBudgetRows(uncategorized)} />
             <td />
           </tr>
+          {!noneCollapsed && (
+              <>
+                <tr>
+                  <th scope="row" className="budget-category-name">Uncategorized</th>
+                  <BudgetAmounts name="Uncategorized" spent={defaultCategorySpent} />
+                  <td />
+                </tr>
+              </>
+            )}
           {!noneCollapsed && uncategorized.map(renderRow)}
-          {!noneCollapsed && uncategorized.length === 0 && (
-            <tr>
-              <td colSpan={COLUMN_COUNT} className="budget-folder-empty">
-                No categories without a folder
-              </td>
-            </tr>
-          )}
         </tbody>
       </table>
 
