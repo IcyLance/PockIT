@@ -1,4 +1,9 @@
 
+.profile-loading {
+  box-sizing: border-box;
+  min-height: 100%;
+}
+
 .profile-page {
   --profile-bg: var(--page-background);
   --profile-card: var(--surface-background);
