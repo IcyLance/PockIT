@@ -315,8 +315,11 @@ removeTransactions: async (ids) => {
     requireCurrentScope(scope);
     set((s) => ({
       categories: s.categories.filter((c) => c.categoryID !== id),
-      categoryTarget: s.categoryTargets.filter((t) => t.categoryID !== id),
-    }))
+      categoryTargets: s.categoryTargets.filter((t) => t.categoryID !== id),
+      transactions: s.transactions.map((t) =>
+        t.categoryID === id ? { ...t, categoryID: null } : t,
+      ),
+    }));
   },
 
   deleteCategoryTarget: (id: string) =>

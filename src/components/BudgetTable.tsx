@@ -108,7 +108,7 @@ function BudgetAmounts({ name, target, spent }: { name: string; target?: number;
   );
 }
 
-function sumBudgetRows(rows: CategoryRowData[]) {
+function sumBudgetRows(rows: CategoryRowData[], additionalSpent?: number) {
   const totals = rows.reduce(
     (sum, row) => ({
       target: sum.target + Math.round((row.target ?? 0) * 100),
@@ -116,7 +116,7 @@ function sumBudgetRows(rows: CategoryRowData[]) {
     }),
     { target: 0, spent: 0 },
   );
-  return { target: totals.target / 100, spent: totals.spent / 100 };
+  return { target: totals.target / 100, spent: (totals.spent + Math.round(additionalSpent ? additionalSpent * 100 : 0)) / 100 };
 }
 
 function CategoryRow({ row, onEdit, onDelete, deleting }: CategoryRowProps) {
@@ -340,19 +340,20 @@ function BudgetTable({
                 noFolder
               />
             </td>
-            <BudgetAmounts name="No folder" {...sumBudgetRows(uncategorized)} />
+            <BudgetAmounts name="No folder" {...sumBudgetRows(uncategorized, defaultCategorySpent )} />
             <td />
           </tr>
+          {!noneCollapsed && uncategorized.map(renderRow)}
+
           {!noneCollapsed && (
               <>
                 <tr>
-                  <th scope="row" className="budget-category-name">Uncategorized</th>
+                  <th scope="row" className="budget-category-name">Uncategorized Transactions</th>
                   <BudgetAmounts name="Uncategorized" spent={defaultCategorySpent} />
                   <td />
                 </tr>
               </>
             )}
-          {!noneCollapsed && uncategorized.map(renderRow)}
         </tbody>
       </table>
 
