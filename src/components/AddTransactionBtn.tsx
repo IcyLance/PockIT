@@ -1,49 +1,21 @@
 import { useRef, useState, type RefObject } from "react"
 import Select from "react-select"
-import type { SelectInstance, StylesConfig } from "react-select"
+import type { SelectInstance } from "react-select"
 import { useParams } from "react-router"
 import { useBudgetStore } from "../ts/store"
 import type { Transaction } from "../ts/interfaces"
 import SplitEditor from "./SplitEditor"
 import ConfirmationDialog from "./ConfirmationDialog"
+import Modal from "./Modal"
 
 
 interface AddTransactionBtnProps {
     t?: Transaction
-    selected?: boolean
-    onToggle?: () => void
     onDone?: () => void
     onSplit?: () => void
 }
 
 type SelectOption = { value: string; label: string }
-
-const selectStyles: StylesConfig<SelectOption, false> = {
-    container: (base) => ({
-        ...base,
-        width: "50%",
-        minWidth: 0,
-    }),
-    control: (base) => ({
-        ...base,
-        width: "50%",
-        minWidth: 0,
-    }),
-    valueContainer: (base) => ({
-        ...base,
-        overflow: "hidden",
-    }),
-    singleValue: (base) => ({
-        ...base,
-        overflow: "hidden",
-        textOverflow: "ellipsis",
-        whiteSpace: "nowrap",
-    }),
-    menuPortal: (base) => ({
-        ...base,
-        zIndex: 1100,
-    }),
-}
 
 function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: RefObject<HTMLInputElement | null>, typeInput: RefObject<string>, dateInput: RefObject<HTMLInputElement | null>, memoInput: RefObject<HTMLInputElement | null>, accInput: RefObject<string>, categoryInput: RefObject<string>, handleSave: (tx: Transaction) => void): void {
     // validation
@@ -91,7 +63,7 @@ function successSubmit(t: Transaction, handleSave: (tx: Transaction) => void) {
     handleSave(t)
 }
 
-const AddTransactionBtn = ({t, selected = false, onToggle, onDone, onSplit}: AddTransactionBtnProps) => {
+const AddTransactionBtn = ({t, onDone, onSplit}: AddTransactionBtnProps) => {
     const { id } = useParams();
     
     const payeeInput = useRef<HTMLInputElement>(null)
@@ -104,8 +76,6 @@ const AddTransactionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
     const categorySelect = useRef<SelectInstance<SelectOption, false>>(null)
     const accountSelect = useRef<SelectInstance<SelectOption, false>>(null)
     const [saving, setSaving] = useState(false)
-    const menuPortalTarget = typeof document === "undefined" ? undefined : document.body
-
     const [pendingTransaction, setPendingTransaction] = useState<Transaction | null>(null)
 
     // only used in "add" mode: swaps the add row for a blank split editor
@@ -173,76 +143,88 @@ const AddTransactionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
     )
 
     if (splitting && !t) {
-        return <SplitEditor lines={[]} onDone={() => setSplitting(false)} />
-    }
+    return (
+        <Modal isOpen onClose={() => setSplitting(false)}>
+            <SplitEditor
+                lines={[]}
+                onDone={() => setSplitting(false)}
+                onSubmitted={() => onDone?.()}
+            />
+        </Modal>
+    )
+}
 
-    if(t){
-        return(
-            <>
-            {confirmation}
-            <tr>
-                <td>
-                    <input type="checkbox" checked={selected} onChange={onToggle} aria-label="Select transaction"></input>
-                </td>
-                <td>
-                    <input type="date" ref={dateInput} defaultValue={t.date.toISOString().split('T')[0]} ></input>
-                </td>
-                <td>
-                    <input type="text" ref={payeeInput} placeholder="payee" defaultValue={t.payee}></input>
-                </td>
-                <td>
-                    <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" defaultValue={categoryOptions.find((o) => o.value === t.categoryID) ?? null} options={categoryOptions} placeholder={"Select category..."} onChange={(s) => { categoryInput.current = s?.value ?? "" }}></Select>
-                </td>
-                <td>
-                    <input type="text" ref={memoInput} defaultValue={t.memo} placeholder="memo"></input>
-                </td>
-                <td>
-                    <input type="number" ref={amountInput} defaultValue={t.amount} placeholder="amount"></input>
-                </td>
-
-                <td>
-                    {!id && <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" defaultValue={accountOptions.find((o) => o.value === t.accountID) ?? null} options={accountOptions}  placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>}
-                </td>
-
-                <td>
-                    <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, setPendingTransaction)}}>Submit</button>
-                    {onSplit && <button onClick={onSplit}>Split</button>}
-                    <button onClick={() => onDone?.()}>Cancel</button>
-                </td>
-            </tr>
-            </>
-        )
-    }
-
-    return(
+    return (
         <>
-        {confirmation}
-        <tr>
-            <td>
-                <input type="date" ref={dateInput} ></input>
-            </td>
-            <td>
-                <input type="text" ref={payeeInput} placeholder="payee"></input>
-            </td>
-            <td>
-                <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={categoryOptions} ref={categorySelect} placeholder={"Select category..."} onChange={(s) => { categoryInput.current = s?.value ?? "" }}></Select>
-            </td>
-            <td>
-                <input type="text" ref={memoInput} placeholder="memo"></input>
-            </td>
-            <td>
-                <input type="number" ref={amountInput} placeholder="amount"></input>
-            </td>
+            {confirmation}
 
-            <td>
-                {!id && <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={accountOptions} ref={accountSelect} placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>}
-            </td>
+            <Modal isOpen={!pendingTransaction} onClose={() => onDone?.()}>
+                <form
+                    className="workspace-form"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="add-transaction-title"
+                    onSubmit={(event) => {
+                        event.preventDefault()
+                        submit(
+                            payeeInput, amountInput, typeInput, dateInput,
+                            memoInput, accInput, categoryInput, setPendingTransaction
+                        )
+                    }}
+                >
+                    <h2 id="add-transaction-title">{t ? "Edit transaction" : "Add transaction"}</h2>
 
-            <td>
-                <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, setPendingTransaction)}}>Submit</button>
-                <button onClick={() => setSplitting(true)}>Split</button>
-            </td>
-        </tr>
+                    <label htmlFor="transaction-date">Date</label>
+                    <input id="transaction-date" type="date" ref={dateInput} defaultValue={t?.date.toISOString().split("T")[0]} />
+
+                    <label htmlFor="transaction-payee">Payee</label>
+                    <input id="transaction-payee" type="text" ref={payeeInput} defaultValue={t?.payee} />
+
+                    <label htmlFor="transaction-category">Category</label>
+                    <Select
+                        inputId="transaction-category"
+                        classNamePrefix="workspace-select"
+                        ref={categorySelect}
+                        defaultValue={categoryOptions.find((o) => o.value === t?.categoryID) ?? null}
+                        options={categoryOptions}
+                        placeholder="Select category..."
+                        onChange={(s) => { categoryInput.current = s?.value ?? "" }}
+                    />
+
+                    <label htmlFor="transaction-memo">Memo</label>
+                    <input id="transaction-memo" type="text" ref={memoInput} defaultValue={t?.memo} />
+
+                    <label htmlFor="transaction-amount">Amount</label>
+                    <input id="transaction-amount" type="number" step="any" ref={amountInput} defaultValue={t?.amount} />
+
+                    {!id && (
+                        <>
+                            <label htmlFor="transaction-account">Account</label>
+                            <Select
+                                inputId="transaction-account"
+                                classNamePrefix="workspace-select"
+                                ref={accountSelect}
+                                defaultValue={accountOptions.find((o) => o.value === t?.accountID) ?? null}
+                                options={accountOptions}
+                                placeholder="Select account..."
+                                onChange={(s) => { accInput.current = s?.value ?? "" }}
+                            />
+                        </>
+                    )}
+
+                    <div className="workspace-form-actions">
+                        <button type="button" className="workspace-button" onClick={() => onDone?.()}>
+                            Cancel
+                        </button>
+                        <button type="button" className="workspace-button" onClick={() => t ? onSplit?.() : setSplitting(true)}>
+                            Split
+                        </button>
+                        <button type="submit" className="workspace-button workspace-button-primary">
+                            Submit
+                        </button>
+                    </div>
+                </form>
+            </Modal>
         </>
     )
 }

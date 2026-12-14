@@ -6,6 +6,7 @@ import type { Transaction } from "../ts/interfaces"
 import AddTransactionBtn from "./AddTransactionBtn"
 import EditButton from "./EditButton"
 import SplitEditor from "./SplitEditor"
+import Modal from "./Modal"
 
 interface TransactionProps {
     transaction: Transaction
@@ -20,27 +21,17 @@ const TransactionRow = ({ transaction, categoryName, selected, onToggle }: Trans
 
     const transactionAmount = currency(transaction.amount).format()
 
-    if (splitting) {
-        return (
-            <SplitEditor
-                lines={[transaction]}
-                onDone={() => {
-                    setSplitting(false)
-                    setEditable(false)
-                    if (selected) onToggle(transaction.transactionID)
-                }}
-            />
-        )
-    }
     if(transaction.locked){
         onToggle = () => {}
     }
+    const closeEditor = () => {
+        setSplitting(false)
+        setEditable(false)
+        if (selected) onToggle(transaction.transactionID)
+    }
+
     return (
-        editable ? <AddTransactionBtn t={transaction} selected={selected}
-        onToggle={() => onToggle(transaction.transactionID)} onSplit={() => setSplitting(true)} onDone={() => {
-            setEditable(false)
-            if (selected) onToggle(transaction.transactionID)
-        }}/> :
+        <>
         <tr onClick={() => onToggle(transaction.transactionID)}>
             <td onClick={(e) => e.stopPropagation()}>
                 {transaction.locked ? <Lock size={20}/> : <input
@@ -65,6 +56,15 @@ const TransactionRow = ({ transaction, categoryName, selected, onToggle }: Trans
                 />}
             </td>
         </tr>
+        {editable && !splitting && (
+            <AddTransactionBtn t={transaction} onSplit={() => setSplitting(true)} onDone={closeEditor} />
+        )}
+        {splitting && (
+            <Modal isOpen onClose={closeEditor}>
+                <SplitEditor lines={[transaction]} onDone={closeEditor} />
+            </Modal>
+        )}
+        </>
     )
 }
 

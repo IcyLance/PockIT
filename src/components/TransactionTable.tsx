@@ -1,24 +1,27 @@
 import { useMemo, useState } from "react";
+import { Check } from "lucide-react";
 import type { Transaction } from "../ts/interfaces";
 import TransactionRow from "./TransactionRow";
 import SelectionPopup from "./SelectionPopup";
 import AddTransactionBtn from "./AddTransactionBtn";
 import { useBudgetStore } from "../ts/store";
 import SplitRow from "./SplitRow";
-import { Check } from "lucide-react";
+
 
 interface TransactionTableProps {
   transactions: Transaction[];
+  onReconcile?: () => void;
 }
 
 type DisplayRow =
   | { kind: "single"; t: Transaction }
   | { kind: "split"; groupID: string; lines: Transaction[] };
 
-const TransactionTable = ({ transactions }: TransactionTableProps) => {
+const TransactionTable = ({ transactions, onReconcile }: TransactionTableProps) => {
   const [selectedIds, setSelectedIds] = useState<
     Set<Transaction["transactionID"]>
   >(new Set());
+  const [showAddTransaction, setShowAddTransaction] = useState(false);
   const removeTransactions = useBudgetStore((s) => s.removeTransactions);
   const categories = useBudgetStore((s) => s.categories);
   const categoryNames = useMemo(
@@ -76,6 +79,26 @@ const TransactionTable = ({ transactions }: TransactionTableProps) => {
 
   return (
     <>
+      <button
+        type="button"
+        className="workspace-button workspace-button-primary add-transaction-button"
+        aria-expanded={showAddTransaction}
+        onClick={() => setShowAddTransaction(true)}
+        >
+          Add transaction
+        </button>
+      {showAddTransaction && (
+        <AddTransactionBtn onDone={() => setShowAddTransaction(false)} />
+      )}
+      {onReconcile && (
+        <button
+          type="button"
+          className="workspace-button workspace-button-primary reconcile-button"
+          onClick={onReconcile}
+        >
+          Reconcile
+        </button>
+      )}
       <div className="transactions-table-container">
         <table className="transactions-table" style={{width: "100%", borderCollapse: "collapse"}}>
           <thead>
@@ -91,7 +114,6 @@ const TransactionTable = ({ transactions }: TransactionTableProps) => {
             </tr>
           </thead>
           <tbody>
-            <AddTransactionBtn />
             {rows.map((r) =>
               r.kind === "single" ? (
                 <TransactionRow

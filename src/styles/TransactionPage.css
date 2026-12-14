@@ -131,4 +131,76 @@
 
 .reconcile-button{
   margin-bottom: 24px;
+  margin-left: 8px;
+}
+
+.add-transaction-button {
+  margin-bottom: 24px;
+}
+
+.split-transaction-form {
+  width: min(820px, calc(90vw - 48px));
+}
+
+.split-transaction-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.split-transaction-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.split-transaction-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 0.8fr) auto;
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.split-transaction-field > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--surface-background);
+  color: var(--text-color);
+  font: inherit;
+}
+
+.split-transaction-field > input:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 3px;
+}
+
+.split-transaction-form p {
+  margin: 0;
+}
+
+.split-transaction-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.split-transaction-footer .workspace-form-actions {
+  margin-left: auto;
+}
+
+@media (max-width: 700px) {
+  .split-transaction-details,
+  .split-transaction-line {
+    grid-template-columns: 1fr;
+  }
 }

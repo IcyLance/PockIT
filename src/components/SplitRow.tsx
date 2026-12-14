@@ -2,6 +2,7 @@ import { useState } from "react"
 import type { Transaction } from "../ts/interfaces"
 import EditButton from "./EditButton"
 import SplitEditor from "./SplitEditor"
+import Modal from "./Modal"
 import currency from "currency.js"
 
 interface SplitRowProps {
@@ -19,8 +20,9 @@ const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps)
 
   const [editing, setEditing] = useState(false)
 
-  if (editing) {
-    return <SplitEditor lines={lines} onDone={() => { setEditing(false); if (selected) onToggle() }} />
+  const closeEditor = () => {
+    setEditing(false)
+    if (selected) onToggle()
   }
 
   return (
@@ -59,6 +61,11 @@ const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps)
           <td></td>
         </tr>
       ))}
+      {editing && (
+        <Modal isOpen onClose={closeEditor}>
+          <SplitEditor lines={lines} onDone={closeEditor} />
+        </Modal>
+      )}
     </>
   )
 }

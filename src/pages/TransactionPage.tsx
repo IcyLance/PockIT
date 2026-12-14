@@ -79,16 +79,11 @@ const TransactionPage = () => {
         <section className="workspace-page">
             <h1 className="workspace-title">Transactions</h1>
             <p className="workspace-description">View and manage your transactions.</p>
-            {id && (
-                <button 
-                    type="button"
-                    className="workspace-button workspace-button-primary reconcile-button" 
-                    onClick={() => {setConfirmOpen(true)}}  
-                >
-                    Reconcile
-                </button>
-            )}
-            <TransactionTable key={id} transactions={accountTransactions}/>
+            <TransactionTable
+                key={id}
+                transactions={accountTransactions}
+                onReconcile={id ? () => setConfirmOpen(true) : undefined}
+            />
             {confirmOpen && (
                 <ConfirmationDialog
                     title="Reconcile account?"
