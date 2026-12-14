@@ -1,6 +1,6 @@
 import { useState } from "react"
-import { SquarePen } from "lucide-react"
 import type { Transaction } from "../ts/interfaces"
+import EditButton from "./EditButton"
 import SplitEditor from "./SplitEditor"
 import currency from "currency.js"
 
@@ -40,14 +40,13 @@ const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps)
         <td>{net > 0 ? netFormat : ""}</td>
         <td>{net < 0 ? netFormat : ""}</td>
         <td>
-          <button type="button" className="transaction-edit-button"
-            aria-label={`Edit split transaction for ${first.payee}`}
-            onClick={(event) => {
+          <EditButton
+            label={`Edit split transaction for ${first.payee}`}
+            onEdit={(event) => {
               event.stopPropagation()
               setEditing(true)
-            }}>
-            <SquarePen size={16} aria-hidden="true" /> Edit
-          </button>
+            }}
+          />
         </td>
       </tr>
       {open && lines.map(l => (

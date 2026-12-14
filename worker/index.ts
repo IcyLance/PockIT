@@ -568,6 +568,29 @@ app.post("/api/:budgetID/accounts", async (c) => {
   return c.json(data, 201);
 });
 
+// PATCH /api/accounts/:id
+app.patch("/api/accounts/:id", async (c) => {
+  const id = c.req.param("id");
+  const body = await c.req.json<{ name: string }>();
+  const name = body.name?.trim();
+  if (!name) return c.json({ error: "name is required" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("accounts")
+    .update({ name })
+    .eq("id", id)
+    .eq("user_id", c.get("user").id)
+    .select()
+    .maybeSingle();
+
+  if (error) {
+    console.error("Rename account failed:", error.message);
+    return c.json({ error: "Failed to rename account" }, 500);
+  }
+  if (!data) return c.json({ error: "Account not found" }, 404);
+  return c.json(data, 200);
+});
+
 // DELETE /api/accounts/:id
 app.delete("/api/accounts/:id", async (c) => {
   const id = c.req.param("id");

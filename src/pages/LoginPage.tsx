@@ -34,7 +34,11 @@ export default function Login() {
 
     setIsSigningIn(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) setMessage(error.message);
+    if (error) {
+      setMessage(error.code === "invalid_credentials" 
+          ? "Invalid email or password." 
+          : error.message);
+    }
     setIsSigningIn(false);
     // On success there's nothing else to do: useSession picks up the new
     // session and the effect above redirects.
@@ -71,15 +75,16 @@ export default function Login() {
               required
             />
 
+            {message && (
+              <p className="login-error" role="alert">
+                {message}
+              </p>
+            )}
+
             <button type="submit" disabled={isSigningIn}>
               {isSigningIn ? "Logging in…" : "Log in"}
             </button>
 
-            {message && (
-              <p className="login-message" role="alert">
-                {message}
-              </p>
-            )}
           </form>
           <p className="login-switch">
             New here? <Link to="/register">Create an account</Link>

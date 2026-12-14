@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
 import SiteHeader from "../components/SiteHeader";
+import ConfirmationDialog from "../components/ConfirmationDialog";
 import "@styles/Login.css";
 
 export default function RegisterPage() {
@@ -11,6 +12,7 @@ export default function RegisterPage() {
   const navigate = useNavigate();
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showEmailPopup, setShowEmailPopup] = useState(false);
 
   // If signup creates a session (email confirmation off), leave this page
   useEffect(() => {
@@ -54,7 +56,7 @@ export default function RegisterPage() {
         setMessage(error.message);
       } else if (!data.session) {
         // email confirmation is on: no session until they click the link
-        setMessage("Check your email to confirm your account, then sign in.");
+        setShowEmailPopup(true);
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to create account.");
@@ -98,6 +100,18 @@ export default function RegisterPage() {
         </p>
       </section>
       </main>
+
+      {showEmailPopup && (
+        <ConfirmationDialog
+          title="Check your email"
+          description="Please confirm your account using the link in your email, then sign in."
+          confirmLabel="OK"
+          showCancel={false}
+          onConfirm={() => navigate("/login")}
+          onCancel={() => navigate("/login")}
+        />
+      )} 
+
     </div>
   );
 }

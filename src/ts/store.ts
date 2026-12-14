@@ -19,8 +19,9 @@ type BudgetState = {
 
   addAccount: (input: Omit<Account, "accountID" | "budgetID">) => Promise<Account>;
   removeAccount: (id: Account["accountID"]) => Promise<void>;
+  renameAccount: (id: Account["accountID"], name: string) => Promise<void>;
   
-  addTransaction: (tx: Transaction) => void;
+  addTransaction: (tx: Transaction) => Promise<void>;
   updateTransaction: (id: Transaction["transactionID"], changes: Partial<Transaction>) => void;
   removeTransaction: (id: Transaction["transactionID"]) => Promise<void>;
   removeTransactions: (ids: Transaction["transactionID"][]) => Promise<void>;
@@ -33,6 +34,7 @@ type BudgetState = {
   addCategoryTarget: (target: CategoryTarget) => void;
   updateCategoryTarget: (target: CategoryTarget) => Promise<CategoryTarget>;
   deleteCategoryTarget: (id: string) => void;
+  transferAllocation: (fromID: string, toID: string, amount: number) => Promise<void>
 
   addFolder: (name: string) => Promise<Folder>;
   updateFolder: (name: Omit<Folder, "budgetID">) => void;
@@ -169,6 +171,25 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     }));
 
   },
+
+  renameAccount: async (id, name) => {
+  const scope = currentScope();
+  const res = await apiFetch(`/api/accounts/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ name }),
+  }, scope.userId);
+  if (!res.ok) throw new Error(await res.text());
+
+  const updated = await res.json();
+  requireCurrentScope(scope);
+
+  // only take the name from the response: the row has no computed balance
+  set((s) => ({
+    accounts: s.accounts.map((a) =>
+      a.accountID === id ? { ...a, name: updated.name } : a
+    ),
+  }));
+},
   addTransaction: async (t: Transaction) => {
   const scope = currentScope();
   // drop the fake Math.random() id; the database generates the real one
@@ -243,6 +264,34 @@ replaceTransactions: async (removeIDs: Transaction["transactionID"][], add: Tran
     requireCurrentScope(scope);
     set((s) => ({ categoryTargets: [...s.categoryTargets, created] }));
     return created;
+  },
+  transferAllocation: async (fromID, toID, amount) => {
+    const { categoryTargets, updateCategoryTarget, addCategoryTarget } = get();
+    const from = categoryTargets.find((t) => t.categoryID === fromID);
+    const to = categoryTargets.find((t) => t.categoryID === toID);
+
+    const cents = Math.round(amount * 100);
+    if (!from) throw new Error("The source category has nothing assigned");
+    if (cents <= 0) throw new Error("Amount must be positive");
+    if (cents > Math.round(from.amount * 100)) throw new Error("Not enough assigned to the source category");
+
+    const newFrom = (Math.round(from.amount * 100) - cents) / 100;
+    const newTo = ((to ? Math.round(to.amount * 100) : 0) + cents) / 100;
+
+    await updateCategoryTarget({ ...from, amount: newFrom });
+
+    try {
+      if (to) await updateCategoryTarget({ ...to, amount: newTo });
+      else await addCategoryTarget({ categoryID: toID, amount: newTo } as CategoryTarget);
+    } catch (err) {
+      // the destination failed, so put the source back
+      try {
+        await updateCategoryTarget(from);
+      } catch {
+        await get().loadUserData(); // last resort: resync with the database
+      }
+      throw err;
+    }
   },
   removeTransaction: async (id) => {
   const prev = get().transactions;

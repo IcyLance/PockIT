@@ -1,12 +1,14 @@
 import { useRef, useState, type RefObject } from "react"
 import Select from "react-select"
-import type { StylesConfig } from "react-select"
+import type { SelectInstance, StylesConfig } from "react-select"
+import { useParams } from "react-router"
 import { useBudgetStore } from "../ts/store"
 import type { Transaction } from "../ts/interfaces"
 import SplitEditor from "./SplitEditor"
-import { useParams } from "react-router"
+import ConfirmationDialog from "./ConfirmationDialog"
 
-interface AddTransacrionBtnProps {
+
+interface AddTransactionBtnProps {
     t?: Transaction
     selected?: boolean
     onToggle?: () => void
@@ -86,11 +88,10 @@ function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: Ref
 }
 
 function successSubmit(t: Transaction, handleSave: (tx: Transaction) => void) {
-    alert(`${t.transactionType}${Math.abs(t.amount)} from ${t.payee} on ${t.date.toDateString()}`)
-    handleSave(t);
+    handleSave(t)
 }
 
-const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: AddTransacrionBtnProps) => {
+const AddTransactionBtn = ({t, selected = false, onToggle, onDone, onSplit}: AddTransactionBtnProps) => {
     const { id } = useParams();
     
     const payeeInput = useRef<HTMLInputElement>(null)
@@ -100,7 +101,12 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
     const memoInput = useRef<HTMLInputElement>(null)
     const accInput = useRef<string>(id ? id : (t?.accountID ?? ""))
     const categoryInput = useRef<string>(t?.categoryID ?? "")
+    const categorySelect = useRef<SelectInstance<SelectOption, false>>(null)
+    const accountSelect = useRef<SelectInstance<SelectOption, false>>(null)
+    const [saving, setSaving] = useState(false)
     const menuPortalTarget = typeof document === "undefined" ? undefined : document.body
+
+    const [pendingTransaction, setPendingTransaction] = useState<Transaction | null>(null)
 
     // only used in "add" mode: swaps the add row for a blank split editor
     const [splitting, setSplitting] = useState(false)
@@ -128,6 +134,44 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
         }
     }
 
+    const confirmation = pendingTransaction && (
+        <ConfirmationDialog
+            title="Confirm transaction?"
+            description={`${pendingTransaction.transactionType}${Math.abs(pendingTransaction.amount)} from ${pendingTransaction.payee} on ${pendingTransaction.date.toDateString()}`}
+            confirmLabel="Save"
+            onCancel={() => setPendingTransaction(null)}
+            busy={saving}
+            onConfirm={async () => {
+                if (t) {
+                    setPendingTransaction(null)
+                    handleSave(pendingTransaction)
+                    return
+                }
+
+                setSaving(true)
+                try {
+                    await addTransaction(pendingTransaction)
+
+                    if (dateInput.current) dateInput.current.value = ""
+                    if (payeeInput.current) payeeInput.current.value = ""
+                    if (memoInput.current) memoInput.current.value = ""
+                    if (amountInput.current) amountInput.current.value = ""
+
+                    categorySelect.current?.clearValue()
+                    accountSelect.current?.clearValue()
+                    categoryInput.current = ""
+                    if (!id) accInput.current = ""
+
+                    setPendingTransaction(null)
+                } catch (error) {
+                    alert(error instanceof Error ? error.message : "Unable to save transaction.")
+                } finally {
+                    setSaving(false)
+                }
+            }}
+        />
+    )
+
     if (splitting && !t) {
         return <SplitEditor lines={[]} onDone={() => setSplitting(false)} />
     }
@@ -135,6 +179,7 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
     if(t){
         return(
             <>
+            {confirmation}
             <tr>
                 <td>
                     <input type="checkbox" checked={selected} onChange={onToggle} aria-label="Select transaction"></input>
@@ -160,7 +205,7 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
                 </td>
 
                 <td>
-                    <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, handleSave)}}>Submit</button>
+                    <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, setPendingTransaction)}}>Submit</button>
                     {onSplit && <button onClick={onSplit}>Split</button>}
                     <button onClick={() => onDone?.()}>Cancel</button>
                 </td>
@@ -171,10 +216,8 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
 
     return(
         <>
+        {confirmation}
         <tr>
-            <td>
-                {/* <input type="checkbox" defaultChecked></input> */}
-            </td>
             <td>
                 <input type="date" ref={dateInput} ></input>
             </td>
@@ -182,7 +225,7 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
                 <input type="text" ref={payeeInput} placeholder="payee"></input>
             </td>
             <td>
-                <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={categoryOptions} placeholder={"Select category..."} onChange={(s) => { categoryInput.current = s?.value ?? "" }}></Select>
+                <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={categoryOptions} ref={categorySelect} placeholder={"Select category..."} onChange={(s) => { categoryInput.current = s?.value ?? "" }}></Select>
             </td>
             <td>
                 <input type="text" ref={memoInput} placeholder="memo"></input>
@@ -192,11 +235,11 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
             </td>
 
             <td>
-                {!id && <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={accountOptions} placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>}
+                {!id && <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={accountOptions} ref={accountSelect} placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>}
             </td>
 
             <td>
-                <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, handleSave)}}>Submit</button>
+                <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, setPendingTransaction)}}>Submit</button>
                 <button onClick={() => setSplitting(true)}>Split</button>
             </td>
         </tr>
@@ -204,4 +247,4 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
     )
 }
 
-export default AddTransacrionBtn
+export default AddTransactionBtn

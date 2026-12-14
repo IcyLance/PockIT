@@ -1,0 +1,51 @@
+.help-description {
+  color: #54584e;
+  margin-bottom: 24px;
+}
+
+.help-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 800px;
+}
+
+.help-card {
+  background-color: #faf7ef;
+  border: 1px solid #d5cebe;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.help-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #103421;
+  font-size: 18px;
+  margin: 0 0 10px;
+}
+
+.help-card p {
+  color: #54584e;
+  margin-bottom: 16px;
+}
+
+.help-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #246b38;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.help-button:hover {
+  background-color: #103421;
+  color: white;
+}

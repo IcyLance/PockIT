@@ -84,6 +84,16 @@
   opacity: 0.5;
 }
 
+.login-error {
+  padding: 10px 12px;
+  border: 1px solid var(--danger-color);
+  border-radius: 8px;
+  background: var(--pockit-cream);
+  color: color-mix(in srgb, var(--danger-color) 85%, black);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .login-form button {
   margin-top: 8px;
   border: 1px solid var(--header-text);

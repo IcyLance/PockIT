@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import type { Transaction } from "../ts/interfaces";
 import TransactionRow from "./TransactionRow";
 import SelectionPopup from "./SelectionPopup";
-import AddTransacrionBtn from "./AddTransactionBtn";
+import AddTransactionBtn from "./AddTransactionBtn";
 import { useBudgetStore } from "../ts/store";
 import SplitRow from "./SplitRow";
 import { Check } from "lucide-react";
@@ -91,7 +91,7 @@ const TransactionTable = ({ transactions }: TransactionTableProps) => {
             </tr>
           </thead>
           <tbody>
-            <AddTransacrionBtn />
+            <AddTransactionBtn />
             {rows.map((r) =>
               r.kind === "single" ? (
                 <TransactionRow

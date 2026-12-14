@@ -1,9 +1,10 @@
 import { useState } from "react"
-import { Lock, SquarePen } from "lucide-react"
+import { Lock } from "lucide-react"
 import { format } from "date-fns"
 import currency from "currency.js"
 import type { Transaction } from "../ts/interfaces"
-import AddTransacrionBtn from "./AddTransactionBtn"
+import AddTransactionBtn from "./AddTransactionBtn"
+import EditButton from "./EditButton"
 import SplitEditor from "./SplitEditor"
 
 interface TransactionProps {
@@ -35,7 +36,7 @@ const TransactionRow = ({ transaction, categoryName, selected, onToggle }: Trans
         onToggle = () => {}
     }
     return (
-        editable ? <AddTransacrionBtn t={transaction} selected={selected}
+        editable ? <AddTransactionBtn t={transaction} selected={selected}
         onToggle={() => onToggle(transaction.transactionID)} onSplit={() => setSplitting(true)} onDone={() => {
             setEditable(false)
             if (selected) onToggle(transaction.transactionID)
@@ -55,14 +56,13 @@ const TransactionRow = ({ transaction, categoryName, selected, onToggle }: Trans
             {transaction.transactionType === "+" ? <td>{transactionAmount}</td> : <td></td>}
             {transaction.transactionType === "-" ? <td>{transactionAmount}</td> : <td></td>}
             <td>
-                {!transaction.locked && <button type="button" className="transaction-edit-button"
-                    aria-label={`Edit transaction for ${transaction.payee}`}
-                    onClick={(event) => {
+                {!transaction.locked && <EditButton
+                    label={`Edit transaction for ${transaction.payee}`}
+                    onEdit={(event) => {
                         event.stopPropagation()
                         setEditable(true)
-                    }}>
-                    <SquarePen size={16} aria-hidden="true" /> Edit
-                </button>}
+                    }}
+                />}
             </td>
         </tr>
     )
