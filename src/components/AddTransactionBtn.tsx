@@ -1,6 +1,6 @@
 import { useRef, useState, type RefObject } from "react"
 import Select from "react-select"
-import type { StylesConfig } from "react-select"
+import type { SelectInstance, StylesConfig } from "react-select"
 import { useParams } from "react-router"
 import { useBudgetStore } from "../ts/store"
 import type { Transaction } from "../ts/interfaces"
@@ -101,6 +101,9 @@ const AddTransactionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
     const memoInput = useRef<HTMLInputElement>(null)
     const accInput = useRef<string>(id ? id : (t?.accountID ?? ""))
     const categoryInput = useRef<string>(t?.categoryID ?? "")
+    const categorySelect = useRef<SelectInstance<SelectOption, false>>(null)
+    const accountSelect = useRef<SelectInstance<SelectOption, false>>(null)
+    const [saving, setSaving] = useState(false)
     const menuPortalTarget = typeof document === "undefined" ? undefined : document.body
 
     const [pendingTransaction, setPendingTransaction] = useState<Transaction | null>(null)
@@ -132,16 +135,41 @@ const AddTransactionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
     }
 
     const confirmation = pendingTransaction && (
-    <ConfirmationDialog
-        title="Confirm transaction?"
-        description={`${pendingTransaction.transactionType}${Math.abs(pendingTransaction.amount)} from ${pendingTransaction.payee} on ${pendingTransaction.date.toDateString()}`}
-        confirmLabel="Save"
-        onCancel={() => setPendingTransaction(null)}
-        onConfirm={() => {
-            setPendingTransaction(null)
-            handleSave(pendingTransaction)
-        }}
-    />
+        <ConfirmationDialog
+            title="Confirm transaction?"
+            description={`${pendingTransaction.transactionType}${Math.abs(pendingTransaction.amount)} from ${pendingTransaction.payee} on ${pendingTransaction.date.toDateString()}`}
+            confirmLabel="Save"
+            onCancel={() => setPendingTransaction(null)}
+            busy={saving}
+            onConfirm={async () => {
+                if (t) {
+                    setPendingTransaction(null)
+                    handleSave(pendingTransaction)
+                    return
+                }
+
+                setSaving(true)
+                try {
+                    await addTransaction(pendingTransaction)
+
+                    if (dateInput.current) dateInput.current.value = ""
+                    if (payeeInput.current) payeeInput.current.value = ""
+                    if (memoInput.current) memoInput.current.value = ""
+                    if (amountInput.current) amountInput.current.value = ""
+
+                    categorySelect.current?.clearValue()
+                    accountSelect.current?.clearValue()
+                    categoryInput.current = ""
+                    if (!id) accInput.current = ""
+
+                    setPendingTransaction(null)
+                } catch (error) {
+                    alert(error instanceof Error ? error.message : "Unable to save transaction.")
+                } finally {
+                    setSaving(false)
+                }
+            }}
+        />
     )
 
     if (splitting && !t) {
@@ -197,7 +225,7 @@ const AddTransactionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
                 <input type="text" ref={payeeInput} placeholder="payee"></input>
             </td>
             <td>
-                <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={categoryOptions} placeholder={"Select category..."} onChange={(s) => { categoryInput.current = s?.value ?? "" }}></Select>
+                <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={categoryOptions} ref={categorySelect} placeholder={"Select category..."} onChange={(s) => { categoryInput.current = s?.value ?? "" }}></Select>
             </td>
             <td>
                 <input type="text" ref={memoInput} placeholder="memo"></input>
@@ -207,7 +235,7 @@ const AddTransactionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
             </td>
 
             <td>
-                {!id && <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={accountOptions} placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>}
+                {!id && <Select classNamePrefix="workspace-select" styles={selectStyles} menuPortalTarget={menuPortalTarget} menuPosition="fixed" options={accountOptions} ref={accountSelect} placeholder={"Select account..."} onChange={(s) => { accInput.current = s?.value ?? "" }}></Select>}
             </td>
 
             <td>
