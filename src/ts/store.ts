@@ -21,7 +21,7 @@ type BudgetState = {
   removeAccount: (id: Account["accountID"]) => Promise<void>;
   renameAccount: (id: Account["accountID"], name: string) => Promise<void>;
   
-  addTransaction: (tx: Transaction) => void;
+  addTransaction: (tx: Transaction) => Promise<void>;
   updateTransaction: (id: Transaction["transactionID"], changes: Partial<Transaction>) => void;
   removeTransaction: (id: Transaction["transactionID"]) => Promise<void>;
   removeTransactions: (ids: Transaction["transactionID"][]) => Promise<void>;
