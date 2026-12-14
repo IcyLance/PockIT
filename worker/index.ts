@@ -162,20 +162,28 @@ app.delete("/api/categories/:id", async (c) => {
   const id = c.req.param('id');
   if (!id) return c.json({ error: "Bad Request: Unable to delete category" }, 400);
 
+
+  const { data: updatedTransactions, error : transactionError } = await c.get("supabase")
+    .from("transactions")
+    .update({ category_id: null  })
+    .eq("category_id", id)
+    .select();
+  if (transactionError) return c.json({ error: "Failed to update related transactions" }, 500);
+  
+
   const { error: targetError } = await c.get("supabase")
     .from("category-targets")
     .delete()
     .eq('category_id', id);
+  if (targetError) return c.json({ error: "Failed to delete category target" }, 500);
 
   const { error : categoryError } = await c.get("supabase")
     .from("categories")
     .delete()
     .eq('id', id);
-
   if (categoryError) return c.json({ error: "Failed to delete category" }, 500);
-  if (targetError) return c.json({ error: "Failed to delete category target" }, 500);
-
-  return c.json(204);
+  
+  return c.json({ transactions: updatedTransactions }, 200);
 });
 
 
