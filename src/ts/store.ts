@@ -19,23 +19,26 @@ type BudgetState = {
 
   addAccount: (input: Omit<Account, "accountID" | "budgetID">) => Promise<Account>;
   removeAccount: (id: Account["accountID"]) => Promise<void>;
+  renameAccount: (id: Account["accountID"], name: string) => Promise<void>;
   
-  addTransaction: (tx: Transaction) => void;
+  addTransaction: (tx: Transaction) => Promise<void>;
   updateTransaction: (id: Transaction["transactionID"], changes: Partial<Transaction>) => void;
   removeTransaction: (id: Transaction["transactionID"]) => Promise<void>;
   removeTransactions: (ids: Transaction["transactionID"][]) => Promise<void>;
   replaceTransactions: (removeIDs: Transaction["transactionID"][], add: Transaction[]) => Promise<void>;
+  reconcileAccount: (id: Account["accountID"]) => Promise<void>;
 
   addCategory: (cat: Omit<Category, "categoryID" | "budgetID">) => Promise<Category>;
   updateCategory: (cat: Omit<Category, "budgetID">) => Promise<Category>;
   deleteCategory: (id: string) => Promise<void>;
 
-  addCategoryTarget: (target: CategoryTarget) => void;
+  addCategoryTarget: (target: CategoryTarget) => Promise<CategoryTarget>;
   updateCategoryTarget: (target: CategoryTarget) => Promise<CategoryTarget>;
   deleteCategoryTarget: (id: string) => void;
+  transferAllocation: (fromID: string, toID: string, amount: number) => Promise<void>
 
   addFolder: (name: string) => Promise<Folder>;
-  updateFolder: (name: Omit<Folder, "budgetID">) => void;
+  updateFolder: (name: Omit<Folder, "budgetID">) => Promise<void>;
   deleteFolder: (id: string) => Promise<void>;
 
 };
@@ -54,6 +57,23 @@ function isCurrentScope(scope: ReturnType<typeof currentScope>) {
 
 function requireCurrentScope(scope: ReturnType<typeof currentScope>) {
   if (!isCurrentScope(scope)) throw new Error("The authenticated user changed");
+}
+
+function updateTransactions(state: BudgetState, transactions: Transaction[]) {
+  const changes = new Map<string, number>();
+  for (const transaction of state.transactions) {
+    changes.set(transaction.accountID, (changes.get(transaction.accountID) ?? 0) - Math.round(transaction.amount * 100));
+  }
+  for (const transaction of transactions) {
+    changes.set(transaction.accountID, (changes.get(transaction.accountID) ?? 0) + Math.round(transaction.amount * 100));
+  }
+  return {
+    transactions,
+    accounts: state.accounts.map((account) => ({
+      ...account,
+      balance: (Math.round(account.balance * 100) + (changes.get(account.accountID) ?? 0)) / 100,
+    })),
+  };
 }
 
 export function subscribeToBudgetSession() {
@@ -143,7 +163,6 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   addAccount: async (input) => {
     const scope = currentScope();
     const budgetID = get().budgetID;
-    console.log(input)
     const res = await apiFetch(`/api/${budgetID}/accounts`, {
       method: "POST",
       body: JSON.stringify(input),
@@ -169,9 +188,27 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     }));
 
   },
+
+  renameAccount: async (id, name) => {
+  const scope = currentScope();
+  const res = await apiFetch(`/api/accounts/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ name }),
+  }, scope.userId);
+  if (!res.ok) throw new Error(await res.text());
+
+  const updated = await res.json();
+  requireCurrentScope(scope);
+
+  // only take the name from the response: the row has no computed balance
+  set((s) => ({
+    accounts: s.accounts.map((a) =>
+      a.accountID === id ? { ...a, name: updated.name } : a
+    ),
+  }));
+},
   addTransaction: async (t: Transaction) => {
   const scope = currentScope();
-  // drop the fake Math.random() id; the database generates the real one
   const { transactionID, ...payload } = t;
 
   const res = await apiFetch("/api/transactions", {
@@ -182,35 +219,37 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
 
   const saved = toTransaction(await res.json());
   requireCurrentScope(scope);
-  set((s) => ({ transactions: [...s.transactions, saved] }));
+  set((s) => updateTransactions(s, [...s.transactions, saved]));
 },
 
 replaceTransactions: async (removeIDs: Transaction["transactionID"][], add: Transaction[]) => {
   const scope = currentScope();
-  const prev = get().transactions;
   const removeSet = new Set(removeIDs);
+  const res = await apiFetch("/api/transactions/replace", {
+    method: "POST",
+    body: JSON.stringify({ removeIDs, rows: add }),
+  }, scope.userId);
+  if (!res.ok) throw new Error(await res.text());
+  requireCurrentScope(scope);
+  set((s) => updateTransactions(s, [
+    ...s.transactions.filter((t) => !removeSet.has(t.transactionID)),
+    ...add,
+  ].sort((a, b) => b.date.getTime() - a.date.getTime())));
+},
 
-  // optimistic update, kept in date order (newest first) like the initial load
+reconcileAccount: async (id) => {
+  const scope = currentScope();
+  const res = await apiFetch(`/api/accounts/${encodeURIComponent(id)}/reconcile`, {
+    method: "POST",
+  }, scope.userId);
+  if (!res.ok) throw new Error(await res.text());
+  const result: { ids: string[] } = await res.json();
+  requireCurrentScope(scope);
+  const ids = new Set(result.ids);
   set((s) => ({
-    transactions: [
-      ...s.transactions.filter((t) => !removeSet.has(t.transactionID)),
-      ...add,
-    ].sort((a, b) => b.date.getTime() - a.date.getTime()),
+    transactions: s.transactions.map((transaction) =>
+      ids.has(transaction.transactionID) ? { ...transaction, locked: true } : transaction),
   }));
-
-  try {
-    const res = await apiFetch("/api/transactions/replace", {
-      method: "POST",
-      body: JSON.stringify({ removeIDs, rows: add }),
-    }, scope.userId);
-    if (!res.ok) throw new Error(await res.text());
-    requireCurrentScope(scope);
-  } catch (err) {
-    console.error(err);
-    if (!isCurrentScope(scope)) return;
-    set({ transactions: prev }); // roll back
-    alert("Couldn't save your changes. They've been reverted.");
-  }
 },
 
   addCategory: async (input: Omit<Category, "categoryID" | "budgetID">) => {
@@ -244,39 +283,61 @@ replaceTransactions: async (removeIDs: Transaction["transactionID"][], add: Tran
     set((s) => ({ categoryTargets: [...s.categoryTargets, created] }));
     return created;
   },
-  removeTransaction: async (id) => {
-  const prev = get().transactions;
-  // optimistic: remove from the UI right away
-  set((s) => ({
-    transactions: s.transactions.filter((t) => t.transactionID !== id),
-  }));
+  transferAllocation: async (fromID, toID, amount) => {
+    const { categoryTargets, updateCategoryTarget, addCategoryTarget } = get();
+    const from = categoryTargets.find((t) => t.categoryID === fromID);
+    const to = categoryTargets.find((t) => t.categoryID === toID);
 
+    const cents = Math.round(amount * 100);
+    if (!from) throw new Error("The source category has nothing assigned");
+    if (cents <= 0) throw new Error("Amount must be positive");
+    if (cents > Math.round(from.amount * 100)) throw new Error("Not enough assigned to the source category");
+
+    const newFrom = (Math.round(from.amount * 100) - cents) / 100;
+    const newTo = ((to ? Math.round(to.amount * 100) : 0) + cents) / 100;
+
+    await updateCategoryTarget({ ...from, amount: newFrom });
+
+    try {
+      if (to) await updateCategoryTarget({ ...to, amount: newTo });
+      else await addCategoryTarget({ categoryID: toID, amount: newTo } as CategoryTarget);
+    } catch (err) {
+      // the destination failed, so put the source back
+      try {
+        await updateCategoryTarget(from);
+      } catch {
+        await get().loadUserData(); // last resort: resync with the database
+      }
+      throw err;
+    }
+  },
+  removeTransaction: async (id) => {
+  const scope = currentScope();
   try {
-    const res = await apiFetch(`/api/transactions/${id}`, { method: "DELETE" });
+    const res = await apiFetch(`/api/transactions/${id}`, { method: "DELETE" }, scope.userId);
     if (!res.ok) throw new Error(await res.text());
-    // 204 has no body, so don't call res.json()
+    requireCurrentScope(scope);
+    set((s) => updateTransactions(s, s.transactions.filter((t) => t.transactionID !== id)));
   } catch (err) {
     console.error(err);
-    set({ transactions: prev }); // roll back
-    alert("Couldn't delete the transaction.");
+    if (isCurrentScope(scope)) alert("Couldn't delete the transaction.");
   }
 },
 
 removeTransactions: async (ids) => {
-  const prev = get().transactions;
+  const scope = currentScope();
   const idSet = new Set(ids);
-  set((s) => ({ transactions: s.transactions.filter((t) => !idSet.has(t.transactionID)) }));
-
   try {
     const res = await apiFetch("/api/transactions/delete", {
       method: "POST",
       body: JSON.stringify({ ids }),
-    });
+    }, scope.userId);
     if (!res.ok) throw new Error(await res.text());
+    requireCurrentScope(scope);
+    set((s) => updateTransactions(s, s.transactions.filter((t) => !idSet.has(t.transactionID))));
   } catch (err) {
     console.error(err);
-    set({ transactions: prev });
-    alert("Couldn't delete the transactions.");
+    if (isCurrentScope(scope)) alert("Couldn't delete the transactions.");
   }
 },
 
@@ -315,8 +376,11 @@ removeTransactions: async (ids) => {
     requireCurrentScope(scope);
     set((s) => ({
       categories: s.categories.filter((c) => c.categoryID !== id),
-      categoryTarget: s.categoryTargets.filter((t) => t.categoryID !== id),
-    }))
+      categoryTargets: s.categoryTargets.filter((t) => t.categoryID !== id),
+      transactions: s.transactions.map((t) =>
+        t.categoryID === id ? { ...t, categoryID: null } : t,
+      ),
+    }));
   },
 
   deleteCategoryTarget: (id: string) =>
@@ -333,6 +397,8 @@ removeTransactions: async (ids) => {
     requireCurrentScope(scope);
     set((s) => ({
       folders: s.folders.filter((f) => f.folderID !== id),
+      categories: s.categories.map((category) =>
+        category.folderID === id ? { ...category, folderID: null } : category),
     }))
   },
 

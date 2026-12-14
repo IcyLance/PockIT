@@ -49,7 +49,7 @@
   accent-color: var(--primary-background);
 }
 
-.transactions-table td > button {
+.transactions-table td > button:not(.budget-icon-button) {
   margin: 2px;
   padding: 8px 12px;
   border: 1px solid var(--border-color);
@@ -60,14 +60,8 @@
   cursor: pointer;
 }
 
-.transactions-table td > button:hover {
+.transactions-table td > button:not(.budget-icon-button):hover {
   background: var(--hover-background);
-}
-
-.transactions-table td > .transaction-edit-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .transactions-table td > input:focus-visible,
@@ -117,20 +111,96 @@
   background: var(--header-hover);
 }
 
-.selection-popup-delete {
-  border-color: var(--border-color);
-  background: var(--border-color);
-  color: var(--text-color);
-  font-weight: 600;
+.selection-popup .selection-popup-delete {
+  border: 2px solid var(--danger-color);
+  background: var(--danger-color);
+  color: var(--pockit-cream);
+  font-weight: 700;
   transition: background-color 0.2s, border-color 0.2s;
 }
 
-.selection-popup-delete:hover {
-  border-color: var(--surface-background);
-  background: var(--surface-background);
+.selection-popup .selection-popup-delete:hover {
+  border-color: color-mix(in srgb, var(--danger-color) 80%, black);
+  background: color-mix(in srgb, var(--danger-color) 80%, black);
 }
 
 .selection-popup button:focus-visible {
   outline: 2px solid var(--header-text);
   outline-offset: 3px;
+}
+
+.reconcile-button{
+  margin-bottom: 24px;
+  margin-left: 8px;
+}
+
+.add-transaction-button {
+  margin-bottom: 24px;
+}
+
+.split-transaction-form {
+  width: min(820px, calc(90vw - 48px));
+}
+
+.split-transaction-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.split-transaction-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.split-transaction-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 0.8fr) auto;
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.split-transaction-field > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--surface-background);
+  color: var(--text-color);
+  font: inherit;
+}
+
+.split-transaction-field > input:focus-visible {
+  outline: 3px solid var(--focus-color);
+  outline-offset: 3px;
+}
+
+.split-transaction-form p {
+  margin: 0;
+}
+
+.split-transaction-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.split-transaction-footer .workspace-form-actions {
+  margin-left: auto;
+}
+
+@media (max-width: 700px) {
+  .split-transaction-details,
+  .split-transaction-line {
+    grid-template-columns: 1fr;
+  }
 }

@@ -1,7 +1,7 @@
 export interface Transaction {
     transactionID: string,
     accountID: string,
-    categoryID: string,
+    categoryID: string | null,
     payee: string,
     memo: string | undefined,
     amount: number,
@@ -14,7 +14,7 @@ export interface Transaction {
 export interface Category {
     categoryID: string,
     budgetID: string,
-    folderID?: string,
+    folderID?: string | null,
     name: string,
     color?: string,
 }

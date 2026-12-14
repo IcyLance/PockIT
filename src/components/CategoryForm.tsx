@@ -6,14 +6,14 @@ import { useBudgetStore } from "../ts/store";
 export type CategoryFormValues = {
   name: string;
   target?: number;
-  folder?: string; // folder id
+  folder: string | null;
 };
 
 type CategoryFormProps = {
-  onSubmit: (values: CategoryFormValues) => void;
+  onSubmit: (values: CategoryFormValues) => Promise<void>;
   onCancel: () => void;
   /** Pass an existing category to edit it; omit to create. */
-  category?: Category & { target?: number; folder?: string };
+  category?: Category & { target?: number };
 };
 
 type FolderOption = { folderID: string; label: string };
@@ -30,29 +30,38 @@ function CategoryForm({ onSubmit, onCancel, category }: CategoryFormProps) {
   const [name, setName] = useState(category?.name ?? "");
   const [target, setTarget] = useState(category?.target?.toString() ?? "");
   const [folder, setFolder] = useState<FolderOption | null>(
-    folderOptions.find((o) => o.folderID === category?.folder) ?? null,
+    folderOptions.find((o) => o.folderID === category?.folderID) ?? null,
   );
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (busy) return;
 
-    // Regex Checks
-    if (Number(category?.target) < 0) {
+    if (target !== "" && (!Number.isFinite(Number(target)) || Number(target) < 0)) {
       alert("Category Target must be positive");
       return;
     }
 
-    const categoryNameRegex = /^[A-Za-z ]+$/;
-    if (category?.name && !categoryNameRegex.test(category?.name)) {
-      alert("Category name can not have special characters");
+    if (!name.trim()) {
+      alert("Please enter a category name.");
       return;
     }
 
-    onSubmit({
-      name: name.trim(),
-      target: target === "" ? undefined : Number(target),
-      folder: folder?.folderID,
-    });
+    setBusy(true);
+    setError("");
+    try {
+      await onSubmit({
+        name: name.trim(),
+        target: target === "" ? undefined : Number(target),
+        folder: folder?.folderID ?? null,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to save category.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -78,16 +87,20 @@ function CategoryForm({ onSubmit, onCancel, category }: CategoryFormProps) {
       <Select<FolderOption>
         classNamePrefix="workspace-select"
         options={folderOptions}
+        getOptionValue={(option) => option.folderID}
         value={folder}
         onChange={(option) => setFolder(option)}
         placeholder="Select a folder"
         isClearable
       />
+      {error && <p role="alert">{error}</p>}
       <div className="workspace-form-actions">
-        <button type="button" className="workspace-button" onClick={onCancel}>
+        <button type="button" className="workspace-button" onClick={onCancel} disabled={busy}>
           Cancel
         </button>
-        <button type="submit" className="workspace-button workspace-button-primary">{isEditing ? "Save" : "Create"}</button>
+        <button type="submit" className="workspace-button workspace-button-primary" disabled={busy}>
+          {busy ? "Saving..." : isEditing ? "Save" : "Create"}
+        </button>
       </div>
     </form>
   );

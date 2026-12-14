@@ -15,6 +15,16 @@
   margin-bottom: 24px;
 }
 
+.dashboard .workspace-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 700px) {
+  .dashboard .workspace-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
 .add-category-button {
   padding: 10px 16px;
   margin-bottom: 20px;
@@ -148,8 +158,7 @@
   gap: 8px;
 }
 
-.budget-folder-toggle,
-.budget-icon-button {
+.budget-folder-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -184,18 +193,8 @@
   }
 }
 
-.budget-folder-toggle:hover,
-.budget-icon-button:hover {
+.budget-folder-toggle:hover {
   background: var(--border-color);
-}
-
-.budget-icon-button-delete {
-  color: var(--danger-color);
-}
-
-.budget-icon-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
 }
 
 .budget-delete-status {
@@ -206,8 +205,7 @@
   color: var(--danger-color);
 }
 
-.budget-folder-toggle:focus-visible,
-.budget-icon-button:focus-visible {
+.budget-folder-toggle:focus-visible {
   outline: 3px solid var(--focus-color);
   outline-offset: 3px;
 }
@@ -243,6 +241,34 @@
 .budget-progress progress::-moz-progress-bar {
   background: var(--primary-background);
   border-radius: 999px;
+}
+
+.transfer-form {
+  width: min(380px, calc(90vw - 48px));
+}
+
+.transfer-arrow {
+  margin: -4px auto 0;
+  color: var(--text-color);
+}
+
+.transfer-form > input[type="range"] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--primary-background);
+}
+
+.transfer-form > input[type="range"]:disabled {
+  opacity: 0.6;
+}
+
+.transfer-available {
+  margin-top: -4px;
+  color: var(--text-color);
+  opacity: 0.75;
 }
 
 .budget-progress span {

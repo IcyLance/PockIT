@@ -1,107 +1,281 @@
 # PockIT
 
-## Run locally
+## Project Overview
 
-Install dependencies and start Vite:
+PockIT is a web-based personal budgeting application designed
+to help users manage their finances in one centralized location.
+Users can manage accounts, track transactions, organize their
+budgets, and monitor their financial activity through a simple
+and user-friendly interface.
+
+This application was developed as a group project for the
+Software Engineering course at Dakota State University.
+
+## Features
+
+- Dashboard for viewing financial information.
+- Account creation and management.
+- Transaction tracking, editing, and deletion.
+- Budget organization using categories and folders.
+- User authentication through Supabase.
+- User profile management.
+- Help and Support page with GitHub Issues integration.
+- Responsive and consistent user interface.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| React | Frontend user interface |
+| TypeScript | Application development |
+| Vite | Development and build tools |
+| Supabase | Database and user authentication |
+| Cloudflare Workers | Backend API |
+| Hono | Backend routing |
+| Zustand | Application state management |
+| Lucide React | User interface icons |
+| CSS | Application styling |
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+- Access to the project's Supabase environment
+
+### Installation
+
+Clone the repository:
+
+```sh
+git clone https://github.com/IcyLance/Budget-app.git
+cd Budget-app
+```
+
+Install the project dependencies:
 
 ```sh
 npm install
+```
+
+### Environment Setup
+
+The frontend Supabase project URL and publishable key are
+configured directly in `src/lib/supabaseClient.ts`. The
+publishable key is safe to keep in frontend code; update
+both values there if you point the app at a different
+Supabase project.
+
+Configure Row Level Security policies in Supabase for the
+tables the application needs to access.
+
+For local Worker development, create a `.dev.vars` file
+in the project root:
+
+```env
+SUPABASE_SECRET_KEY=your-secret-key
+```
+
+Use the same Supabase project for both the frontend and
+backend, preferably a dedicated development project.
+
+Never commit secret keys or environment files to GitHub.
+
+## Running the Application
+
+### Full Application
+
+To build the frontend and start the Cloudflare Worker
+backend, run:
+
+```sh
+npm run preview
+```
+
+Open the local URL displayed in the terminal.
+
+This is the recommended method when testing features
+that require the backend API.
+
+### Frontend Development
+
+To start the Vite development server:
+
+```sh
 npm run dev
 ```
 
-Open `/landing` for the landing page or `/` for the dashboard.
+This starts the frontend only and does not provide
+the Worker API.
 
-Create `.env.local` in the project root:
+Open `/` for the landing page, or `/dashboard` once signed in.
 
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+### Updating Dependencies
+
+After pulling changes or switching branches, run:
+
+```sh
+npm install
 ```
 
-The client in `src/lib/supabaseClient.ts` is `null` until both values are set. Only use a publishable key in frontend code—never a `service_role` key. Configure Row Level Security policies in Supabase for the tables the app should access.
+This ensures that any new or updated dependencies are
+installed before running the application.
 
-## Colors
+### Running Tests
 
-The stylesheets are in `src/styles` and are imported using the `@styles` alias.
-The palette and shared color roles are defined in `src/styles/index.css`. Change
-`--page-background`, `--header-background`, `--text-color`, or the other
-roles there to update the pages that use them. The login card, input, and
-button backgrounds have separate roles.
+To run the automated test suite:
 
-## Profile details
-
-Signup saves the username in Supabase Auth user metadata; sign-in still uses
-email. The profile page loads the username from the `name` in the user's
-`profiles` row through `GET /api/profile`. Confirmed username edits are saved
-to that row. Email changes are handled by Supabase Auth.
-
-Account deletion uses `DELETE /api/account` in the Worker. It verifies the
-session and deletes only that Auth user; the database must have the configured
-delete cascades for profiles and related data. Verify those relationships and
-any Supabase Storage objects before relying on deletion. Remove any direct
-profile DELETE permission that would let clients delete the profile without
-deleting the Auth user.
-
-For local Worker development, put `SUPABASE_SECRET_KEY=your-secret-key` in
-`.dev.vars` in the project root. That file is ignored by Git. Use the same
-Supabase project as the browser client, preferably a dedicated test project.
-Run the app through Wrangler (for example, `npm run preview`); `npm run dev`
-starts Vite alone and does not provide the Worker API.
-
-For deployment, add `SUPABASE_SECRET_KEY` as a Cloudflare Worker secret under
-Settings > Variables and Secrets. Never put it in `wrangler.jsonc`, a `VITE_`
-variable, frontend code, Git, or logs. This key bypasses Row Level Security.
-
-## Test database access
-
-With the development server running, open `/database-test`. Sign in with an existing Supabase email and password to test with that user's permissions; the Supabase client stores the session in the browser until you sign out. No password is stored in the application code.
-
-Click **Read profiles** to display the Supabase response as JSON, including up to five profiles visible to the current session or an error. An empty result can mean the table has no rows or that Row Level Security hides them. This is a read-only test. The page is available only in development; restart Vite after changing `.env.local`.
-
-## Start coding with Supabase
-
-Create a focused component under `src/`, import the client, and query a table there instead of putting database logic in `App.tsx`. For example, an initial read-only `accounts` feature could start like this:
-
-```tsx
-import { useEffect, useState } from "react";
-import { supabase } from "./lib/supabaseClient";
-
-type Account = {
-  id: string;
-  name: string | null;
-  type: string | null;
-  starting_balance: number | null;
-};
-
-export default function Accounts() {
-  const [accounts, setAccounts] = useState<Account[]>([]);
-
-  useEffect(() => {
-    async function loadAccounts() {
-      if (!supabase) return;
-
-      const { data, error } = await supabase
-        .from("accounts")
-        .select("id, name, type, starting_balance");
-
-      if (error) {
-        console.error(error);
-        return;
-      }
-
-      setAccounts(data);
-    }
-
-    void loadAccounts();
-  }, []);
-
-  return <ul>{accounts.map((account) => <li key={account.id}>{account.name}</li>)}</ul>;
-}
+```sh
+npm test
 ```
 
-Then import and render the component from `App.tsx`. The current schema includes `profiles`, `budgets`, `budget-members`, `accounts`, `folders`, `categories`, `category-targets`, `transactions`, and `alerts`. Start with one table and add related queries as the feature needs them. Apart from the development tester, table queries are not yet connected to the app UI.
+This runs the worker, store, and component tests in
+`tests/` using Node's built-in test runner.
 
-## Planned changes
+## Application Pages
 
-- Add email verification later; it is deferred for now due to current
-  Supabase free-account restrictions. (would also need email change verification)
+### Dashboard
+
+Provides users with an overview of their financial information.
+
+### Accounts
+
+Allows users to manage their financial accounts and view
+account balances, assets, debt, and net worth.
+
+### Transactions
+
+Allows users to add, view, edit, and delete transactions
+associated with their financial accounts.
+
+### Profile
+
+Allows users to manage their personal account information,
+including their username and email address.
+
+### Help and Support
+
+Provides users with three options for contacting the
+development team and submitting feedback:
+
+- Report a Bug
+- Request a Feature
+- View Existing Issues
+
+These options link directly to the project's GitHub Issues page.
+
+## Application Styling
+
+The stylesheets are located in `src/styles` and are
+imported using the `@styles` alias.
+
+The shared color palette is defined in:
+
+```text
+src/styles/index.css
+```
+
+Shared color variables include:
+
+- `--page-background`
+- `--header-background`
+- `--text-color`
+
+The login card, input fields, and buttons have separate
+color roles. Individual pages may also have their own
+stylesheets.
+
+## Database
+
+PockIT uses Supabase to store and manage application data.
+
+The current database schema includes:
+
+- profiles
+- budgets
+- budget-members
+- accounts
+- folders
+- categories
+- category-targets
+- transactions
+- alerts
+
+Row Level Security is used to control access to user data.
+
+## Profile and Authentication
+
+Signup saves the username in Supabase Auth user metadata.
+Users sign in using their email address.
+
+The profile page loads the username from the `name` field
+in the user's `profiles` row through `GET /api/profile`.
+
+Confirmed username changes are saved to that row.
+Email changes are handled through Supabase Auth.
+
+Account deletion uses `DELETE /api/account` in the Worker.
+The Worker verifies the user's session and deletes only
+the authenticated user.
+
+Database delete cascades must be configured for profiles
+and related data. Verify these relationships and any
+Supabase Storage objects before relying on account deletion.
+
+Direct profile DELETE permissions should not allow users
+to delete their profile without deleting their Auth account.
+
+## Development Guidelines
+
+- Create a separate branch when working on new features.
+- Pull the latest changes before beginning development.
+- Install updated dependencies after pulling changes.
+- Keep components focused on their intended functionality.
+- Avoid placing unnecessary database logic in `App.tsx`.
+- Test changes locally before committing.
+- Use descriptive commit messages.
+- Never commit credentials or secret keys.
+
+## Deployment and Security
+
+For deployment, configure `SUPABASE_SECRET_KEY` as a
+Cloudflare Worker secret under Settings > Variables and Secrets.
+
+Never place this key in:
+
+- `wrangler.jsonc`
+- Frontend code
+- Variables beginning with `VITE_`
+- Git commits
+- Application logs
+
+The secret key bypasses Row Level Security and must
+remain accessible only to the backend.
+
+## Planned Improvements
+
+- Add email verification during account registration.
+- Add verification for email address changes.
+
+## Bug Reports and Feedback
+
+Users and developers can report bugs, request features,
+or view existing issues through GitHub:
+
+[GitHub Issues](https://github.com/IcyLance/Budget-app/issues)
+
+These options are also available through the Help page
+within the application.
+
+## Development Team
+
+Developed by:
+
+- Andrew
+- Dallas
+- Jason
+- Will
+
+Dakota State University — Software Engineering

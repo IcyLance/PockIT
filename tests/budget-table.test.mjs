@@ -7,6 +7,9 @@ import { createServer } from "vite";
 
 let server;
 let BudgetTable;
+let SelectionPopup;
+let TransactionRow;
+let SplitRow;
 
 before(async () => {
   server = await createServer({
@@ -24,10 +27,43 @@ before(async () => {
     }],
   });
   ({ default: BudgetTable } = await server.ssrLoadModule(path.resolve("src", "components", "BudgetTable.tsx")));
+  ({ default: SelectionPopup } = await server.ssrLoadModule(path.resolve("src", "components", "SelectionPopup.tsx")));
+  ({ default: TransactionRow } = await server.ssrLoadModule(path.resolve("src", "components", "TransactionRow.tsx")));
+  ({ default: SplitRow } = await server.ssrLoadModule(path.resolve("src", "components", "SplitRow.tsx")));
 });
 
 after(async () => {
   if (server) await server.close();
+});
+
+test("selected transactions have an accessible delete button", () => {
+  const markup = renderToStaticMarkup(createElement(SelectionPopup, {
+    count: 2,
+    onClose: () => {},
+    onDelete: () => {},
+  }));
+  assert.match(markup, /aria-label="Delete selected transactions"/);
+  assert.match(markup, />Delete<\/button>/);
+});
+
+test("regular and split transaction edit controls use the shared icon button", () => {
+  const transaction = {
+    transactionID: "one", accountID: "account", categoryID: "category", payee: "Shop",
+    memo: "", amount: 10, transactionType: "+", date: new Date("2026-01-01"),
+    locked: false, splitID: "split",
+  };
+  const row = renderToStaticMarkup(createElement(TransactionRow, {
+    transaction, categoryName: "Food", selected: false, onToggle: () => {},
+  }));
+  const split = renderToStaticMarkup(createElement(SplitRow, {
+    lines: [transaction], getCategoryName: () => "Food", selected: false, onToggle: () => {},
+  }));
+  assert.match(row, /aria-label="Edit transaction for Shop"[^>]*class="budget-icon-button"/);
+  assert.match(split, /aria-label="Edit split transaction for Shop"[^>]*class="budget-icon-button"/);
+  const locked = renderToStaticMarkup(createElement(TransactionRow, {
+    transaction: { ...transaction, locked: true }, categoryName: "Food", selected: false, onToggle: () => {},
+  }));
+  assert.doesNotMatch(locked, /aria-label="Edit transaction/);
 });
 
 function renderTable(categories, folders, targets = [], spending = []) {

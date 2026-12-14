@@ -3,9 +3,9 @@ import { ChevronRight, Folder as FolderIcon, FolderX } from "lucide-react";
 import { formatMoney } from "../lib/format";
 import type {
   Category,
-  CategorySpending,
   CategoryTarget,
   Folder,
+  Transaction,
 } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import EditButton from "./EditButton";
@@ -21,7 +21,7 @@ export type CategoryRowData = Category & { target?: number; spent: number };
 
 type BudgetTableProps = {
   categories: Category[];
-  spending: CategorySpending[];
+  spending: Transaction[];
   targets: CategoryTarget[];
   folders: Folder[];
 };
@@ -30,16 +30,25 @@ type BudgetTableProps = {
 function buildBudgetRows(
   categories: Category[],
   targets: CategoryTarget[],
-  spending: CategorySpending[],
+  spending: Transaction[],
   folders: Folder[],
 ) {
+  const DEFAULT_CATEGORY_KEY = "uncategorized";
+
   const targetByCategory = new Map(
     targets.map((t) => [t.categoryID, t.amount]),
   );
 
-  const spendingByCategory = new Map(
-    spending.map((t) => [t.categoryID, t.amount * -1]),
-  );
+  const spendingByCategory = new Map<string, number>();
+  var defaultCategoryOutflow = 0;
+  var defaultCategoryInflow = 0;
+  for (const t of spending) {
+    if(!t.categoryID) {
+      Number(t.amount) >= 0 ? defaultCategoryInflow += t.amount : defaultCategoryOutflow -= t.amount;
+    }
+    const key = t.categoryID || DEFAULT_CATEGORY_KEY;
+    spendingByCategory.set(key, (spendingByCategory.get(key) ?? 0) - Number(t.amount));
+  }
 
   const rows: CategoryRowData[] = categories.map((c) => ({
     ...c,
@@ -58,7 +67,7 @@ function buildBudgetRows(
     (r) => !r.folderID || !folderIDs.has(r.folderID),
   );
 
-  return { grouped, uncategorized };
+  return { grouped, uncategorized, defaultCategoryOutflow, defaultCategoryInflow };
 }
 
 // ---- Category Row Component ----
@@ -101,7 +110,7 @@ function BudgetAmounts({ name, target, spent }: { name: string; target?: number;
   );
 }
 
-function sumBudgetRows(rows: CategoryRowData[]) {
+function sumBudgetRows(rows: CategoryRowData[], additionalSpent?: number) {
   const totals = rows.reduce(
     (sum, row) => ({
       target: sum.target + Math.round((row.target ?? 0) * 100),
@@ -109,7 +118,7 @@ function sumBudgetRows(rows: CategoryRowData[]) {
     }),
     { target: 0, spent: 0 },
   );
-  return { target: totals.target / 100, spent: totals.spent / 100 };
+  return { target: totals.target / 100, spent: (totals.spent + Math.round(additionalSpent ? additionalSpent * 100 : 0)) / 100 };
 }
 
 function CategoryRow({ row, onEdit, onDelete, deleting }: CategoryRowProps) {
@@ -212,7 +221,7 @@ function BudgetTable({
   const deletingRef = useRef(false);
   const deleteTriggerRef = useRef<HTMLElement | null>(null);
 
-  const { grouped, uncategorized } = useMemo(
+  const { grouped, uncategorized, defaultCategoryOutflow, defaultCategoryInflow } = useMemo(
     () => buildBudgetRows(categories, targets, spending, folders),
     [categories, targets, spending, folders],
   );
@@ -270,7 +279,7 @@ function BudgetTable({
       {deleting && <p className="budget-delete-status" role="status">Deleting...</p>}
       {deleteError && <p className="budget-delete-status" role="alert">{deleteError}</p>}
       <table className="budget-table">
-        <caption>Monthly budget by category</caption>
+        <caption>Budget by category</caption>
         <colgroup>
           <col className="budget-column-name" />
           <col className="budget-column-amount" />
@@ -333,17 +342,20 @@ function BudgetTable({
                 noFolder
               />
             </td>
-            <BudgetAmounts name="No folder" {...sumBudgetRows(uncategorized)} />
+            <BudgetAmounts name="No folder" {...sumBudgetRows(uncategorized )} />
             <td />
           </tr>
           {!noneCollapsed && uncategorized.map(renderRow)}
-          {!noneCollapsed && uncategorized.length === 0 && (
-            <tr>
-              <td colSpan={COLUMN_COUNT} className="budget-folder-empty">
-                No categories without a folder
-              </td>
-            </tr>
-          )}
+
+          {!noneCollapsed && (
+              <>
+                <tr>
+                  <th scope="row" className="budget-category-name">Ready To Assign</th>
+                  <BudgetAmounts name="Uncategorized" spent={defaultCategoryOutflow} target={defaultCategoryInflow} />
+                  <td />
+                </tr>
+              </>
+            )}
         </tbody>
       </table>
 

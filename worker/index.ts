@@ -31,8 +31,6 @@ app.get("/api/load-user", async (c) => {
   const supabase = c.get("supabase");
   const userId = c.get("user").id;
 
-  console.log(`userID: ${userId}`);
-
   // Get user's budget
   const { data: budget, error: budgetError } = await supabase
     .from("budgets")
@@ -42,6 +40,7 @@ app.get("/api/load-user", async (c) => {
 
 
   if (budgetError) return c.json({ error: "Failed to load budget" }, 500);;
+  if (!budget) return c.json({ error: "Budget not found" }, 404);
 
   const now = new Date();
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -61,11 +60,25 @@ app.get("/api/load-user", async (c) => {
     supabase.from("categories").select("id, budget_id, folder_id, name, color").eq("user_id", userId),
     supabase.from("folders").select("id, budget_id, name").eq("user_id", userId),
     supabase.from("category-targets").select("category_id, allocated_amount, period, does_repeat").eq("user_id", userId),
-    supabase.from("transactions")
-      .select("*")
-      // .eq("user_id", userId)
-      .order("date", { ascending: false })
-      .limit(100),
+    (async () => {
+      const rows: Record<string, unknown>[] = [];
+      let total: number;
+      do {
+        const page = await supabase.from("transactions")
+          .select("*", { count: "exact" })
+          .eq("user_id", userId)
+          .order("date", { ascending: false })
+          .order("id", { ascending: false })
+          .range(rows.length, rows.length + 999);
+        if (page.error) return { data: null, error: page.error };
+        if (page.count === null || (!page.data.length && rows.length < page.count)) {
+          return { data: null, error: new Error("Unable to load all transactions") };
+        }
+        rows.push(...page.data);
+        total = page.count;
+      } while (rows.length < total);
+      return { data: rows, error: null };
+    })(),
       supabase.rpc("category_spending", {
         p_user_id: userId,
         start_date: fmt(start),
@@ -84,7 +97,15 @@ app.get("/api/load-user", async (c) => {
     spending.error ||
     balances.error
   ) {
-    console.log(balances.error)
+    console.error("Failed to load budget data", {
+      accounts: accounts.error,
+      categories: categories.error,
+      folders: folders.error,
+      targets: targets.error,
+      transactions: transactions.error,
+      spending: spending.error,
+      balances: balances.error,
+    });
     return c.json({ error: "Failed to load budget data" }, 500);
   }
 
@@ -162,20 +183,28 @@ app.delete("/api/categories/:id", async (c) => {
   const id = c.req.param('id');
   if (!id) return c.json({ error: "Bad Request: Unable to delete category" }, 400);
 
+
+  const { data: updatedTransactions, error : transactionError } = await c.get("supabase")
+    .from("transactions")
+    .update({ category_id: null  })
+    .eq("category_id", id)
+    .select();
+  if (transactionError) return c.json({ error: "Failed to update related transactions" }, 500);
+  
+
   const { error: targetError } = await c.get("supabase")
     .from("category-targets")
     .delete()
     .eq('category_id', id);
+  if (targetError) return c.json({ error: "Failed to delete category target" }, 500);
 
   const { error : categoryError } = await c.get("supabase")
     .from("categories")
     .delete()
     .eq('id', id);
-
   if (categoryError) return c.json({ error: "Failed to delete category" }, 500);
-  if (targetError) return c.json({ error: "Failed to delete category target" }, 500);
-
-  return c.json(204);
+  
+  return c.json({ transactions: updatedTransactions }, 200);
 });
 
 
@@ -218,11 +247,11 @@ app.post("/api/transactions", async (c) => {
 // Atomically deletes `removeIDs` and inserts `rows` (used for editing/creating splits)
 app.post("/api/transactions/replace", async (c) => {
   const body = await c.req.json<{ removeIDs: string[]; rows: Transaction[] }>();
-  const dbRows = body.rows.map(fromTransaction)
 
   if (!Array.isArray(body.removeIDs) || !Array.isArray(body.rows) || body.rows.length === 0) {
     return c.json({ error: "removeIDs and rows are required" }, 400);
   }
+  const dbRows = body.rows.map(fromTransaction)
   if (dbRows.length > 50) {
     return c.json({ error: "Too many lines" }, 400);
   }
@@ -251,6 +280,21 @@ app.post("/api/transactions/replace", async (c) => {
     return c.json({ error: "Failed to save transactions" }, 500);
   }
   return c.body(null, 204);
+});
+
+app.post("/api/accounts/:id/reconcile", async (c) => {
+  const { data, error } = await c.get("supabase")
+    .from("transactions")
+    .update({ is_locked: true })
+    .eq("account_id", c.req.param("id"))
+    .eq("user_id", c.get("user").id)
+    .select("id");
+
+  if (error) {
+    console.error("Reconcile failed:", error.message);
+    return c.json({ error: "Failed to reconcile account" }, 500);
+  }
+  return c.json({ ids: data.map((transaction) => transaction.id) });
 });
 
 app.get("/api/transactions", async (c) => {
@@ -399,7 +443,9 @@ app.get("/api/category-targets", async (c) => {
 // POST /api/category-targets
 app.post("/api/category-targets", async (c) => {
   const body = await c.req.json<{ categoryID: string, amount: number }>();
-  if (!body.amount) return c.json({ error: "target field is required" }, 400);
+  if (typeof body.amount !== "number" || !Number.isFinite(body.amount) || body.amount < 0) {
+    return c.json({ error: "A non-negative target is required" }, 400);
+  }
   if (!body.categoryID) return c.json({ error: "categoryID is required" }, 400);
   const userId = c.get("user").id;
 
@@ -417,7 +463,9 @@ app.post("/api/category-targets", async (c) => {
 // PATCH /api/category-targets
 app.patch("/api/category-targets", async (c) => {
   const body = await c.req.json<{ categoryID: string, amount: number }>();
-  if (!body.amount) return c.json({ error: "target field is required" }, 400);
+  if (typeof body.amount !== "number" || !Number.isFinite(body.amount) || body.amount < 0) {
+    return c.json({ error: "A non-negative target is required" }, 400);
+  }
   if (!body.categoryID) return c.json({ error: "categoryID is required" }, 400);
   
 
@@ -558,6 +606,29 @@ app.post("/api/:budgetID/accounts", async (c) => {
     return c.json({ error: "Failed to create account" }, 500);
   }
   return c.json(data, 201);
+});
+
+// PATCH /api/accounts/:id
+app.patch("/api/accounts/:id", async (c) => {
+  const id = c.req.param("id");
+  const body = await c.req.json<{ name: string }>();
+  const name = body.name?.trim();
+  if (!name) return c.json({ error: "name is required" }, 400);
+
+  const { data, error } = await c.get("supabase")
+    .from("accounts")
+    .update({ name })
+    .eq("id", id)
+    .eq("user_id", c.get("user").id)
+    .select()
+    .maybeSingle();
+
+  if (error) {
+    console.error("Rename account failed:", error.message);
+    return c.json({ error: "Failed to rename account" }, 500);
+  }
+  if (!data) return c.json({ error: "Account not found" }, 404);
+  return c.json(data, 200);
 });
 
 // DELETE /api/accounts/:id

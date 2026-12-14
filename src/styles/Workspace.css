@@ -85,6 +85,33 @@
   background: var(--primary-hover);
 }
 
+.budget-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.budget-icon-button:hover {
+  background: var(--border-color);
+}
+
+.budget-icon-button-delete {
+  color: color-mix(in srgb, var(--danger-color) 85%, black);
+}
+
+.budget-icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.budget-icon-button:focus-visible,
 .workspace-button:focus-visible,
 .workspace-form > input:focus-visible {
   outline: 3px solid var(--focus-color);

@@ -9,18 +9,6 @@ if (!supabaseUrl || !supabasePublishableKey) {
 
 export const supabase = createClient(supabaseUrl, supabasePublishableKey);
 
-// function to login with test account
-export async function loginTestUser() {
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: "andrew@test.com",
-    password: "password",
-  });
-
-  if (error) throw error;
-
-  return data.user;
-}
-
 // function to add supabase session token to api request
 export async function apiFetch(
   url: string,

@@ -4,14 +4,23 @@ import { Link } from "react-router";
 import Select from "react-select";
 import Modal from "../components/Modal";
 import ConfirmationDialog from "../components/ConfirmationDialog";
+import CreateButton from "../components/CreateButton";
+import DeleteButton from "../components/DeleteButton";
 import type { Account } from "../ts/interfaces";
 import { useBudgetStore } from "../ts/store";
 import "@styles/Workspace.css";
 import "@styles/AccountsPage.css";
+import EditButton from "../components/EditButton";
+import RenameAccountDialog from "../components/RenameAccountDialog";
 
 const AccountsPage = () => {
   const [showModal, setShowModal] = useState(false);
   const [accountToDelete, setAccountToDelete] = useState<Account | null>(null);
+  const [renaming, setRenaming] = useState<Account | null>(null);
+  const [savingAccount, setSavingAccount] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [accountError, setAccountError] = useState("");
+
 
   const accounts = useBudgetStore((s) => s.accounts);
   const addAccount = useBudgetStore((s) => s.addAccount);
@@ -47,10 +56,12 @@ const AccountsPage = () => {
 
   const openModal = () => {
     accTypeInput.current = "";
+    setAccountError("");
     setShowModal(true);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (savingAccount) return;
     if (!nameInput.current?.value.trim()) {
       alert("Please name the account");
       return;
@@ -70,18 +81,24 @@ const AccountsPage = () => {
       return;
     }
 
-    addAccount({
-      // Temporary local demo fallback until load-user is fixed.
-      name: nameInput.current.value.trim(),
-      type: accTypeInput.current,
-      balance: Number(balanceInput.current.value),
-    });
-
-    nameInput.current.value = "";
-    balanceInput.current.value = "";
-    accTypeInput.current = "";
-
-    setShowModal(false);
+    setSavingAccount(true);
+    setAccountError("");
+    try {
+      await addAccount({
+        name: nameInput.current.value.trim(),
+        type: accTypeInput.current,
+        balance: Number(balanceInput.current.value),
+      });
+      if (nameInput.current) nameInput.current.value = "";
+      if (balanceInput.current) balanceInput.current.value = "";
+      accTypeInput.current = "";
+      setShowModal(false);
+    } catch (error) {
+      console.error("Failed to create account:", error);
+      setAccountError("Unable to create the account. Please try again.");
+    } finally {
+      setSavingAccount(false);
+    }
   };
 
   return (
@@ -91,12 +108,8 @@ const AccountsPage = () => {
         <h1 className="workspace-title">Accounts</h1>
         <p className="workspace-description">Manage your bank accounts and balances.</p>
 
-        <button
-          className="create-account-btn"
-          onClick={openModal}
-        >
-          + Create New Bank Account
-        </button>
+        <CreateButton text="Create New Bank Account" onClick={openModal} />
+        {!showModal && accountError && <p role="alert">{accountError}</p>}
       </div>
 
       <div className="workspace-summary accounts-summary">
@@ -169,13 +182,16 @@ const AccountsPage = () => {
                         >
                           View Transactions
                         </Link>
+                        
+                        <EditButton 
+                          label={`Rename ${account.name}`} 
+                          onEdit={() => setRenaming(account)}
+                        />
 
-                        <button
-                          className="delete-account-btn"
-                          onClick={() => setAccountToDelete(account)}
-                        >
-                          Delete
-                        </button>
+                        <DeleteButton
+                          label={`Delete ${account.name}`}
+                          onDelete={() => setAccountToDelete(account)}
+                        />
 
                       </div>
                     </td>
@@ -193,7 +209,7 @@ const AccountsPage = () => {
               <p>Create your first bank account to get started.</p>
 
               <button
-                className="create-account-btn"
+                className="workspace-button workspace-button-primary"
                 onClick={openModal}
               >
                 Create Account
@@ -207,7 +223,7 @@ const AccountsPage = () => {
 
       <Modal
         isOpen={showModal}
-        onClose={() => setShowModal(false)}
+        onClose={() => { if (!savingAccount) setShowModal(false); }}
       >
         <div className="account-modal">
 
@@ -256,19 +272,22 @@ const AccountsPage = () => {
           </div>
 
           <div className="modal-actions">
+            {accountError && <p role="alert">{accountError}</p>}
 
             <button
-              className="cancel-btn"
+              className="workspace-button"
               onClick={() => setShowModal(false)}
+              disabled={savingAccount}
             >
               Cancel
             </button>
 
             <button
-              className="save-account-btn"
+              className="workspace-button workspace-button-primary"
               onClick={handleSave}
+              disabled={savingAccount}
             >
-              Save Account
+              {savingAccount ? "Saving..." : "Save Account"}
             </button>
 
           </div>
@@ -278,16 +297,33 @@ const AccountsPage = () => {
 
       {accountToDelete && (
         <ConfirmationDialog
-          title="Remove account?"
-          description={`Remove "${accountToDelete.name}" from this view? This is temporary and does not delete the account or its transactions from the database.`}
-          confirmLabel="Remove"
+          title="Delete bank account?"
+          description={`Permanently delete "${accountToDelete.name}" and its transactions? This cannot be undone.`}
+          confirmLabel="Delete"
+          busy={deletingAccount}
           onCancel={() => setAccountToDelete(null)}
-          onConfirm={() => {
-            removeAccount(accountToDelete.accountID);
-            setAccountToDelete(null);
+          onConfirm={async () => {
+            if (deletingAccount) return;
+            setDeletingAccount(true);
+            setAccountError("");
+            try {
+              await removeAccount(accountToDelete.accountID);
+            } catch (error) {
+              console.error("Failed to delete account:", error);
+              setAccountError("Unable to delete the account. Please try again.");
+            } finally {
+              setAccountToDelete(null);
+              setDeletingAccount(false);
+            }
           }}
         />
       )}
+      <RenameAccountDialog
+        key={renaming?.accountID ?? "none"}
+        isOpen={renaming !== null}
+        account={renaming}
+        onClose={() => setRenaming(null)}
+      />
     </div>
   );
 };

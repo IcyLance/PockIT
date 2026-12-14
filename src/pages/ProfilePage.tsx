@@ -159,6 +159,18 @@ function ProfilePage() {
     }
   }
 
+  if (loading) {
+    return (
+      <div className="budget-loading profile-loading">
+        <div className="budget-loading-card" role="status">
+          <span className="budget-loading-spinner" aria-hidden="true" />
+          <h1>Loading your profile...</h1>
+          <p>Getting your account details ready.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <section className="workspace-page profile-page">
       <header className="profile-header">
@@ -231,15 +243,15 @@ function ProfilePage() {
                 <input
                   id="profile-name"
                   type="text"
-                  placeholder={loading ? "Loading..." : "Enter your username"}
-                  value={loading ? "" : fullName}
+                  placeholder="Enter your username"
+                  value={fullName}
                   disabled
                 />
                 <button
                   type="button"
                   className="profile-icon-action"
                   aria-label="Change username"
-                  disabled={loading || !!authError}
+                  disabled={!!authError}
                   onClick={() => {
                     setNewName(fullName);
                     setNameError("");
@@ -285,14 +297,14 @@ function ProfilePage() {
                 <input
                   id="profile-email"
                   type="text"
-                  value={loading ? "Loading..." : authError ? authError : email ?? "No email set"}
+                  value={authError ? authError : email ?? "No email set"}
                   disabled
                 />
                 <button
                   type="button"
                   className="profile-icon-action"
                   aria-label="Change email"
-                  disabled={loading || !!authError}
+                  disabled={!!authError}
                   onClick={() => {
                     setNewEmail(email ?? "");
                     setEmailError("");
@@ -331,7 +343,7 @@ function ProfilePage() {
             </span>
           </label>
           <div className="profile-actions">
-            <button type="button" className="profile-save-btn" disabled={loading || !!authError || editingName} onClick={handleSave}>Save Changes</button>
+            <button type="button" className="profile-save-btn" disabled={!!authError || editingName} onClick={handleSave}>Save Changes</button>
             <button type="button" className="profile-secondary-btn" onClick={handleCancel}>Cancel</button>
           </div>
           {message && <p className="profile-message" role="status">{message}</p>}
@@ -339,7 +351,7 @@ function ProfilePage() {
 
         <div className="profile-section profile-delete">
           {deleteError && <p role="alert">{deleteError}</p>}
-          <button ref={deleteButtonRef} type="button" disabled={loading || !userId} onClick={() => {
+          <button ref={deleteButtonRef} type="button" disabled={!userId} onClick={() => {
             setDeleteError("");
             setDeleteDialogOpen(true);
           }}>

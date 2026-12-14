@@ -67,8 +67,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .budget-loading-spinner {
-    animation: none;
-  }
-}

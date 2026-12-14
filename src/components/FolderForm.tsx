@@ -11,11 +11,14 @@ type FolderFormProps = {
 
 function FolderForm({ isOpen, onCancel, folder }: FolderFormProps) {
   const [newFolderName, setNewFolderName] = useState(folder ? folder.name : "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const updateFolder = useBudgetStore((s) => s.updateFolder);
   const addFolder = useBudgetStore((s) => s.addFolder);
 
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (busy) return;
 
     const folderNameRegex = /^[A-Za-z ]+$/;
     if (!folderNameRegex.test(newFolderName)) {
@@ -23,21 +26,28 @@ function FolderForm({ isOpen, onCancel, folder }: FolderFormProps) {
       return;
     }
 
-    if (folder) {
-      updateFolder({
-        name: newFolderName,
-        folderID: folder.folderID,
-      });
-    } else {
-      addFolder(newFolderName);
+    setBusy(true);
+    setError("");
+    try {
+      if (folder) {
+        await updateFolder({
+          name: newFolderName,
+          folderID: folder.folderID,
+        });
+      } else {
+        await addFolder(newFolderName);
+        setNewFolderName("");
+      }
+      onCancel();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to save folder.");
+    } finally {
+      setBusy(false);
     }
-
-    onCancel();
-    return;
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onCancel}>
+    <Modal isOpen={isOpen} onClose={() => { if (!busy) onCancel(); }}>
       <form className="workspace-form" onSubmit={handleSubmit}>
         <h2>{folder ? "Edit Folder" : "Create Folder"}</h2>
         <input
@@ -47,11 +57,14 @@ function FolderForm({ isOpen, onCancel, folder }: FolderFormProps) {
           onChange={(e) => setNewFolderName(e.target.value)}
           autoFocus
         />
+        {error && <p role="alert">{error}</p>}
         <div className="workspace-form-actions">
-          <button type="button" className="workspace-button" onClick={onCancel}>
+          <button type="button" className="workspace-button" onClick={onCancel} disabled={busy}>
             Cancel
           </button>
-          <button type="submit" className="workspace-button workspace-button-primary">Create</button>
+          <button type="submit" className="workspace-button workspace-button-primary" disabled={busy}>
+            {busy ? "Saving..." : folder ? "Save" : "Create"}
+          </button>
         </div>
       </form>
     </Modal>
