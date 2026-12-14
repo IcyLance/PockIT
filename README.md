@@ -62,18 +62,11 @@ npm install
 
 ### Environment Setup
 
-Create a `.env.local` file in the project root:
-
-```env
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-```
-
-The Supabase client in `src/lib/supabaseClient.ts` requires
-both values to be configured.
-
-Only use a publishable key in frontend code. Never expose
-a secret or service role key in the frontend.
+The frontend Supabase project URL and publishable key are
+configured directly in `src/lib/supabaseClient.ts`. The
+publishable key is safe to keep in frontend code; update
+both values there if you point the app at a different
+Supabase project.
 
 Configure Row Level Security policies in Supabase for the
 tables the application needs to access.
@@ -117,7 +110,7 @@ npm run dev
 This starts the frontend only and does not provide
 the Worker API.
 
-Open `/landing` for the landing page or `/` for the dashboard.
+Open `/` for the landing page, or `/dashboard` once signed in.
 
 ### Updating Dependencies
 
@@ -129,6 +122,17 @@ npm install
 
 This ensures that any new or updated dependencies are
 installed before running the application.
+
+### Running Tests
+
+To run the automated test suite:
+
+```sh
+npm test
+```
+
+This runs the worker, store, and component tests in
+`tests/` using Node's built-in test runner.
 
 ## Application Pages
 
@@ -222,25 +226,6 @@ Supabase Storage objects before relying on account deletion.
 
 Direct profile DELETE permissions should not allow users
 to delete their profile without deleting their Auth account.
-
-## Testing Database Access
-
-With the development server running, open `/database-test`.
-
-Sign in using an existing Supabase email and password.
-The Supabase client stores the session in the browser
-until the user signs out.
-
-Select **Read profiles** to display the Supabase response
-as JSON, including up to five visible profiles or an error.
-
-An empty result may indicate that the table contains no
-rows or that Row Level Security restricts access.
-
-This is a read-only test and is available only during
-development.
-
-Restart Vite after modifying `.env.local`.
 
 ## Development Guidelines
 

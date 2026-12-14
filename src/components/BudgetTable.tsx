@@ -3,7 +3,6 @@ import { ChevronRight, Folder as FolderIcon, FolderX } from "lucide-react";
 import { formatMoney } from "../lib/format";
 import type {
   Category,
-  CategorySpending,
   CategoryTarget,
   Folder,
   Transaction,
@@ -280,7 +279,7 @@ function BudgetTable({
       {deleting && <p className="budget-delete-status" role="status">Deleting...</p>}
       {deleteError && <p className="budget-delete-status" role="alert">{deleteError}</p>}
       <table className="budget-table">
-        <caption>Monthly budget by category</caption>
+        <caption>Budget by category</caption>
         <colgroup>
           <col className="budget-column-name" />
           <col className="budget-column-amount" />

@@ -16,7 +16,6 @@ function Dashboard() {
   const [isTransferOpen, setIsTransferOpen] = useState(false);
 
   const categories = useBudgetStore((s) => s.categories);
-  const categorySpending = useBudgetStore((s) => s.categorySpending);
   const categoryTargets = useBudgetStore((s) => s.categoryTargets);
   const folders = useBudgetStore((s) => s.folders);
   const transactions = useBudgetStore((s) => s.transactions);
@@ -39,7 +38,7 @@ function Dashboard() {
     <section className="workspace-page dashboard">
       <h1 className="workspace-title">Budget Overview</h1>
       <p className="workspace-description">
-        Keep track of your monthly spending.
+        Keep track of your spending.
       </p>
       <div className="dashboard-actions">
         <CreateButton

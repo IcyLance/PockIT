@@ -15,7 +15,7 @@ type Props = {
 function TransferDialog({ isOpen, onClose, initialFromID }: Props) {
   const categories = useBudgetStore((s) => s.categories);
   const categoryTargets = useBudgetStore((s) => s.categoryTargets);
-  const categorySpending = useBudgetStore((s) => s.categorySpending);
+  const transactions = useBudgetStore((s) => s.transactions);
   const transferAllocation = useBudgetStore((s) => s.transferAllocation);
 
   const [fromID, setFromID] = useState("");
@@ -36,14 +36,19 @@ function TransferDialog({ isOpen, onClose, initialFromID }: Props) {
 
   // what each category can give up: assigned minus spent, in cents
   const availableCents = useMemo(() => {
-    const spent = new Map(categorySpending.map((s) => [s.categoryID, -s.amount]));
+    const spent = new Map<string, number>();
+    for (const transaction of transactions) {
+      if (transaction.categoryID) {
+        spent.set(transaction.categoryID, (spent.get(transaction.categoryID) ?? 0) - Number(transaction.amount));
+      }
+    }
     return new Map(
       categoryTargets.map((t) => [
         t.categoryID,
         Math.max(0, Math.round((t.amount - (spent.get(t.categoryID) ?? 0)) * 100)),
       ]),
     );
-  }, [categoryTargets, categorySpending]);
+  }, [categoryTargets, transactions]);
 
   const fromOptions = categories
     .filter((c) => (availableCents.get(c.categoryID) ?? 0) > 0)
@@ -77,11 +82,13 @@ function TransferDialog({ isOpen, onClose, initialFromID }: Props) {
 
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
-      <form onSubmit={handleSubmit}>
+      <form className="workspace-form transfer-form" onSubmit={handleSubmit}>
         <h2>Move money between categories</h2>
 
-        <label>From</label>
+        <label htmlFor="transfer-from">From</label>
         <Select
+          inputId="transfer-from"
+          classNamePrefix="workspace-select"
           options={fromOptions}
           value={fromOptions.find((o) => o.value === fromID) ?? null}
           placeholder="Select category..."
@@ -92,19 +99,23 @@ function TransferDialog({ isOpen, onClose, initialFromID }: Props) {
             if (id === toID) setToID("");
           }}
         />
-        <label>To</label>
-        <ArrowBigDown size={20} />
 
+        <ArrowBigDown className="transfer-arrow" size={20} aria-hidden="true" />
+
+        <label htmlFor="transfer-to">To</label>
         <Select
+          inputId="transfer-to"
+          classNamePrefix="workspace-select"
           options={toOptions}
           value={toOptions.find((o) => o.value === toID) ?? null}
           placeholder="Select category..."
           onChange={(o) => setToID(o?.value ?? "")}
         />
 
-        <label>Amount</label>
+        <label htmlFor="transfer-amount">Amount</label>
         <input
           type="range"
+          className="transfer-slider"
           min={0}
           max={maxCents}
           step={1}
@@ -112,8 +123,8 @@ function TransferDialog({ isOpen, onClose, initialFromID }: Props) {
           disabled={!fromID}
           onChange={(e) => setText((Number(e.target.value) / 100).toFixed(2))}
         />
-        <br/>
         <input
+          id="transfer-amount"
           type="text"
           inputMode="decimal"
           aria-label="Amount to move"
@@ -122,13 +133,13 @@ function TransferDialog({ isOpen, onClose, initialFromID }: Props) {
           onChange={(e) => /^\d*\.?\d{0,2}$/.test(e.target.value) && setText(e.target.value)}
           onBlur={() => setText((cents / 100).toFixed(2))} // snap back inside the limit
         />
-        {fromID && <small>Up to {formatMoney(maxCents / 100)}</small>}
+        {fromID && <small className="transfer-available">Up to {formatMoney(maxCents / 100)}</small>}
 
         {error && <p role="alert">{error}</p>}
 
-        <div>
-          <button type="button" onClick={onClose}>Cancel</button>
-          <button type="submit" disabled={!valid || busy}>
+        <div className="workspace-form-actions">
+          <button type="button" className="workspace-button" onClick={onClose}>Cancel</button>
+          <button type="submit" className="workspace-button workspace-button-primary" disabled={!valid || busy}>
             {busy ? "Moving…" : "Move money"}
           </button>
         </div>

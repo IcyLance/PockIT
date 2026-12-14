@@ -173,7 +173,7 @@ test("a late load from an earlier session cannot overwrite a later session, even
   assert.equal(store.getState().accounts[0].name, "Account new A");
 });
 
-test("late mutations and failed optimistic rollbacks cannot alter the next user's data", async () => {
+test("late mutations cannot alter the next user's data, even when they fail", async () => {
   globalThis.__budgetTestFetch = async (_url, _options, userId) => response(dataFor(userId));
   store.getState().setUser("A");
   await store.getState().loadUserData();
@@ -188,7 +188,8 @@ test("late mutations and failed optimistic rollbacks cannot alter the next user'
   accountRequest.resolve(response({ id: "late", name: "Late" }));
   replaceRequest.resolve(response({ error: "failed" }, 500));
   await assert.rejects(add, /authenticated user changed/);
-  await replace;
+  // replaceTransactions rejects on failure so the caller can report it; it must not touch the next user's data either way.
+  await assert.rejects(replace, /failed/);
   assert.deepEqual(store.getState().accounts.map((account) => account.name), ["Account B"]);
   assert.deepEqual(store.getState().transactions.map((transaction) => transaction.transactionID), ["transaction-B"]);
 });

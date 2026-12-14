@@ -1,13 +1,13 @@
 import { useState } from "react"
+import { Lock } from "lucide-react"
 import type { Transaction } from "../ts/interfaces"
 import EditButton from "./EditButton"
 import SplitEditor from "./SplitEditor"
-import Modal from "./Modal"
 import currency from "currency.js"
 
 interface SplitRowProps {
     lines: Transaction[],
-    getCategoryName: (id: string) => string,
+    getCategoryName: (id: string | null) => string;
     selected: boolean,
     onToggle: () => void
 }
@@ -17,6 +17,7 @@ const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps)
   const first = lines[0]
   const net = lines.reduce((s, l) => s + l.amount, 0)
   const netFormat = currency(net).format()
+  const locked = lines.some((line) => line.locked)
 
   const [editing, setEditing] = useState(false)
 
@@ -27,9 +28,9 @@ const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps)
 
   return (
     <>
-      <tr onClick={onToggle}>
+      <tr onClick={() => { if (!locked) onToggle() }}>
         <td onClick={e => e.stopPropagation()}>
-          <input type="checkbox" checked={selected} onChange={onToggle} />
+          {locked ? <Lock size={20} /> : <input type="checkbox" checked={selected} onChange={onToggle} />}
         </td>
         <td>{first.date.toLocaleDateString()}</td>
         <td>{first.payee}</td>
@@ -42,17 +43,17 @@ const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps)
         <td>{net > 0 ? netFormat : ""}</td>
         <td>{net < 0 ? netFormat : ""}</td>
         <td>
-          <EditButton
+          {!locked && <EditButton
             label={`Edit split transaction for ${first.payee}`}
             onEdit={(event) => {
               event.stopPropagation()
               setEditing(true)
             }}
-          />
+          />}
         </td>
       </tr>
       {open && lines.map(l => (
-        <tr key={l.transactionID} onClick={onToggle}>
+        <tr key={l.transactionID} onClick={() => { if (!locked) onToggle() }}>
           <td></td><td></td><td></td>
           <td>{getCategoryName(l.categoryID)}</td>
           <td>{l.memo}</td>
@@ -62,9 +63,7 @@ const SplitRow = ({ lines, getCategoryName, selected, onToggle }: SplitRowProps)
         </tr>
       ))}
       {editing && (
-        <Modal isOpen onClose={closeEditor}>
-          <SplitEditor lines={lines} onDone={closeEditor} />
-        </Modal>
+        <SplitEditor lines={lines} onDone={closeEditor} />
       )}
     </>
   )

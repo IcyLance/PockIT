@@ -89,21 +89,6 @@ const AddTransactionBtn = ({t, onDone, onSplit}: AddTransactionBtnProps) => {
     const accountOptions = accounts.map((a) => ({ value: a.accountID, label: a.name }))
     const categoryOptions = categories.map((c) => ({ value: c.categoryID, label: c.name }))
 
-    const handleSave = (tx: Transaction) => {
-        if (t) {
-            // keep the original ID, split link and lock state so we update the row, not replace its identity
-            replaceTransactions([t.transactionID], [{
-                ...tx,
-                transactionID: t.transactionID,
-                splitID: t.splitID,
-                locked: t.locked,
-            }])
-            onDone?.()
-        } else {
-            addTransaction(tx)
-        }
-    }
-
     const confirmation = pendingTransaction && (
         <ConfirmationDialog
             title="Confirm transaction?"
@@ -112,14 +97,18 @@ const AddTransactionBtn = ({t, onDone, onSplit}: AddTransactionBtnProps) => {
             onCancel={() => setPendingTransaction(null)}
             busy={saving}
             onConfirm={async () => {
-                if (t) {
-                    setPendingTransaction(null)
-                    handleSave(pendingTransaction)
-                    return
-                }
-
                 setSaving(true)
                 try {
+                    if (t) {
+                        await replaceTransactions([t.transactionID], [{
+                            ...pendingTransaction,
+                            transactionID: t.transactionID,
+                            splitID: t.splitID,
+                            locked: t.locked,
+                        }])
+                        onDone?.()
+                        return
+                    }
                     await addTransaction(pendingTransaction)
 
                     if (dateInput.current) dateInput.current.value = ""
@@ -144,13 +133,11 @@ const AddTransactionBtn = ({t, onDone, onSplit}: AddTransactionBtnProps) => {
 
     if (splitting && !t) {
     return (
-        <Modal isOpen onClose={() => setSplitting(false)}>
             <SplitEditor
                 lines={[]}
                 onDone={() => setSplitting(false)}
                 onSubmitted={() => onDone?.()}
             />
-        </Modal>
     )
 }
 

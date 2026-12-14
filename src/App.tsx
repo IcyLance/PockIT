@@ -9,7 +9,6 @@ import { subscribeToBudgetSession } from "./ts/store";
 import ProfilePage from "./pages/ProfilePage";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
 import HelpPage from "./pages/HelpPage";
-import DatabaseTester from "./pages/DatabaseTester";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -35,9 +34,6 @@ function App() {
         <Route path="/profile/change-password" element={<ChangePasswordPage />} />
         <Route path="/help" element={<HelpPage />} />
 
-        {/* {import.meta.env.DEV && ( */}
-          <Route path="/database-test" element={<DatabaseTester />} />
-        {/* )} */}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

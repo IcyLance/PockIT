@@ -6,7 +6,6 @@ import type { Transaction } from "../ts/interfaces"
 import AddTransactionBtn from "./AddTransactionBtn"
 import EditButton from "./EditButton"
 import SplitEditor from "./SplitEditor"
-import Modal from "./Modal"
 
 interface TransactionProps {
     transaction: Transaction
@@ -60,9 +59,7 @@ const TransactionRow = ({ transaction, categoryName, selected, onToggle }: Trans
             <AddTransactionBtn t={transaction} onSplit={() => setSplitting(true)} onDone={closeEditor} />
         )}
         {splitting && (
-            <Modal isOpen onClose={closeEditor}>
-                <SplitEditor lines={[transaction]} onDone={closeEditor} />
-            </Modal>
+            <SplitEditor lines={[transaction]} onDone={closeEditor} />
         )}
         </>
     )

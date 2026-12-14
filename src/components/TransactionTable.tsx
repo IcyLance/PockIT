@@ -31,8 +31,10 @@ const TransactionTable = ({ transactions, onReconcile }: TransactionTableProps) 
       ),
     [categories],
   );
-  const getCategoryName = (id: string) =>
-    categoryNames.get(id) ?? (id ? "Unknown category" : "Uncategorized");
+  const getCategoryName = (id: string | null) => {
+    if (!id) return "Uncategorized";
+    return categoryNames.get(id) ?? "Unknown category";
+  };
 
   const rows = useMemo(() => {
     const out: DisplayRow[] = [];

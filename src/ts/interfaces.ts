@@ -14,7 +14,7 @@ export interface Transaction {
 export interface Category {
     categoryID: string,
     budgetID: string,
-    folderID?: string,
+    folderID?: string | null,
     name: string,
     color?: string,
 }

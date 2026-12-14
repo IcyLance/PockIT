@@ -243,6 +243,34 @@
   border-radius: 999px;
 }
 
+.transfer-form {
+  width: min(380px, calc(90vw - 48px));
+}
+
+.transfer-arrow {
+  margin: -4px auto 0;
+  color: var(--text-color);
+}
+
+.transfer-form > input[type="range"] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--primary-background);
+}
+
+.transfer-form > input[type="range"]:disabled {
+  opacity: 0.6;
+}
+
+.transfer-available {
+  margin-top: -4px;
+  color: var(--text-color);
+  opacity: 0.75;
+}
+
 .budget-progress span {
   min-width: 0;
   color: var(--text-color);

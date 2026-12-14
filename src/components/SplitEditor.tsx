@@ -2,6 +2,7 @@ import { useId, useState } from "react"
 import Select from "react-select"
 import { useBudgetStore } from "../ts/store"
 import type { Transaction } from "../ts/interfaces"
+import Modal from "./Modal"
 
 interface SplitEditorProps {
     lines: Transaction[]          // existing split lines, [singleTransaction] to start a split, or [] to create a new one
@@ -40,12 +41,14 @@ const SplitEditor = ({ lines, onDone, onSubmitted }: SplitEditorProps) => {
         lines.length
             ? lines.map((l) => ({
                   key: l.transactionID,
-                  categoryID: l.categoryID,
+                  categoryID: l.categoryID ?? "",
                   memo: l.memo ?? "",
                   amount: String(l.amount),
               }))
             : [blankLine(), blankLine()]
     )
+    const [saving, setSaving] = useState(false)
+    const [error, setError] = useState("")
 
     const updateDraft = (key: string, patch: Partial<LineDraft>) =>
         setDrafts((ds) => ds.map((d) => (d.key === key ? { ...d, ...patch } : d)))
@@ -58,7 +61,8 @@ const SplitEditor = ({ lines, onDone, onSubmitted }: SplitEditorProps) => {
     const allocated = drafts.reduce((s, d) => s + (Number(d.amount) || 0), 0)
     const remaining = cents(Number(total) || 0) - cents(allocated)
 
-    const save = () => {
+    const save = async () => {
+        if (saving) return
         if (!payee) return alert("please add a payee")
         if (!date) return alert("please add a date")
         if (!accountID) return alert("please select an account")
@@ -85,21 +89,31 @@ const SplitEditor = ({ lines, onDone, onSubmitted }: SplitEditorProps) => {
             }
         })
 
-        // for a brand new split `lines` is empty, so nothing is removed
-        replaceTransactions(lines.map((l) => l.transactionID), newLines)
-        if (onSubmitted) onSubmitted()
-        else onDone()
+        setSaving(true)
+        setError("")
+        try {
+            await replaceTransactions(lines.map((l) => l.transactionID), newLines)
+            if (onSubmitted) onSubmitted()
+            else onDone()
+        } catch (err) {
+            console.error("Failed to save split transaction:", err)
+            setError("Unable to save the split transaction. Please try again.")
+        } finally {
+            setSaving(false)
+        }
     }
 
     return (
+        <Modal isOpen onClose={() => { if (!saving) onDone() }}>
             <form
                 className="workspace-form split-transaction-form"
                 role="dialog"
                 aria-modal="true"
+                aria-busy={saving}
                 aria-labelledby={`${formId}-title`}
                 onSubmit={(event) => {
                     event.preventDefault()
-                    save()
+                    void save()
                 }}
             >
                 <h2 id={`${formId}-title`}>Split transaction</h2>
@@ -159,21 +173,25 @@ const SplitEditor = ({ lines, onDone, onSubmitted }: SplitEditorProps) => {
                             <input id={`${formId}-${d.key}-amount`} type="number" step="any" value={d.amount}
                                 onChange={(e) => updateDraft(d.key, { amount: e.target.value })} />
                         </div>
-                        <button type="button" className="workspace-button" onClick={() => removeLine(d.key)} disabled={drafts.length === 1}>
+                        <button type="button" className="workspace-button" onClick={() => removeLine(d.key)} disabled={saving || drafts.length === 1}>
                             Remove split
                         </button>
                     </fieldset>
                 ))}
 
                 <div className="split-transaction-footer">
-                    <button type="button" className="workspace-button" onClick={addLine}>+ Add line</button>
+                    <button type="button" className="workspace-button" onClick={addLine} disabled={saving}>+ Add line</button>
                     <p>Remaining: {(remaining / 100).toFixed(2)}</p>
                     <div className="workspace-form-actions">
-                        <button type="button" className="workspace-button" onClick={onDone}>Cancel</button>
-                        <button type="submit" className="workspace-button workspace-button-primary">Submit</button>
+                        <button type="button" className="workspace-button" onClick={onDone} disabled={saving}>Cancel</button>
+                        <button type="submit" className="workspace-button workspace-button-primary" disabled={saving}>
+                            {saving ? "Saving..." : "Submit"}
+                        </button>
                     </div>
                 </div>
+                {error && <p role="alert">{error}</p>}
             </form>
+        </Modal>
     )
 }
 
