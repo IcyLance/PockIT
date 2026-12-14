@@ -1,10 +1,12 @@
 import { useRef, useState, type RefObject } from "react"
 import Select from "react-select"
 import type { StylesConfig } from "react-select"
+import { useParams } from "react-router"
 import { useBudgetStore } from "../ts/store"
 import type { Transaction } from "../ts/interfaces"
 import SplitEditor from "./SplitEditor"
-import { useParams } from "react-router"
+import ConfirmationDialog from "./ConfirmationDialog"
+
 
 interface AddTransacrionBtnProps {
     t?: Transaction
@@ -86,11 +88,10 @@ function submit(payeeInput: RefObject<HTMLInputElement | null>, amountInput: Ref
 }
 
 function successSubmit(t: Transaction, handleSave: (tx: Transaction) => void) {
-    alert(`${t.transactionType}${Math.abs(t.amount)} from ${t.payee} on ${t.date.toDateString()}`)
-    handleSave(t);
+    handleSave(t)
 }
 
-const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: AddTransacrionBtnProps) => {
+const AddTransactionBtn = ({t, selected = false, onToggle, onDone, onSplit}: AddTransacrionBtnProps) => {
     const { id } = useParams();
     
     const payeeInput = useRef<HTMLInputElement>(null)
@@ -101,6 +102,8 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
     const accInput = useRef<string>(id ? id : (t?.accountID ?? ""))
     const categoryInput = useRef<string>(t?.categoryID ?? "")
     const menuPortalTarget = typeof document === "undefined" ? undefined : document.body
+
+    const [pendingTransaction, setPendingTransaction] = useState<Transaction | null>(null)
 
     // only used in "add" mode: swaps the add row for a blank split editor
     const [splitting, setSplitting] = useState(false)
@@ -128,6 +131,19 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
         }
     }
 
+    const confirmation = pendingTransaction && (
+    <ConfirmationDialog
+        title="Confirm transaction?"
+        description={`${pendingTransaction.transactionType}${Math.abs(pendingTransaction.amount)} from ${pendingTransaction.payee} on ${pendingTransaction.date.toDateString()}`}
+        confirmLabel="Save"
+        onCancel={() => setPendingTransaction(null)}
+        onConfirm={() => {
+            setPendingTransaction(null)
+            handleSave(pendingTransaction)
+        }}
+    />
+    )
+
     if (splitting && !t) {
         return <SplitEditor lines={[]} onDone={() => setSplitting(false)} />
     }
@@ -135,6 +151,7 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
     if(t){
         return(
             <>
+            {confirmation}
             <tr>
                 <td>
                     <input type="checkbox" checked={selected} onChange={onToggle} aria-label="Select transaction"></input>
@@ -160,7 +177,7 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
                 </td>
 
                 <td>
-                    <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, handleSave)}}>Submit</button>
+                    <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, setPendingTransaction)}}>Submit</button>
                     {onSplit && <button onClick={onSplit}>Split</button>}
                     <button onClick={() => onDone?.()}>Cancel</button>
                 </td>
@@ -171,10 +188,8 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
 
     return(
         <>
+        {confirmation}
         <tr>
-            <td>
-                {/* <input type="checkbox" defaultChecked></input> */}
-            </td>
             <td>
                 <input type="date" ref={dateInput} ></input>
             </td>
@@ -196,7 +211,7 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
             </td>
 
             <td>
-                <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, handleSave)}}>Submit</button>
+                <button onClick={() => {submit(payeeInput, amountInput, typeInput, dateInput, memoInput, accInput, categoryInput, setPendingTransaction)}}>Submit</button>
                 <button onClick={() => setSplitting(true)}>Split</button>
             </td>
         </tr>
@@ -204,4 +219,4 @@ const AddTransacrionBtn = ({t, selected = false, onToggle, onDone, onSplit}: Add
     )
 }
 
-export default AddTransacrionBtn
+export default AddTransactionBtn
