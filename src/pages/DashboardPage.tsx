@@ -24,16 +24,23 @@ function Dashboard() {
   const totalSpent = useMemo(
   () =>
     transactions.reduce(
-      (sum, t) => ( sum + Number(t.amount) ),
+      (sum, t) => sum + Math.min(Number(t.amount), 0), // avoid positive transactions
       0,
     ),
   [transactions],
 );
 
-  const totalAllocated = useMemo(
-    () => categoryTargets.reduce((sum, t) => sum + t.amount, 0),
-    [categoryTargets],
-  );
+  const totalAllocated = useMemo(() => {
+    const targetTotal = categoryTargets.reduce(
+      (sum, t) => sum + Number(t.amount),
+      0,
+    );
+    const inflowTotal = transactions.reduce(
+      (sum, t) => sum + Math.max(Number(t.amount), 0),
+      0,
+    );
+    return targetTotal + inflowTotal;
+}, [categoryTargets, transactions]);
 
   return (
     <section className="workspace-page dashboard">
@@ -74,7 +81,7 @@ function Dashboard() {
           isOpen={isTransferOpen} 
           onClose={() => setIsTransferOpen(false)} 
         />
-        <BudgetSummary assigned={totalAllocated} spent={totalSpent * -1} />
+        <BudgetSummary assigned={totalAllocated} spent={(totalSpent * -1)} />
         <BudgetTable
           categories={categories}
           spending={transactions}
