@@ -41,7 +41,12 @@ function buildBudgetRows(
   );
 
   const spendingByCategory = new Map<string, number>();
+  var defaultCategoryOutflow = 0;
+  var defaultCategoryInflow = 0;
   for (const t of spending) {
+    if(!t.categoryID) {
+      Number(t.amount) >= 0 ? defaultCategoryInflow += t.amount : defaultCategoryOutflow -= t.amount;
+    }
     const key = t.categoryID || DEFAULT_CATEGORY_KEY;
     spendingByCategory.set(key, (spendingByCategory.get(key) ?? 0) - Number(t.amount));
   }
@@ -63,9 +68,7 @@ function buildBudgetRows(
     (r) => !r.folderID || !folderIDs.has(r.folderID),
   );
 
-  const defaultCategorySpent = spendingByCategory.get(DEFAULT_CATEGORY_KEY) ?? 0;
-
-  return { grouped, uncategorized, defaultCategorySpent };
+  return { grouped, uncategorized, defaultCategoryOutflow, defaultCategoryInflow };
 }
 
 // ---- Category Row Component ----
@@ -219,7 +222,7 @@ function BudgetTable({
   const deletingRef = useRef(false);
   const deleteTriggerRef = useRef<HTMLElement | null>(null);
 
-  const { grouped, uncategorized, defaultCategorySpent } = useMemo(
+  const { grouped, uncategorized, defaultCategoryOutflow, defaultCategoryInflow } = useMemo(
     () => buildBudgetRows(categories, targets, spending, folders),
     [categories, targets, spending, folders],
   );
@@ -340,7 +343,7 @@ function BudgetTable({
                 noFolder
               />
             </td>
-            <BudgetAmounts name="No folder" {...sumBudgetRows(uncategorized, defaultCategorySpent )} />
+            <BudgetAmounts name="No folder" {...sumBudgetRows(uncategorized )} />
             <td />
           </tr>
           {!noneCollapsed && uncategorized.map(renderRow)}
@@ -348,8 +351,8 @@ function BudgetTable({
           {!noneCollapsed && (
               <>
                 <tr>
-                  <th scope="row" className="budget-category-name">Uncategorized Transactions</th>
-                  <BudgetAmounts name="Uncategorized" spent={defaultCategorySpent} />
+                  <th scope="row" className="budget-category-name">Ready To Assign</th>
+                  <BudgetAmounts name="Uncategorized" spent={defaultCategoryOutflow} target={defaultCategoryInflow} />
                   <td />
                 </tr>
               </>

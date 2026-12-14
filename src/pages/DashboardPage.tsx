@@ -9,7 +9,7 @@ import "@styles/Workspace.css";
 import FolderForm from "../components/FolderForm";
 import TransferDialog from "../components/TransferDialog";
 
-// TODO get accound summary data from backend
+
 function Dashboard() {
   const [isCategoryFormOpen, setIsCategoryFormOpen] = useState(false);
   const [isFolderFormOpen, setIsFolderFormOpen] = useState(false);
@@ -24,7 +24,7 @@ function Dashboard() {
   const totalSpent = useMemo(
   () =>
     transactions.reduce(
-      (sum, t) => (t.categoryID ? sum + Number(t.amount) : sum),
+      (sum, t) => ( sum + Number(t.amount) ),
       0,
     ),
   [transactions],
