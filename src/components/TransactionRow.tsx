@@ -3,7 +3,7 @@ import { Lock } from "lucide-react"
 import { format } from "date-fns"
 import currency from "currency.js"
 import type { Transaction } from "../ts/interfaces"
-import AddTransacrionBtn from "./AddTransactionBtn"
+import AddTransactionBtn from "./AddTransactionBtn"
 import EditButton from "./EditButton"
 import SplitEditor from "./SplitEditor"
 
@@ -36,7 +36,7 @@ const TransactionRow = ({ transaction, categoryName, selected, onToggle }: Trans
         onToggle = () => {}
     }
     return (
-        editable ? <AddTransacrionBtn t={transaction} selected={selected}
+        editable ? <AddTransactionBtn t={transaction} selected={selected}
         onToggle={() => onToggle(transaction.transactionID)} onSplit={() => setSplitting(true)} onDone={() => {
             setEditable(false)
             if (selected) onToggle(transaction.transactionID)

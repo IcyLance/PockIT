@@ -8,7 +8,7 @@ import SplitEditor from "./SplitEditor"
 import ConfirmationDialog from "./ConfirmationDialog"
 
 
-interface AddTransacrionBtnProps {
+interface AddTransactionBtnProps {
     t?: Transaction
     selected?: boolean
     onToggle?: () => void
@@ -91,7 +91,7 @@ function successSubmit(t: Transaction, handleSave: (tx: Transaction) => void) {
     handleSave(t)
 }
 
-const AddTransactionBtn = ({t, selected = false, onToggle, onDone, onSplit}: AddTransacrionBtnProps) => {
+const AddTransactionBtn = ({t, selected = false, onToggle, onDone, onSplit}: AddTransactionBtnProps) => {
     const { id } = useParams();
     
     const payeeInput = useRef<HTMLInputElement>(null)
