@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LogOut, Menu, Settings, UserRound } from "lucide-react";
+import { LogOut, Menu, UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { supabase } from "../lib/supabaseClient";
 import { useSession } from "../hooks/useSession";
@@ -75,9 +75,6 @@ function SiteHeader() {
               <nav id="site-account-menu" className="site-menu" aria-label="Account navigation">
                 <Link to="/profile" className="site-menu-item" onClick={() => setMenuOpen(false)}>
                   <UserRound size={18} aria-hidden="true" /> Profile
-                </Link>
-                <Link to="/settings" className="site-menu-item" onClick={() => setMenuOpen(false)}>
-                  <Settings size={18} aria-hidden="true" /> Settings
                 </Link>
                 <button type="button" className="site-menu-item" onClick={() => {
                   setMenuOpen(false);
